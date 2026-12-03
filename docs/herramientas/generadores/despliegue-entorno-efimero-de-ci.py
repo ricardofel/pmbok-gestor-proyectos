@@ -27,7 +27,8 @@ nodo(d, "runner", "«execution environment»\n<b>Runner de GitHub Actions</b>\n�
      40, 70, 600, 570, AMARILLO, AMARILLO_B, tam=16, fuente=12)
 
 # Contenedores dentro del runner
-contenedor(d, "app-ci",   "app (efímera)",     ":8000",  80,  175, 185, 65, AZUL,     AZUL_B)
+contenedor(d, "app-ci",   "app (efímera)",     "",  # sin puerto: P-07 pendiente
+            80,  175, 185, 65, AZUL,     AZUL_B)
 contenedor(d, "mongo-ci", "mongodb (efímera)", ":27017", 80,  270, 185, 65, AMARILLO, AMARILLO_B)
 contenedor(d, "sonar-ci", "sonarqube (efím.)", ":9000",  80,  365, 185, 65, GRIS,     GRIS_B)
 contenedor(d, "prom-ci",  "prometheus (efím.)",":9090",  340, 175, 185, 65, VERDE,    VERDE_B)

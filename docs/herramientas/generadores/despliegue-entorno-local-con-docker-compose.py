@@ -27,7 +27,8 @@ nodo(d, "dock-local", "«execution environment»\n<b>Docker Engine (local)</b>",
      70, 130, 620, 480, BLANCO, NEGRO, tam=14, fuente=12)
 
 # Contenedores
-contenedor(d, "app-local",   "app",        ":8000",  110, 190, 185, 70, AZUL,     AZUL_B,
+contenedor(d, "app-local",   "app",        "",  # sin puerto: P-07 pendiente
+            110, 190, 185, 70, AZUL,     AZUL_B,
            extra="Laravel · todos los servicios")
 contenedor(d, "mongo-local", "mongodb",    ":27017", 110, 290, 185, 65, AMARILLO, AMARILLO_B)
 contenedor(d, "sonar-local", "sonarqube",  ":9000",  110, 385, 185, 65, GRIS,     GRIS_B)
