@@ -522,21 +522,21 @@ Cada spec tiene un issue en GitHub asignado a su responsable:
 
 | Spec | Responsable | Issue |
 |---|---|---|
-| 000 | Ricardo Espinosa (`ricardofel`) | por crear |
-| 001 | Erick Rodas (`ericroco`) | por crear |
-| 002 | Erick Rodas (`ericroco`) | por crear |
-| 003 | Erick Rodas (`ericroco`) | por crear |
-| 004 | Daniel Campoverde (`Dacampoverde11`) | por crear |
-| 005 | Erick Rodas (`ericroco`) | por crear |
-| 006 | Daniel Campoverde (`Dacampoverde11`) | por crear |
-| 007 | Daniel Campoverde (`Dacampoverde11`) | por crear |
-| 008 | Daniel Campoverde (`Dacampoverde11`) | por crear |
-| 009 | Daniel Campoverde (`Dacampoverde11`) | por crear |
-| 010 | Erick Rodas (`ericroco`) | por crear |
-| 011 | Erick Rodas (`ericroco`) | por crear |
-| 012 | Daniel Campoverde (`Dacampoverde11`) | por crear |
-| 013 | Ricardo Espinosa (`ricardofel`) | por crear |
-| 014 | Erick Rodas (`ericroco`) | por crear |
+| 000 | Ricardo Espinosa (`ricardofel`) | [#4](https://github.com/ricardofel/pmbok-gestor-proyectos/issues/4) |
+| 001 | Erick Rodas (`ericroco`) | [#5](https://github.com/ricardofel/pmbok-gestor-proyectos/issues/5) |
+| 002 | Erick Rodas (`ericroco`) | [#6](https://github.com/ricardofel/pmbok-gestor-proyectos/issues/6) |
+| 003 | Erick Rodas (`ericroco`) | [#7](https://github.com/ricardofel/pmbok-gestor-proyectos/issues/7) |
+| 004 | Daniel Campoverde (`Dacampoverde11`) | [#8](https://github.com/ricardofel/pmbok-gestor-proyectos/issues/8) |
+| 005 | Erick Rodas (`ericroco`) | [#9](https://github.com/ricardofel/pmbok-gestor-proyectos/issues/9) |
+| 006 | Daniel Campoverde (`Dacampoverde11`) | [#10](https://github.com/ricardofel/pmbok-gestor-proyectos/issues/10) |
+| 007 | Daniel Campoverde (`Dacampoverde11`) | [#11](https://github.com/ricardofel/pmbok-gestor-proyectos/issues/11) |
+| 008 | Daniel Campoverde (`Dacampoverde11`) | [#12](https://github.com/ricardofel/pmbok-gestor-proyectos/issues/12) |
+| 009 | Daniel Campoverde (`Dacampoverde11`) | [#13](https://github.com/ricardofel/pmbok-gestor-proyectos/issues/13) |
+| 010 | Erick Rodas (`ericroco`) | [#14](https://github.com/ricardofel/pmbok-gestor-proyectos/issues/14) |
+| 011 | Erick Rodas (`ericroco`) | [#15](https://github.com/ricardofel/pmbok-gestor-proyectos/issues/15) |
+| 012 | Daniel Campoverde (`Dacampoverde11`) | [#16](https://github.com/ricardofel/pmbok-gestor-proyectos/issues/16) |
+| 013 | Ricardo Espinosa (`ricardofel`) | [#17](https://github.com/ricardofel/pmbok-gestor-proyectos/issues/17) |
+| 014 | Erick Rodas (`ericroco`) | [#18](https://github.com/ricardofel/pmbok-gestor-proyectos/issues/18) |
 
 ---
 
