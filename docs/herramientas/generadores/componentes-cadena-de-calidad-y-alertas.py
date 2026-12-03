@@ -69,7 +69,7 @@ componente(d, "promc", C("prometheus-c")["nombre"], C("prometheus-c")["detalle"]
            estereotipo="externo", icono=False)
 componente(d, "alertc", C("alertmanager-c")["nombre"], C("alertmanager-c")["detalle"], xs[2], y_fila_obs, WC, HC, GRIS, GRIS_B,
            estereotipo="externo", icono=False)  # fuera de los 3 días
-componente(d, "ctrl-ref", C("controladores")["nombre"], "(ver vista núcleo)", xs[3], y_fila_obs, WC, HC, GRIS, GRIS_B)
+componente(d, "ctrl-ref", C("controladores")["nombre"], C("controladores")["detalle"] + " · ver vista núcleo", xs[3], y_fila_obs, WC, HC, GRIS, GRIS_B)
 
 # Dependencias (arquitectura.json). Las «trigger» salen en abanico desde la base de GitHub Actions.
 for ident, destino in (("d-gha-aest", "aest"), ("d-gha-prue", "prue"), ("d-gha-sqc", "sqc"), ("d-gha-carg", "carg")):

@@ -71,7 +71,7 @@ for ident, (x, y_c) in POS.items():
     c = C(ident)
     relleno, borde = COLOR.get(ident, (GRIS, GRIS_B))
     extra = {"estereotipo": "externo", "icono": False} if c["tipo"] == "externo" else {}
-    detalle = "(ver vista núcleo)" if ident in REFERENCIAS else c["detalle"]
+    detalle = c["detalle"] + (" · ver vista núcleo" if ident in REFERENCIAS else "")
     componente(d, ident, c["nombre"], detalle, x, y_c, WC, HC, relleno, borde, **extra)
 
 # Dependencias de arquitectura.json entre los componentes del plan; la ruta la calcula enlace_auto
