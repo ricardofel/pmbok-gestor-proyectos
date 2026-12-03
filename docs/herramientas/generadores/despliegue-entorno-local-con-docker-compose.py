@@ -28,7 +28,7 @@ nodo(d, "dock-local", "«execution environment»\n<b>Docker Engine (local)</b>",
 
 # Contenedores
 contenedor(d, "app-local",   "app",        "",  # sin puerto: P-07 pendiente
-            110, 190, 185, 65, AZUL,     AZUL_B)   # solo lo que dice el JSON: sin texto extra
+            110, 190, 185, 70, AZUL,     AZUL_B)   # solo lo que dice el JSON: sin texto extra
 contenedor(d, "mongo-local", "mongodb",    ":27017", 110, 290, 185, 65, AMARILLO, AMARILLO_B)
 contenedor(d, "sonar-local", "sonarqube",  ":9000",  110, 385, 185, 65, GRIS,     GRIS_B)
 contenedor(d, "prom-local",  "prometheus", ":9090",  380, 190, 185, 65, VERDE,    VERDE_B)
