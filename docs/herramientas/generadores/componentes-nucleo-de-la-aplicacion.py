@@ -14,10 +14,6 @@ TITULO_STR = "Componentes: Núcleo de la aplicación"
 SUBTITULO = "Vista de desarrollo - Diagrama de componentes UML"
 PLAN = next(p for p in A["diagramas"] if p["tipo"] == "componentes" and p["nombre"] == "Núcleo de la aplicación")
 
-# Nombres abreviados en el dibujo (pendiente de decidir: aviso de fidelidad). Vaciar para usar los del JSON.
-ABREVIADO = {"svc-fases": "Svc. de fases", "svc-evm": "Svc. de EVM", "svc-indicadores": "Svc. de indicadores",
-             "svc-lineas-base": "Svc. líneas base y cambios", "svc-auditoria": "Svc. de auditoría"}
-
 WC, HC = 200, 70
 HX = hueco_para("«use»", "MongoDB wire") + 20   # entre columnas: caben las etiquetas de las rectas horizontales
 HY = 150                                        # entre bandas: caben los codos de Controladores y sus etiquetas
@@ -67,7 +63,7 @@ for ident, (col, banda) in CELDA.items():
         base_datos(d, ident, c["nombre"], x + (WC - 120) // 2, ys[2] + HC + HY_BD, 120, 80)
         continue
     w = xs[COLUMNAS - 1] + WC - x if ident == "modelos" else WC
-    componente(d, ident, ABREVIADO.get(ident, c["nombre"]), c["detalle"], x, y, w, HC, *COLOR[c["capa"]])
+    componente(d, ident, c["nombre"], c["detalle"], x, y, w, HC, *COLOR[c["capa"]])
 
 # Controladores reparte sus dependencias hacia abajo en abanico: cada una sale por su propio punto del borde
 # inferior (rectas sin tramos compartidos); la del Servicio de indicadores, justo debajo, sale por el centro.
