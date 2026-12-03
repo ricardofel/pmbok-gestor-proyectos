@@ -53,10 +53,12 @@ nodo(d, "host-prod", titulo_nodo("host-prod"),   # nombre completo del JSON, sin
      HOST_X, HOST_Y, HOST_W, HOST_H, GRIS, GRIS_B, tam=18, fuente=12)
 nodo(d, "dock-prod", titulo_nodo("docker-prod"), DOCK_X, DOCK_Y, DOCK_W, DOCK_H, BLANCO, GRIS_B, tam=12, fuente=11)
 # Sin puerto en app: P-07 sigue pendiente. Los demás, por defecto (S-02).
-PUERTO = {"app-prod": "", "mongo-prod": ":27017", "sonar-prod": ":9000", "prom-prod": ":9090",
-          "graf-prod": ":3000", "alert-prod": ":9093"}
+# sonarqube y grafana traen su puerto en el nombre del JSON (S-02): se separa para dibujarlo igual que los demás.
+PUERTO = {"app-prod": "", "mongo-prod": ":27017", "prom-prod": ":9090", "alert-prod": ":9093"}
 for ident, (c, f) in CELDA.items():
-    contenedor(d, ident, NODOS[ident]["nombre"], PUERTO[ident], cx[c], cy[f], WK, HK, GRIS, GRIS_B)
+    base, sep, puerto = NODOS[ident]["nombre"].rpartition(" :")
+    nombre, puerto = (base, ":" + puerto) if sep else (NODOS[ident]["nombre"], PUERTO[ident])
+    contenedor(d, ident, nombre, puerto, cx[c], cy[f], WK, HK, GRIS, GRIS_B)
 nodo(d, "run-auto", titulo_nodo("runner-auto")
      + "".join(f"<br>· {A.componente(c)['nombre']}" for c in NODOS["runner-auto"]["componentes"]),
      RUN_X, RUN_Y, RUN_W, RUN_H, GRIS, GRIS_B, tam=10, fuente=11)

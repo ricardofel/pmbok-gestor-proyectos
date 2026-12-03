@@ -659,9 +659,9 @@ Puertos por defecto (S-02). El puerto y el servidor web de la app no están deci
 | Docker Engine (local) | execution environment | Equipo del desarrollador | - |
 | app | container | Docker Engine (local) | componentes de la aplicación |
 | mongodb | container | Docker Engine (local) | MongoDB |
-| sonarqube | container | Docker Engine (local) | SonarQube |
+| sonarqube :9000 | container | Docker Engine (local) | SonarQube |
 | prometheus | container | Docker Engine (local) | Prometheus |
-| grafana | container | Docker Engine (local) | Grafana |
+| grafana :3000 | container | Docker Engine (local) | Grafana |
 
 Enlaces: app → mongodb «TCP :27017»; prometheus → app «HTTP (pull)»; grafana → prometheus «HTTP :9090».
 
@@ -673,9 +673,9 @@ Enlaces: app → mongodb «TCP :27017»; prometheus → app «HTTP (pull)»; gra
 | Runner de GitHub Actions | execution environment | - | GitHub Actions, Análisis estático, Pruebas automatizadas |
 | app (efímera) | container | Runner | componentes de la aplicación |
 | mongodb (efímera) | container | Runner | MongoDB |
-| sonarqube (efímero) | container | Runner | SonarQube |
+| sonarqube (efímero) :9000 | container | Runner | SonarQube |
 | prometheus (efímero) | container | Runner | Prometheus |
-| grafana (efímero) | container | Runner | Grafana |
+| grafana (efímero) :3000 | container | Runner | Grafana |
 | k6 | container | Runner | Prueba de carga |
 
 Enlaces: Runner → GitHub «HTTPS (API)»; k6 → app «HTTP»; app → mongodb «TCP :27017»; prometheus → app «HTTP (pull)»; grafana → prometheus «HTTP :9090».
@@ -687,7 +687,7 @@ Enlaces: Runner → GitHub «HTTPS (API)»; k6 → app «HTTP»; app → mongodb
 | Equipo del usuario | device (artefacto: Navegador web) | - | - |
 | Host de producción | device (servidor o máquina virtual) | - | - |
 | Docker Engine (producción) | execution environment | Host de producción | - |
-| app, mongodb, sonarqube, prometheus, grafana | container | Docker Engine (producción) | los mismos que en local (mismo Compose, `DE-06`) |
+| app, mongodb, sonarqube :9000, prometheus, grafana :3000 | container | Docker Engine (producción) | los mismos que en local (mismo Compose, `DE-06`) |
 | alertmanager | container | Docker Engine (producción) | Alertmanager (fuera de los 3 días, `DE-13`, S-13) |
 | Runner autohospedado | execution environment | Host de producción | GitHub Actions (fuera de los 3 días, `DE-14`) |
 | GitHub | external system | - | - |
@@ -763,7 +763,7 @@ Nota sobre PR-06: el flujo de despliegue solo se dispara al integrar en la rama 
 | Id | Supuesto |
 |---|---|
 | S-01 | Los nombres de componentes y participantes BCE son lógicos y en español; se sustituyen por los nombres reales de las clases cuando exista código |
-| S-02 | Puertos por defecto: MongoDB 27017, Prometheus 9090, Grafana 3000, SonarQube 9000 |
+| S-02 | Puertos por defecto: MongoDB 27017, Prometheus 9090, Grafana 3000, SonarQube 9000, Alertmanager 9093. Los de MongoDB, Prometheus y Alertmanager van en los enlaces; los de Grafana y SonarQube, que no reciben enlaces en los diagramas, van en el nombre del nodo en `arquitectura.json` |
 | S-03 | Los tipos de atributo son tentativos (MongoDB no impone esquema) |
 | S-04 | «Entregable» se separa en **EntregableObligatorio** (requisito para avanzar de fase, `R-003`) y **Entregable** (producto que acepta el cliente, `R-007`) |
 | S-05 | La rama de error de ESC-05 (sin línea base aprobada no hay EVM) se deduce de `R-008` («frente a sus líneas base») |

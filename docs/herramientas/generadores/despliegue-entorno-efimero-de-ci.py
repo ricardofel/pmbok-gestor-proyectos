@@ -11,6 +11,13 @@ SALIDA = Path(__file__).resolve().parents[2] / "04-vista-fisica" / "despliegue-e
 from arquitectura import cargar
 A = cargar(Path(__file__).resolve().parents[2] / "arquitectura.json")
 NODOS = {n["id"]: n for n in A["despliegue"]["nodos"]}   # los nombres salen del JSON, sin abreviar
+
+
+def nombre_y_puerto(ident):
+    """Separa el puerto que el JSON lleva en el nombre del nodo (S-02): «grafana (efímero) :3000»."""
+    base, sep, puerto = NODOS[ident]["nombre"].rpartition(" :")
+    return (base, ":" + puerto) if sep else (NODOS[ident]["nombre"], "")
+
 TITULO_STR = "Despliegue: Entorno efímero de CI"
 SUBTITULO = "Vista física - Diagrama de despliegue UML"
 
@@ -33,9 +40,9 @@ nodo(d, "runner", "«execution environment»\n<b>Runner de GitHub Actions</b>\n�
 contenedor(d, "app-ci",   NODOS["app-ci"]["nombre"], "",  # sin puerto: P-07 pendiente
             80,  175, 185, 65, AZUL,     AZUL_B)
 contenedor(d, "mongo-ci", NODOS["mongo-ci"]["nombre"], ":27017", 80,  270, 185, 65, AMARILLO, AMARILLO_B)
-contenedor(d, "sonar-ci", NODOS["sonar-ci"]["nombre"], ":9000",  80,  365, 185, 65, GRIS,     GRIS_B)
+contenedor(d, "sonar-ci", *nombre_y_puerto("sonar-ci"),  80,  365, 185, 65, GRIS,     GRIS_B)
 contenedor(d, "prom-ci",  NODOS["prom-ci"]["nombre"], ":9090",  340, 175, 185, 65, VERDE,    VERDE_B)
-contenedor(d, "graf-ci",  NODOS["graf-ci"]["nombre"], ":3000",  340, 270, 185, 65, VERDE,    VERDE_B)
+contenedor(d, "graf-ci",  *nombre_y_puerto("graf-ci"),  340, 270, 185, 65, VERDE,    VERDE_B)
 contenedor(d, "k6-ci",    NODOS["k6-ci"]["nombre"], "",       340, 365, 185, 65, VERDE,    VERDE_B,
            extra="Prueba de carga")
 
