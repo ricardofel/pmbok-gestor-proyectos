@@ -3,40 +3,81 @@ import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "libreria"))
 
-from drawio import Diagrama, clase, clasificador, relacion, paquete, titulo
-from paleta import AZUL, AZUL_B, VERDE, VERDE_B
+from arquitectura import RELACION_DIBUJO, cargar
+from drawio import LINEA, Diagrama, ancho_pestana, clase, clasificador, hueco_para, lineas_ocupadas, paquete, relacion, titulo
+from paleta import AZUL, ROJO, ROJO_B, VERDE, VERDE_B
 
+# ---------------- DATOS ----------------
 SALIDA = Path(__file__).resolve().parents[2] / "01-vista-logica" / "clases-cuadros-de-mando.drawio"
-from arquitectura import cargar
 A = cargar(Path(__file__).resolve().parents[2] / "arquitectura.json")
-PKG = "Cuadros de mando"
-TITULO_STR = f"Clases: {PKG}"
-SUBTITULO = "Vista lógica - Diagrama de clases UML"
+PLAN = next(p for p in A["diagramas"] if p["tipo"] == "clases" and p["nombre"] == "Cuadros de mando")
+TITULO, SUBTITULO = f"Clases: {PLAN['nombre']}", "Vista lógica - Diagrama de clases UML"
+# Las clases de otro paquete se rellenan con el color de su paquete (el mismo en todos los diagramas)
+COLOR_PAQUETE = {"Acceso, portafolio y fases": AZUL}
+# ---------------------------------------
 
-WC = 195
-WE = 165
+W = 230  # ancho de cada clase: cabe «(de Acceso, portafolio y fases)» en el título de las importadas
+# Celda (columna, fila, columnas que ocupa). Medición, entre Indicador y Proyecto: las dos líneas son rectas.
+CELDA = {
+    "indicador": (0, 0, 1), "medicion-indicador": (1, 0, 1), "proyecto": (2, 0, 1),
+    "perspectiva": (0, 1, 1), "semaforo": (1, 1, 1),
+}
+assert set(CELDA) == set(PLAN["incluye"]), "la disposición debe cubrir exactamente las clases del plan"
 
-ANCHO, ALTO = 740, 480
-d = Diagrama("cls-cmi", TITULO_STR, ANCHO, ALTO)
-titulo(d, TITULO_STR, SUBTITULO)
+RELS = [r for r in A["relaciones"] if r["de"] in CELDA and r["a"] in CELDA]
+# Separación horizontal: la etiqueta más larga entre columnas vecinas más sitio para las dos multiplicidades
+HX = hueco_para(*(r.get("nombre", "") for r in RELS), "0..* 0..*")
+HY = 110  # separación vertical: multiplicidades en ambos extremos de las líneas verticales
 
-paquete(d, "pkg", PKG, 20, 68, 700, 390, AZUL, AZUL_B)
 
-def C(ident):
-    return A.clase(ident)
+def ancho(ident):
+    span = CELDA[ident][2]
+    return span * W + (span - 1) * HX
 
-# Fila 1 (y=90): indicador, medicion-indicador
-y1 = 90
-clase(d, "indicador",         C("indicador")["nombre"],         C("indicador")["atributos"],         C("indicador")["operaciones"], 40,  y1, WC)
-clase(d, "medicion-indicador",C("medicion-indicador")["nombre"],C("medicion-indicador")["atributos"],[],                             270, y1, WC)
 
-# Fila 2 — enumeraciones (y=280)
-y2 = 280
-clasificador(d, "perspectiva", "enumeracion", C("perspectiva")["nombre"], C("perspectiva")["atributos"], 40,  y2, WE,  VERDE, VERDE_B)
-clasificador(d, "semaforo",    "enumeracion", C("semaforo")["nombre"],    C("semaforo")["atributos"],    220, y2, 155, VERDE, VERDE_B)
+def nota_paquete(c):
+    return None if c["paquete"] == PLAN["nombre"] else f"(de {c['paquete']})"
 
-# Relaciones (del JSON)
-relacion(d, "r-med-ind", "medicion-indicador", "indicador", "comp",  "",  "0..*", "1")
+
+def alto(ident):
+    c, w = A.clase(ident), ancho(ident)
+    if c.get("tipo") == "enumeracion":
+        return 40 + LINEA * lineas_ocupadas(c["atributos"], w) + 8
+    atr, ops = c.get("atributos", []), c.get("operaciones", [])
+    alto_a = LINEA * lineas_ocupadas(atr, w) + 8 if atr else 10
+    alto_o = LINEA * lineas_ocupadas(ops, w) + 8 if ops else 10
+    return (40 if nota_paquete(c) else 26) + alto_a + 8 + alto_o
+
+
+PKG_X, PKG_Y = 30, 80
+X0, Y0 = PKG_X + 30, PKG_Y + 50          # banda libre bajo la pestaña del paquete
+columnas = max(c + s for c, _, s in CELDA.values())
+filas = max(f for _, f, _ in CELDA.values()) + 1
+xs = [X0 + c * (W + HX) for c in range(columnas)]
+ys, y = [], Y0
+for f in range(filas):
+    ys.append(y)
+    y += max(alto(i) for i, (_, fi, _) in CELDA.items() if fi == f) + HY
+PKG_W = xs[-1] + W + 30 - PKG_X
+PKG_H = y - HY + 30 - PKG_Y
+
+d = Diagrama("cls-cmi", TITULO, PKG_X + PKG_W + 30, PKG_Y + PKG_H + 30)
+titulo(d, TITULO, SUBTITULO)
+paquete(d, "pkg", PLAN["nombre"], PKG_X, PKG_Y, PKG_W, PKG_H, ROJO, ROJO_B, ancho_pestana(PLAN["nombre"]))
+
+for ident, (col, fila, _) in CELDA.items():
+    c = A.clase(ident)
+    if c.get("tipo") == "enumeracion":
+        clasificador(d, ident, "enumeration", c["nombre"], c["atributos"], xs[col], ys[fila], ancho(ident), VERDE, VERDE_B)
+    else:
+        nota = nota_paquete(c)
+        relleno = COLOR_PAQUETE[c["paquete"]] if nota else "#ffffff"
+        clase(d, ident, c["nombre"], c.get("atributos", []), c.get("operaciones", []), xs[col], ys[fila], ancho(ident),
+              relleno=relleno, restriccion=nota)
+
+for n, r in enumerate(RELS):
+    relacion(d, f"r{n}-{r['de']}-{r['a']}", r["de"], r["a"], RELACION_DIBUJO[r.get("tipo", "asociacion")],
+             r.get("nombre", ""), r.get("mult_de"), r.get("mult_a"))
 
 d.guardar(SALIDA)
 print("Generado", SALIDA)

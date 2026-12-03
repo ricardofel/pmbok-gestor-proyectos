@@ -22,6 +22,9 @@ PX_AJUSTE = 5.4  # ancho medio por carácter a 11 px al ajustar texto a una caja
 #                  Es el mismo valor que usa validar.py: si lo cambias, cámbialo allí.
 
 
+PASILLO = 44  # separación de un rodeo respecto a las formas: más que el desplazamiento de las multiplicidades (24)
+
+
 def _toca(p, q, caja, margen: float = 2.0) -> bool:
     """True si un tramo recto alineado con un eje entra en el interior de una caja (x, y, w, h)."""
     x, y, w, h = caja
@@ -67,7 +70,8 @@ class Diagrama:
         self.celdas: list[str] = []
         self.geo: dict[str, tuple[float, float, float, float]] = {}
         self.contenedores: set[str] = set()  # paquetes y carriles: una línea puede cruzarlos
-        self._salidas: set = set()  # puertos de salida ya usados por enlace_auto
+        self.pestanas: list[tuple[float, float, float, float]] = []  # pestañas de paquete: ninguna línea debe pasar bajo ellas
+        self._salidas: set = set()  # puertos ya usados por enlace_auto
         self._pasillos: dict[str, int] = {}  # rodeos por fuera ya trazados, para separarlos
 
     # ---------- primitivas ----------
@@ -164,6 +168,8 @@ class Diagrama:
         """True si ningún tramo (recto, alineado con un eje) atraviesa una forma que no sea a, b, un contenedor
         (paquete, carril) ni algo contenido en a o b."""
         extremos = [self.geo[a], self.geo[b]]
+        if any(_toca(p, q, pestana, margen=1.0) for pestana in self.pestanas for p, q in zip(ruta, ruta[1:])):
+            return False
         for ident, caja in self.geo.items():
             if ident in (a, b) or ident in self.contenedores:
                 continue
@@ -186,8 +192,8 @@ class Diagrama:
         derecha, abajo = cxb > cxa, cyb > cya
         n_izq = self._pasillos.get("izq", 0)
         n_der = self._pasillos.get("der", 0)
-        borde_i = min(xa, xb) - 24 - 12 * n_izq
-        borde_d = max(xa + wa, xb + wb) + 24 + 12 * n_der
+        borde_i = min(xa, xb) - PASILLO - 12 * n_izq
+        borde_d = max(xa + wa, xb + wb) + PASILLO + 12 * n_der
         rectas = []
         if min(xa + wa, xb + wb) - max(xa, xb) >= 20:
             rectas.append((*self.enlace_v(a, b), None, None))
@@ -197,8 +203,8 @@ class Diagrama:
         codo_2 = ((0.5, 1 if abajo else 0), (0 if derecha else 1, 0.5), [(cxa, cyb)], None)
         rodeo_i = ((0, 0.5), (0, 0.5), [(borde_i, cya), (borde_i, cyb)], "izq")
         rodeo_d = ((1, 0.5), (1, 0.5), [(borde_d, cya), (borde_d, cyb)], "der")
-        borde_a = min(ya, yb) - 24 - 12 * self._pasillos.get("arr", 0)
-        borde_b = max(ya + ha, yb + hb) + 24 + 12 * self._pasillos.get("aba", 0)
+        borde_a = min(ya, yb) - PASILLO - 12 * self._pasillos.get("arr", 0)
+        borde_b = max(ya + ha, yb + hb) + PASILLO + 12 * self._pasillos.get("aba", 0)
         rodeo_a = ((0.5, 0), (0.5, 0), [(cxa, borde_a), (cxb, borde_a)], "arr")
         rodeo_b = ((0.5, 1), (0.5, 1), [(cxa, borde_b), (cxb, borde_b)], "aba")
         if rectas and min(ya + ha, yb + hb) - max(ya, yb) >= 20:  # en la misma fila: por arriba o por abajo
@@ -266,6 +272,7 @@ def paquete(d, ident, nombre, x, y, w, h, relleno, borde, tab=None, lado="left")
               f"verticalAlign=top;align={lado};spacingLeft=8;spacingRight=8;spacingTop=2;fontSize=12;"
               f"fillColor={relleno};strokeColor={borde};")
     d.contenedores.add(ident)
+    d.pestanas.append((x + w - tab if lado == "right" else x, y, tab, 24))
     return d.v(ident, nombre, estilo, x, y, w, h)
 
 
