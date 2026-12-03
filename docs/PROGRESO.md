@@ -9,11 +9,11 @@ Estado: `[x]` = 0 avisos y PNG revisado, `[~]` = 0 avisos sin PNG revisado, `[ ]
 
 - [x] `05-escenarios/casos-uso-acceso-y-administracion.drawio` - 0 avisos, PNG revisado (librería nueva) - CU-01..06
 - [x] `05-escenarios/casos-uso-portafolio-y-fases.drawio` - CU-07..12 (piloto aprobado)
-- [ ] `05-escenarios/casos-uso-inicio.drawio` - CU-13..15
-- [ ] `05-escenarios/casos-uso-planificacion.drawio` - CU-16..18, CU-41
-- [ ] `05-escenarios/casos-uso-ejecucion.drawio` - CU-19..23, CU-40
-- [ ] `05-escenarios/casos-uso-seguimiento-control-y-cierre.drawio` - CU-24..29
-- [ ] `05-escenarios/casos-uso-cuadros-de-mando.drawio` - CU-30..32
+- [x] `05-escenarios/casos-uso-inicio.drawio` - CU-13..15 - 0 avisos, PNG revisado (librería nueva)
+- [x] `05-escenarios/casos-uso-planificacion.drawio` - CU-16..18, CU-41 - 0 avisos, PNG revisado (librería nueva)
+- [x] `05-escenarios/casos-uso-ejecucion.drawio` - CU-19..23, CU-40 - 0 avisos, PNG revisado (librería nueva)
+- [x] `05-escenarios/casos-uso-seguimiento-control-y-cierre.drawio` - CU-24..29 - 0 avisos, PNG revisado (librería nueva)
+- [x] `05-escenarios/casos-uso-cuadros-de-mando.drawio` - CU-30..32 - 0 avisos, PNG revisado (librería nueva)
 - [x] `05-escenarios/casos-uso-calidad-y-operacion.drawio` - 0 avisos, PNG revisado (librería nueva) - CU-33..38
 
 ## Vista +1 Escenarios - Secuencias BCE
@@ -43,11 +43,11 @@ Estado: `[x]` = 0 avisos y PNG revisado, `[~]` = 0 avisos sin PNG revisado, `[ ]
 ## Vista de procesos - Actividades
 
 - [x] `02-vista-procesos/actividades-avance-de-fase.drawio` - 0 avisos, PNG revisado (librería nueva)
-- [ ] `02-vista-procesos/actividades-conformidad-de-entregables.drawio`
-- [ ] `02-vista-procesos/actividades-control-de-cambios.drawio`
-- [ ] `02-vista-procesos/actividades-ciclo-sdd-de-una-spec.drawio`
+- [x] `02-vista-procesos/actividades-conformidad-de-entregables.drawio` - 0 avisos, PNG revisado (librería nueva)
+- [x] `02-vista-procesos/actividades-control-de-cambios.drawio` - 0 avisos, PNG revisado (librería nueva)
+- [x] `02-vista-procesos/actividades-ciclo-sdd-de-una-spec.drawio` - 0 avisos, PNG revisado (librería nueva)
 - [x] `02-vista-procesos/actividades-pipeline-de-pull-request.drawio` - 0 avisos, PNG revisado (librería nueva)
-- [ ] `02-vista-procesos/actividades-despliegue-a-produccion.drawio`
+- [x] `02-vista-procesos/actividades-despliegue-a-produccion.drawio` - 0 avisos, PNG revisado (librería nueva)
 
 ## Vista de desarrollo - Componentes
 
