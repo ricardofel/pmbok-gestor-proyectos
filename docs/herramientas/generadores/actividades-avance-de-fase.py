@@ -63,7 +63,12 @@ flujo(d, "f-a4-a1",  "a4",  "a1",  "")          # loop back
 flujo(d, "f-d1-a5",  "d1",  "a5",  "[sí]")
 flujo(d, "f-a5-d2",  "a5",  "d2")
 flujo(d, "f-d2-a6",  "d2",  "a6",  "[no]")
-flujo(d, "f-a6-a1",  "a6",  "a1",  "")          # loop back
+# Vuelta del rechazo: d2 -> a6 entra por el lado derecho de a6, así que a6 -> a1 sale por el izquierdo y sube por
+# un pasillo propio en el carril del Gerente (a la derecha de a1 y a2) hasta el lado derecho de a1, que no usa nadie.
+X_VUELTA = W_C - 20
+Y_A6 = 55 + 900 + H_A / 2
+Y_A1 = 55 + 100 + H_A / 2
+flujo(d, "f-a6-a1",  "a6",  "a1",  "", salida=(0, 0.5), entrada=(1, 0.5), puntos=[(X_VUELTA, Y_A6), (X_VUELTA, Y_A1)])
 flujo(d, "f-d2-a7",  "d2",  "a7",  "[sí]")
 flujo(d, "f-a7-d3",  "a7",  "d3")
 flujo(d, "f-d3-a8",  "d3",  "a8",  "[no]")

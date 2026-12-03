@@ -5,11 +5,15 @@ Los contenedores (límite y paquetes) tienen hijos con coordenadas relativas en 
 de un contenedor, y los ayudantes de este módulo (`paquete_uc`, `caso`).
 """
 
-from drawio import Diagrama
+from drawio import PX_AJUSTE, Diagrama
 
 LIMITE = ("rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;verticalAlign=top;fontStyle=1;"
           "fontSize=14;spacingTop=6;container=1;collapsible=0;")
 CASO = "ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=11;"
+# Caso fuera del alcance (por ejemplo "fuera de los 3 días"): gris y discontinuo
+CASO_FUERA = CASO + "fillColor=#eeeeee;dashed=1;"
+# Los primeros píxeles del límite del sistema los ocupa su título: ninguna forma debe empezar ahí
+TITULO_LIMITE = 40
 PERSONA = "shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=11;"
 # Actor con la etiqueta arriba: úsalo cuando las generalizaciones llegan por debajo
 PERSONA_ETIQUETA_ARRIBA = PERSONA.replace("verticalLabelPosition=bottom;verticalAlign=top;",
@@ -38,9 +42,34 @@ def paquete_uc(d: Diagrama, ident, nombre, x, y, w, h, relleno, borde, tab, padr
     return contenido(d, ident, nombre, estilo, x, y, w, h, padre)
 
 
-def caso(d: Diagrama, ident, codigo, nombre, x, y, padre, w=210, h=64):
-    """Caso de uso: óvalo con el código en negrita y el nombre (infinitivo + objeto)."""
-    return contenido(d, ident, f"<b>{codigo}</b><br>{nombre}", CASO, x, y, w, h, padre)
+def partir(texto, w=210):
+    """Parte `texto` en líneas (lista) que quepan en un óvalo de ancho w: cada línea ocupa como mucho ~60 % del ancho,
+    porque en los extremos de la elipse el contorno se estrecha y un texto largo se sale de él."""
+    maximo = max(12, int(0.6 * w / PX_AJUSTE))
+    lineas, actual = [], ""
+    for palabra in texto.split():
+        if actual and len(actual) + 1 + len(palabra) > maximo:
+            lineas.append(actual)
+            actual = palabra
+        else:
+            actual = f"{actual} {palabra}".strip()
+    return lineas + ([actual] if actual else [])
+
+
+def alto_caso(n_lineas, w=210):
+    """Alto del óvalo para n_lineas de texto (contando el código): las de arriba y abajo caen donde el contorno se
+    estrecha, así que hace falta más alto que el texto. Mínimo 64."""
+    return max(64, int(n_lineas * 16 / 0.72) + 8)
+
+
+def caso(d: Diagrama, ident, codigo, nombre, x, y, padre, w=210, h=None, fuera_de_alcance=False, nota=""):
+    """Caso de uso: óvalo con el código en negrita y el nombre (infinitivo + objeto). El texto se parte en líneas y
+    el alto se ajusta solo (h=None). fuera_de_alcance=True lo dibuja gris y discontinuo; nota="fuera de los 3 días"
+    va entre paréntesis en una línea aparte."""
+    lineas = [f"<b>{codigo}</b>", *partir(nombre, w)] + ([f"({nota})"] if nota else [])
+    if h is None:
+        h = alto_caso(len(lineas), w)
+    return contenido(d, ident, "<br>".join(lineas), CASO_FUERA if fuera_de_alcance else CASO, x, y, w, h, padre)
 
 
 def lado(salida=None, entrada=None):
@@ -52,10 +81,29 @@ def lado(salida=None, entrada=None):
     return estilo
 
 
-def asociacion(d: Diagrama, actor, cu, entrada, salida=None):
+def asociacion(d: Diagrama, actor, cu, entrada, salida=None, puntos=None):
     """Asociación actor - caso de uso. Los actores de la izquierda entran por el borde izquierdo del óvalo
-    (entrada=(0, y)) y los de la derecha por el derecho (entrada=(1, y)); varía y para que no se encimen."""
-    d.e(f"a-{actor}-{cu}", ASOCIACION + lado(salida, entrada), actor, cu)
+    (entrada=(0, y)) y los de la derecha por el derecho (entrada=(1, y)); varía y para que no se encimen.
+    Si la recta directa atravesaría otro óvalo o el texto de un actor, la línea se quiebra sola para esquivarlo
+    (d.ruta_diagonal); pasa puntos=[...] para fijar tú el recorrido."""
+    if entrada and entrada[0] in (0, 1) and actor in d.geo and cu in d.geo:
+        # el actor a la derecha del óvalo entra por su borde derecho y el de la izquierda por el izquierdo
+        a, o = d.geo[actor], d.geo[cu]
+        a_la_derecha = a[0] + a[2] / 2 > o[0] + o[2] / 2
+        entrada = (1 if a_la_derecha else 0, entrada[1])
+    if salida is None and actor in d.geo and cu in d.geo:
+        a, o = d.geo[actor], d.geo[cu]  # el actor sale por el lado que mira al óvalo, a la altura de los brazos
+        salida = (1 if o[0] + o[2] / 2 > a[0] + a[2] / 2 else 0, 0.35)
+    if puntos is None and entrada and salida and actor in d.geo and cu in d.geo:
+        a, o = d.geo[actor], d.geo[cu]  # una recta casi horizontal pero no del todo parece un error: se alinea el actor
+        y_dest = o[1] + entrada[1] * o[3]
+        dx, dy = abs(o[0] + entrada[0] * o[2] - (a[0] + salida[0] * a[2])), abs(y_dest - (a[1] + salida[1] * a[3]))
+        frac = (y_dest - a[1]) / a[3]
+        if 0.5 < dy <= 12 and dx >= 4 * dy and 0.1 <= frac <= 0.9:
+            salida = (salida[0], round(frac, 4))
+    if puntos is None:
+        puntos = d.ruta_diagonal(actor, cu, entrada, salida=salida) or None
+    d.e(f"a-{actor}-{cu}", ASOCIACION + lado(salida, entrada), actor, cu, "", puntos)
 
 
 def include(d: Diagrama, base, incluido, salida, entrada, puntos=None):

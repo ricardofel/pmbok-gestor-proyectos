@@ -1,6 +1,6 @@
 """Diagramas de actividades y de estados: carriles, flujos, transiciones y variantes de estilo."""
 
-from drawio import FLUJO, FLUJO_ORTO, DECISION, TIEMPO, puntos_estilo
+from drawio import FLUJO, FLUJO_ORTO, DECISION, DECISION_IZQ, TIEMPO, puntos_estilo
 
 CARRIL = "swimlane;html=1;startSize=30;fontStyle=1;fontSize=13;swimlaneFillColor=#ffffff;"
 ANCLA = "endArrow=none;dashed=1;html=1;rounded=0;strokeColor=#666666;"
@@ -10,9 +10,8 @@ REGION = ("rounded=1;arcSize=4;dashed=1;fillColor=none;html=1;verticalAlign=top;
 # Estado compuesto (por ejemplo "Abierta" que agrupa Nueva, En curso y En revisión)
 ESTADO_COMPUESTO = ("rounded=1;whiteSpace=wrap;html=1;arcSize=6;verticalAlign=top;align=right;spacingRight=10;"
                     "fontStyle=1;fillColor=#fafafa;strokeColor=#000000;fontSize=12;")
-# Decisión con la pregunta arriba a la izquierda, para que las dos salidas laterales queden libres
-DECISION_ARRIBA = DECISION.replace("verticalLabelPosition=middle", "verticalLabelPosition=top").replace(
-    "verticalAlign=middle", "verticalAlign=bottom")
+# DECISION ya lleva la pregunta arriba a la izquierda (no tapa ningún puerto); el nombre se conserva por compatibilidad
+DECISION_ARRIBA = DECISION
 # Evento de tiempo con el texto a la izquierda, para que la flecha que sale hacia abajo no lo tape
 TIEMPO_IZQ = TIEMPO.replace("labelPosition=center;verticalLabelPosition=bottom;align=center;verticalAlign=top;",
                             "labelPosition=left;verticalLabelPosition=middle;align=right;verticalAlign=middle;"

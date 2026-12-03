@@ -12,6 +12,9 @@ Avisos (AVISO): problemas geométricos que se ven mal aunque el XML sea válido 
   - líneas casi horizontales o casi verticales que salen torcidas (anclas a distinta altura)
   - líneas que atraviesan una forma sólida (clase, componente, nodo) o la pestaña/título de un paquete
   - multiplicidades que tocan una forma o una línea
+  - líneas o formas que pisan el texto de una decisión, de un actor o el título del límite del sistema
+  - líneas que se salen del carril o del lienzo; formas idénticas una encima de otra
+  - texto que no cabe en una acción, un estado o un óvalo (caso de uso)
   - diagramas tan alargados que el texto saldrá diminuto al exportar
 """
 
@@ -21,8 +24,12 @@ import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from drawio import _en_elipse, caja_etiqueta, caja_titulo  # noqa: E402
+
 PX_CHAR = 6.2  # ancho medio por carácter a 11 px (etiquetas: estimación conservadora)
 PX_AJUSTE = 5.4  # ídem al ajustar texto a una caja; mismo valor que en drawio.py
+PX_REAL = 4.9  # ancho medio real por carácter a 11 px: draw.io parte las líneas de un óvalo con este, no con el conservador
 
 
 def _estilo(c) -> dict[str, str]:
@@ -135,7 +142,7 @@ def revisar(ruta: Path) -> tuple[list[str], list[str]]:
                 elif float(geo.get("width", 0)) <= 0 or float(geo.get("height", 0)) <= 0:
                     errores.append(f"{ident}: ancho o alto no positivo")
         if not errores:
-            avisos += _geometria(celdas)
+            avisos += _geometria(celdas, float(modelo.get("pageWidth", 1e9)), float(modelo.get("pageHeight", 1e9)))
             avisos += _texto_cabe(celdas)
     return errores, avisos
 
@@ -172,6 +179,15 @@ def _ruta_z(est, p0, p1):
     return None
 
 
+def _elipse_choca(r, caja) -> bool:
+    """¿La elipse inscrita en el rectángulo r toca la caja? (punto de la caja más cercano al centro)."""
+    x, y, w, h = r
+    cx, cy = x + w / 2, y + h / 2
+    px = min(max(cx, caja[0]), caja[0] + caja[2])
+    py = min(max(cy, caja[1]), caja[1] + caja[3])
+    return ((px - cx) / (w / 2)) ** 2 + ((py - cy) / (h / 2)) ** 2 < 1
+
+
 def _comparten(tramos_a, tramos_b, minimo: float = 12.0) -> bool:
     """True si algún tramo recto de una línea recorre más de `minimo` px del mismo eje que un tramo de la otra."""
     for p, q in tramos_a:
@@ -192,14 +208,40 @@ def _texto_cabe(celdas) -> list[str]:
     avisos: list[str] = []
     for c in celdas:
         est = _estilo(c)
-        if c.get("vertex") != "1" or est.get("overflow") != "hidden" or "wrap" not in est.get("whiteSpace", ""):
+        if c.get("vertex") != "1" or "wrap" not in est.get("whiteSpace", ""):
             continue
+        primero = (c.get("style") or "").split(";")[0]
+        es_ovalo = primero == "ellipse"
+        if est.get("overflow") != "hidden" and not (es_ovalo or primero == "rounded=1"):
+            continue  # solo textos recortados, óvalos (casos de uso) y cajas redondeadas (acciones, estados)
         lineas_txt = [x for x in _plano(c.get("value")).split("\n") if x.strip()]
         geo = c.find("mxGeometry")
         if not lineas_txt or geo is None:
             continue
         w, h = float(geo.get("width", 0)), float(geo.get("height", 0))
         tam = float(est.get("fontSize", 11))
+        if es_ovalo:
+            # draw.io ajusta el texto al ancho de la caja, no al del contorno: las líneas de arriba y de abajo se salen
+            # de la elipse si son largas. Se comprueba cada línea contra la cuerda de la elipse a su altura.
+            lineas_o: list[str] = []
+            for x in lineas_txt:
+                actual = ""
+                for palabra in x.split():
+                    if actual and (len(actual) + 1 + len(palabra)) * PX_REAL * tam / 11 > w - 4:
+                        lineas_o.append(actual)
+                        actual = palabra
+                    else:
+                        actual = f"{actual} {palabra}".strip()
+                lineas_o.append(actual)
+            alto_t = len(lineas_o) * 16 * tam / 11
+            for k, linea in enumerate(lineas_o):
+                borde = abs((k + 0.5) * 16 * tam / 11 - alto_t / 2) + 8 * tam / 11  # distancia del centro al borde lejano de la línea
+                cuerda = w * math.sqrt(max(0.0, 1 - (borde / (h / 2)) ** 2))
+                if borde > h / 2 or len(linea) * PX_REAL * tam / 11 > cuerda + 2:
+                    avisos.append(f"texto desbordado en '{c.get('id')}': '{linea}' no cabe en el contorno del óvalo; "
+                                  "parte el texto con <br> o usa casos_uso.caso(), que lo hace solo")
+                    break
+            continue
         util = max(w - 10, 40)
         lineas = sum(max(1, math.ceil(len(x) * PX_AJUSTE * tam / 11 / util)) for x in lineas_txt)
         necesita = lineas * 16 * tam / 11
@@ -209,7 +251,7 @@ def _texto_cabe(celdas) -> list[str]:
     return avisos
 
 
-def _geometria(celdas) -> list[str]:
+def _geometria(celdas, ancho_pag: float = 1e9, alto_pag: float = 1e9) -> list[str]:
     avisos: list[str] = []
     aristas = {c.get("id") for c in celdas if c.get("edge") == "1"}
     vert = {c.get("id"): c for c in celdas if c.get("vertex") == "1"}
@@ -237,7 +279,7 @@ def _geometria(celdas) -> list[str]:
     def es_vida(i):
         return "umlLifeline" in estilo(i) or "orthogonalPerimeter" in estilo(i)
 
-    # 1. formas que se solapan sin contenerse
+    # 1. formas que se solapan sin contenerse (o idénticas, una encima de la otra)
     for n, a in enumerate(ids):
         if es_texto(a):
             continue
@@ -246,6 +288,19 @@ def _geometria(celdas) -> list[str]:
                 continue
             if _choca(rect[a], rect[b]) and not _dentro(rect[a], rect[b]) and not _dentro(rect[b], rect[a]):
                 avisos.append(f"formas solapadas: '{a}' y '{b}'")
+            elif _dentro(rect[a], rect[b], tol=1.0) and _dentro(rect[b], rect[a], tol=1.0) \
+                    and top[a].get("parent") != b and top[b].get("parent") != a:
+                avisos.append(f"formas idénticas una encima de la otra: '{a}' y '{b}'; mueve una")
+
+    # Texto que cae fuera de su forma (pregunta de una decisión, nombre de un actor) y título del límite del sistema:
+    # ninguna línea ni forma debe pisarlo
+    textos: dict[str, tuple] = {}
+    for i in ids:
+        caja_t = caja_etiqueta(top[i].get("value"), top[i].get("style"), rect[i]) \
+            or caja_titulo(top[i].get("value"), top[i].get("style"), rect[i])
+        if caja_t:
+            textos[i] = caja_t
+    elipse = {i for i in ids if estilo(i).split(";")[0] == "ellipse" and (top[i].get("value") or "").strip()}
 
     # Contenedores transparentes (paquete, carril, sistema): una línea puede cruzarlos. Las clases y los nodos 3D son sólidos.
     def contiene_formas(a):
@@ -256,6 +311,12 @@ def _geometria(celdas) -> list[str]:
                      and _estilo(top[a]).get("shape") != "cube" and contiene_formas(a)}
     candidatos = [k for k in ids if not es_texto(k) and not es_vida(k) and k not in transparentes
                   and (top[k].get("parent") == "1" or top[k].get("parent") in transparentes)]
+
+    # formas que pisan el texto de otra: título del límite del sistema, nombre de un actor, pregunta de una decisión
+    for k, caja_t in textos.items():
+        for j in candidatos:
+            if j != k and (_elipse_choca(rect[j], caja_t) if j in elipse else _choca(rect[j], caja_t, tol=1.0)):
+                avisos.append(f"la forma '{j}' pisa el texto de '{k}' (título o nombre): sepáralas")
 
     # 2. ruta de cada arista (None si draw.io la decide solo)
     rutas: dict[str, list] = {}
@@ -290,7 +351,8 @@ def _geometria(celdas) -> list[str]:
             tiene_anclas = "exitX" in est and "entryX" in est
             if tiene_anclas and not waypoints:
                 dx, dy = abs(p1[0] - p0[0]), abs(p1[1] - p0[1])
-                if 0.5 < dy <= 40 and dx >= 2 * dy or 0.5 < dx <= 40 and dy >= 2 * dx:
+                limite, razon = (40, 2) if est.get("edgeStyle") == "orthogonalEdgeStyle" else (12, 4)  # una recta oblicua es normal
+                if 0.5 < dy <= limite and dx >= razon * dy or 0.5 < dx <= limite and dy >= razon * dx:
                     avisos.append(f"línea torcida '{ident}' ({o} -> {d}): anclas desalineadas (dx={dx:.0f}, dy={dy:.0f}); "
                                   "usa d.enlace_h / d.enlace_v o alinea las formas")
             ortogonal = est.get("edgeStyle") == "orthogonalEdgeStyle"
@@ -310,7 +372,7 @@ def _geometria(celdas) -> list[str]:
             if waypoints and est.get("edgeStyle") != "orthogonalEdgeStyle":
                 for a, b in zip(ruta, ruta[1:]):  # un tramo casi recto pero no del todo se ve como un error de dibujo
                     dx, dy = abs(b[0] - a[0]), abs(b[1] - a[1])
-                    if 0.5 < dy <= 40 and dx >= 2 * dy or 0.5 < dx <= 40 and dy >= 2 * dx:
+                    if 0.5 < dy <= 12 and dx >= 2 * dy or 0.5 < dx <= 12 and dy >= 2 * dx:
                         avisos.append(f"línea torcida '{ident}': un tramo de {dx:.0f} x {dy:.0f} px debería ser recto; "
                                       "haz coincidir el punto intermedio con el ancla (usa d.geo para calcularlo)")
                         break
@@ -331,8 +393,22 @@ def _geometria(celdas) -> list[str]:
         for k in candidatos:
             if k in (o, d) or (o in rect and _dentro(rect[o], rect[k])) or (d in rect and _dentro(rect[d], rect[k])):
                 continue
-            if any(_segmento_atraviesa(a, b, rect[k]) for a, b in segs):
+            if any(_en_elipse(a, b, rect[k]) if k in elipse else _segmento_atraviesa(a, b, rect[k]) for a, b in segs):
                 avisos.append(f"la línea '{ident}' ({o or 'punto'} -> {d or 'punto'}) atraviesa la forma '{k}'")
+        for k, caja_t in textos.items():
+            if any(_segmento_atraviesa(a, b, caja_t, margen=0.5) for a, b in segs):
+                avisos.append(f"la línea '{ident}' pasa por el texto de '{k}' (decisión, actor o título): "
+                              "cambia el puerto de la línea o mueve la forma")
+        pagina = [p for p in ruta[1:-1] if not (0 <= p[0] <= ancho_pag and 0 <= p[1] <= alto_pag)]
+        if pagina:
+            avisos.append(f"la línea '{ident}' se sale del lienzo (por ({pagina[0][0]:.0f}, {pagina[0][1]:.0f})): "
+                          "ensancha el diagrama o mueve las formas para dejar pasillo")
+        elif o in top and d in top and top[o].get("parent") == top[d].get("parent") != "1" and top[o].get("parent") in rect:
+            cx, cy, cw, ch = rect[top[o].get("parent")]
+            fuera = [p for p in ruta[1:-1] if not (cx <= p[0] <= cx + cw and cy <= p[1] <= cy + ch)]
+            if fuera:
+                avisos.append(f"la línea '{ident}' se sale del carril o contenedor '{top[o].get('parent')}': "
+                              "deja más margen entre las formas y el borde")
         for k in ids:
             st = _estilo(top[k])
             if st.get("shape") != "folder" or k in (o, d):
@@ -382,6 +458,9 @@ def _geometria(celdas) -> list[str]:
                 continue  # contenedor (carril, paquete, nodo) que ya incluye a una de las formas unidas
             if _choca(caja, rect[k], tol=1.0) and not _dentro(rect[k], caja):
                 avisos.append(f"la etiqueta '{_plano(valor).strip()}' de '{ident}' pisa la forma '{k}'")
+        for k, caja_t in textos.items():
+            if _choca(caja, caja_t, tol=1.0):
+                avisos.append(f"la etiqueta '{_plano(valor).strip()}' de '{ident}' pisa el texto de '{k}'")
         propios = [(p, q) for j, (p, q) in enumerate(zip(ruta, ruta[1:])) if j != idx]
         if any(_segmento_atraviesa(p, q, caja, margen=0.5) for p, q in propios):
             avisos.append(f"la etiqueta '{_plano(valor).strip()}' de '{ident}' se monta sobre otro tramo de su misma línea "

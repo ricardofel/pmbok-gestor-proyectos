@@ -23,16 +23,22 @@ X_A = (W_C - W_A) // 2
 X_D = (W_C - W_D) // 2
 X_S = (W_C - W_S) // 2
 
-ANCHO = W_C * 4
+# El carril de GitHub Actions tiene dos columnas: la rama [no] (p5) a la izquierda y la rama [sí] (p6, p8, p9)
+# a la derecha, para que p5 no comparta posición con p6 ni su flujo hacia p9 atraviese p6 o p8.
+W_G = 2 * W_A + 120
+X_NO = 30                 # columna de la rama [no] en el carril de GitHub Actions
+X_SI = W_G - W_A - 30     # columna principal del carril de GitHub Actions
+
+ANCHO = W_C * 3 + W_G
 ALTO = H_C + 55
 
 d = Diagrama("act-pr", TITULO_STR, ANCHO, ALTO)
 titulo(d, TITULO_STR, SUBTITULO)
 
 c_dev = carril(d, "c-dev", PROC["carriles"][0], 0,     55, W_C, H_C, AZUL,     AZUL_B)
-c_gha = carril(d, "c-gha", PROC["carriles"][1], W_C,   55, W_C, H_C, VERDE,    VERDE_B)
-c_sq  = carril(d, "c-sq",  PROC["carriles"][2], W_C*2, 55, W_C, H_C, AMARILLO, AMARILLO_B)
-c_pro = carril(d, "c-pro", PROC["carriles"][3], W_C*3, 55, W_C, H_C, MORADO,   MORADO_B)
+c_gha = carril(d, "c-gha", PROC["carriles"][1], W_C,   55, W_G, H_C, VERDE,    VERDE_B)
+c_sq  = carril(d, "c-sq",  PROC["carriles"][2], W_C + W_G, 55, W_C, H_C, AMARILLO, AMARILLO_B)
+c_pro = carril(d, "c-pro", PROC["carriles"][3], W_C*2 + W_G, 55, W_C, H_C, MORADO,   MORADO_B)
 
 # Desarrollador: ini → p1 → p10 → fin
 d.v("ini",  "", INICIAL, X_S, 50,  W_S, H_S, padre="c-dev")
@@ -41,12 +47,12 @@ d.v("p10",  "Revisar resultados",          ACCION,  X_A, 760, W_A, H_A, padre="c
 d.v("fin",  "", FINAL,  X_S, 840, W_S, H_S, padre="c-dev")
 
 # GitHub Actions: p2 → p3 → (gha pipeline) → p5 / p6 → p8 → p9
-d.v("p2",   "Ejecutar análisis estático",         ACCION,  X_A, 180, W_A, H_A, padre="c-gha")
-d.v("p3",   "Ejecutar tests con cobertura",       ACCION,  X_A, 260, W_A, H_A, padre="c-gha")
-d.v("p5",   "Marcar check fallido y bloquear merge",ACCION, X_A, 480, W_A, H_A, padre="c-gha")
-d.v("p6",   "Levantar entorno efímero y ejecutar prueba de carga", ACCION, X_A, 480, W_A, H_A, padre="c-gha")
-d.v("p8",   "Exportar panel de Grafana",          ACCION,  X_A, 660, W_A, H_A, padre="c-gha")
-d.v("p9",   "Publicar comentario en el PR",       ACCION,  X_A, 740, W_A, H_A, padre="c-gha")
+d.v("p2",   "Ejecutar análisis estático",         ACCION,  X_SI, 180, W_A, H_A, padre="c-gha")
+d.v("p3",   "Ejecutar tests con cobertura",       ACCION,  X_SI, 260, W_A, H_A, padre="c-gha")
+d.v("p5",   "Marcar check fallido y bloquear merge",ACCION, X_NO, 430, W_A, H_A, padre="c-gha")
+d.v("p6",   "Levantar entorno efímero y ejecutar prueba de carga", ACCION, X_SI, 500, W_A, H_A, padre="c-gha")
+d.v("p8",   "Exportar panel de Grafana",          ACCION,  X_SI, 660, W_A, H_A, padre="c-gha")
+d.v("p9",   "Publicar comentario en el PR",       ACCION,  X_SI, 740, W_A, H_A, padre="c-gha")
 
 # SonarQube: p4 → d1
 d.v("p4",   "Analizar calidad y cobertura",       ACCION,  X_A, 340, W_A, H_A, padre="c-sq")

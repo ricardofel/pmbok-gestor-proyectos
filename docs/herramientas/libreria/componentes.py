@@ -51,8 +51,13 @@ def usa(d: Diagrama, ident, consumidor, bola, salida, puntos=None):
 
 
 def dependencia(d: Diagrama, ident, origen, destino, etiqueta="«use»", salida=None, entrada=None, puntos=None):
-    """Dependencia punteada entre dos componentes o paquetes."""
-    d.e(ident, DEPENDENCIA + puntos_estilo(salida, entrada), origen, destino, etiqueta, puntos)
+    """Dependencia punteada entre dos componentes o paquetes. Sin salida, entrada ni puntos, la ruta la fija
+    d.enlace_auto (ortogonal, sin cruzar formas ni montarse sobre otras líneas)."""
+    estilo = DEPENDENCIA
+    if not (salida or entrada or puntos) and origen in d.geo and destino in d.geo:
+        salida, entrada, puntos = d.enlace_auto(origen, destino)
+        estilo += "edgeStyle=orthogonalEdgeStyle;"
+    d.e(ident, estilo + puntos_estilo(salida, entrada), origen, destino, etiqueta, puntos)
 
 
 def base_datos(d: Diagrama, ident, nombre, x, y, w=102, h=80):
