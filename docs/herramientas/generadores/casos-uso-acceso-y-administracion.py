@@ -4,7 +4,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "libreria"))
 
 from casos_uso import LIMITE, PERSONA, TITULO_LIMITE, alto_caso, asociacion, caso, contenido, extend, partir
-from drawio import Diagrama, titulo
+from drawio import Diagrama, ancho_texto, titulo
 
 SALIDA = Path(__file__).resolve().parents[2] / "05-escenarios" / "casos-uso-acceso-y-administracion.drawio"
 from arquitectura import cargar
@@ -18,7 +18,10 @@ TITULO, SUBTITULO = f"Casos de uso: {PAQUETE}", "Escenarios (+1) - Diagrama de c
 # van en la columna A, debajo, y les llega en abanico por el borde izquierdo. CU-02 va bajo CU-01 («extend»
 # vertical) y los otros tres actores, que solo usan CU-01, van a la derecha: ninguna línea cruza la columna B.
 W = 210
-HX = 120                  # entre columnas: el abanico de Superadmin no pasa cerca de la columna B
+# Condición del «extend» (arquitectura.json): va a la izquierda de la flecha, en el hueco entre columnas
+CONDICION = f"[{A.caso('CU-02')['extiende']['condicion']}]"
+# Entre columnas: el abanico de Superadmin no pasa cerca de la columna B y cabe la condición del «extend»
+HX = max(120, ancho_texto(CONDICION) + 10 - W / 2 + 30)
 HY = 32                   # hueco vertical entre óvalos de una misma columna
 LIM_X, LIM_Y = 200, 80
 COL_A = LIM_X + 30
@@ -70,8 +73,10 @@ asociacion(d, "gerente",   "CU-01", entrada=(1, 0.3))
 asociacion(d, "aprobador", "CU-01", entrada=(1, 0.55))
 asociacion(d, "miembro",   "CU-01", entrada=(1, 0.8))
 
-# «extend»: CU-02 extiende CU-01 (flecha recta hacia arriba en la columna B)
+# «extend»: CU-02 extiende CU-01 (flecha recta hacia arriba en la columna B), con la condición de
+# arquitectura.json a la izquierda de la flecha, en el hueco entre columnas
 extend(d, "CU-02", "CU-01", *d.enlace_v("CU-02", "CU-01"))
+d.etiqueta("ext-CU-02-CU-01", "cond", CONDICION, 0, -(ancho_texto(CONDICION) / 2 + 10), 0)
 
 d.guardar(SALIDA)
 print("Generado", SALIDA)
