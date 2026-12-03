@@ -17,7 +17,8 @@ Modelo de vistas **4+1** (Kruchten) con diagramas UML en draw.io.
 
 1. Se completa `arquitectura.json` y se comprueba con `python herramientas/libreria/arquitectura.py validar arquitectura.json`.
 2. `python herramientas/construir.py` valida la especificación, dibuja las secuencias BCE de los escenarios, ejecuta los
-   generadores de `herramientas/generadores/`, valida los `.drawio` y exporta las imágenes.
+   generadores de `herramientas/generadores/`, valida los `.drawio`, comprueba su fidelidad con `arquitectura.json`
+   (`herramientas/libreria/fidelidad.py`: FALLO si falta o sobra algo, AVISO si un texto no coincide) y exporta las imágenes.
 3. Los `.drawio` se **generan**: el script y la especificación son la fuente de verdad. Regenerar sobrescribe los
    cambios hechos a mano en draw.io; si editas un diagrama a mano, deja de regenerarlo.
 4. `INDICE.md` se actualiza solo con cada `construir.py`.
