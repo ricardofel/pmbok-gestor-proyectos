@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "libreria"))
 
-from drawio import Diagrama, titulo
+from drawio import Diagrama, hueco_para, titulo
 from componentes import nodo, contenedor, camino
 from paleta import VERDE, VERDE_B, AMARILLO, AMARILLO_B, AZUL, AZUL_B, BLANCO, NEGRO, GRIS, GRIS_B
 
@@ -13,17 +13,19 @@ A = cargar(Path(__file__).resolve().parents[2] / "arquitectura.json")
 TITULO_STR = "Despliegue: Entorno efímero de CI"
 SUBTITULO = "Vista física - Diagrama de despliegue UML"
 
-ANCHO, ALTO = 900, 680
+# GitHub a la derecha del Runner, separado lo justo para que «HTTPS (API)» quepa entre ambos bordes
+GH_X = 40 + 600 + hueco_para("HTTPS (API)")
+ANCHO, ALTO = GH_X + 200 + 40, 680
 
 d = Diagrama("dep-ci", TITULO_STR, ANCHO, ALTO)
 titulo(d, TITULO_STR, SUBTITULO)
 
 # GitHub (external system) — arriba derecha
 nodo(d, "github", "«external system»\n<b>GitHub</b>",
-     660, 70, 200, 90, GRIS, GRIS_B, tam=10, fuente=12)
+     GH_X, 70, 200, 90, GRIS, GRIS_B, tam=10, fuente=12)
 
 # Runner de GitHub Actions (execution environment)
-nodo(d, "runner", "«execution environment»\n<b>Runner de GitHub Actions</b>\n· GitHub Actions  · Análisis estático  · Pruebas",
+nodo(d, "runner", "«execution environment»\n<b>Runner de GitHub Actions</b>\n· GitHub Actions  · Análisis estático  · Pruebas automatizadas",
      40, 70, 600, 570, AMARILLO, AMARILLO_B, tam=16, fuente=12)
 
 # Contenedores dentro del runner
