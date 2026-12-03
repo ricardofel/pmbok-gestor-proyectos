@@ -49,7 +49,7 @@ def titulo_nodo(ident):
 nodo(d, "eq-usr", titulo_nodo("equipo-usuario") + "".join(f"<br>· {a}" for a in NODOS["equipo-usuario"]["artefactos"]),
      USR_X, USR_Y, 190, 110, GRIS, GRIS_B, tam=14, fuente=11)
 nodo(d, "github-p", titulo_nodo("github"), GH_X, GH_Y, 200, 90, GRIS, GRIS_B, tam=10, fuente=12)
-nodo(d, "host-prod", "«device»<br><b>Host de producción</b><br>(entorno objetivo · fuera de los 3 días)",
+nodo(d, "host-prod", titulo_nodo("host-prod"),   # nombre completo del JSON, sin partirlo
      HOST_X, HOST_Y, HOST_W, HOST_H, GRIS, GRIS_B, tam=18, fuente=12)
 nodo(d, "dock-prod", titulo_nodo("docker-prod"), DOCK_X, DOCK_Y, DOCK_W, DOCK_H, BLANCO, GRIS_B, tam=12, fuente=11)
 # Sin puerto en app: P-07 sigue pendiente. Los demás, por defecto (S-02).
@@ -57,7 +57,8 @@ PUERTO = {"app-prod": "", "mongo-prod": ":27017", "sonar-prod": ":9000", "prom-p
           "graf-prod": ":3000", "alert-prod": ":9093"}
 for ident, (c, f) in CELDA.items():
     contenedor(d, ident, NODOS[ident]["nombre"], PUERTO[ident], cx[c], cy[f], WK, HK, GRIS, GRIS_B)
-nodo(d, "run-auto", "«execution environment»<br><b>Runner autohospedado</b><br>(fuera de los 3 días)<br>· GitHub Actions",
+nodo(d, "run-auto", titulo_nodo("runner-auto")
+     + "".join(f"<br>· {A.componente(c)['nombre']}" for c in NODOS["runner-auto"]["componentes"]),
      RUN_X, RUN_Y, RUN_W, RUN_H, GRIS, GRIS_B, tam=10, fuente=11)
 
 # Caminos de comunicación (arquitectura.json), todos rectos
