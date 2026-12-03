@@ -712,7 +712,9 @@ El registro de imágenes no se dibuja (**P-25**).
 | PR-03 | Conformidad de entregables | Gerente de proyecto; Miembro del equipo | presentar entregable al cliente (fuera del sistema) → registrar conformidad con evidencia → ¿aceptado? [sí] → marcar aceptado / [no] → registrar motivo → el miembro retoma el trabajo | `R-007`, `DE-02`, `DE-03` |
 | PR-04 | Pipeline de Pull Request | Desarrollador; GitHub Actions; SonarQube; Prometheus | abrir PR → análisis estático → tests con cobertura → análisis → ¿Quality Gate aprobado? → entorno efímero + carga → métricas → captura del panel → comentario en el PR | `P§7`, ADR-008, ADR-009 |
 | PR-05 | Ciclo SDD de una spec | Desarrollador; GitHub Actions | specify → clarify → ¿dudas abiertas? → plan → tasks → analyze → ¿inconsistencias críticas? → implement → abrir PR → pipeline | `R§1`, S-06 |
-| PR-06 | Despliegue a producción (fuera de los 3 días) | Desarrollador; GitHub Actions; Runner autohospedado | integrar PR en la rama principal → construir la imagen de la app → ¿es la rama principal? [no] → no se despliega / [sí] → `docker compose pull` → `docker compose up` → actualizar paneles y reglas de alerta | `P§7`, `DE-14` |
+| PR-06 | Despliegue a producción (fuera de los 3 días) | Desarrollador; GitHub Actions; Runner autohospedado | integrar PR en la rama principal → construir la imagen de la app → `docker compose pull` → `docker compose up` → actualizar paneles y reglas de alerta | `P§7`, `DE-14` |
+
+Nota sobre PR-06: el flujo de despliegue solo se dispara al integrar en la rama `main` (filtro de rama del workflow), por eso el diagrama no lleva una decisión «¿es la rama principal?».
 
 ---
 

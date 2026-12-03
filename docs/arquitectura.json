@@ -337,16 +337,13 @@
        {"id": "ini", "tipo": "inicio", "carril": "Desarrollador"},
        {"id": "e1", "tipo": "accion", "nombre": "Integrar el PR en la rama principal", "carril": "Desarrollador"},
        {"id": "e2", "tipo": "accion", "nombre": "Construir la imagen de la app", "carril": "GitHub Actions"},
-       {"id": "d1", "tipo": "decision", "nombre": "¿Es la rama principal?", "carril": "GitHub Actions"},
-       {"id": "ff", "tipo": "fin_flujo", "carril": "GitHub Actions"},
        {"id": "e3", "tipo": "accion", "nombre": "Descargar imágenes (docker compose pull)", "carril": "Runner autohospedado"},
        {"id": "e4", "tipo": "accion", "nombre": "Levantar servicios (docker compose up)", "carril": "Runner autohospedado"},
        {"id": "e5", "tipo": "accion", "nombre": "Actualizar paneles y reglas de alerta", "carril": "Runner autohospedado"},
        {"id": "fin", "tipo": "fin", "carril": "Runner autohospedado"}
      ],
      "flujos": [
-       {"de": "ini", "a": "e1"}, {"de": "e1", "a": "e2"}, {"de": "e2", "a": "d1"},
-       {"de": "d1", "a": "ff", "guarda": "[no]"}, {"de": "d1", "a": "e3", "guarda": "[sí]"},
+       {"de": "ini", "a": "e1"}, {"de": "e1", "a": "e2"}, {"de": "e2", "a": "e3"},
        {"de": "e3", "a": "e4"}, {"de": "e4", "a": "e5"}, {"de": "e5", "a": "fin"}
      ]}
   ],
