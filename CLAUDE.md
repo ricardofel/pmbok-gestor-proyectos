@@ -4,7 +4,27 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Estado del proyecto
 
-Proyecto académico (UTPL) de gestión de proyectos. Por ahora no hay código fuente, ni sistema de build, ni tests: el directorio solo contiene la configuración de skills de Claude Code. Actualiza este archivo cuando se añada código o entregables.
+Proyecto académico (UTPL, Arquitectura de Software): gestor de proyectos de software según el PMBOK 7, con Laravel (MVC), MongoDB, Blade y Tailwind, CI con SonarQube, y Prometheus y Grafana, desarrollado con SDD y Spec Kit. Equipo: Ricardo Espinosa, Erick Rodas y Daniel Campoverde.
+
+- **Hecho:** la arquitectura completa en `docs/`. Comprende las decisiones (`decisiones-arquitectonicas.md`), la especificación (`arquitectura.json`), los 35 diagramas UML 4+1 en draw.io con sus PNG y los generadores en Python que los producen (`docs/herramientas/`).
+- **Pendiente:** el código de la aplicación. Aún no hay código Laravel, sistema de build ni tests. Las specs y su reparto están en `plan.md`. Actualiza este archivo cuando llegue el código.
+
+## Diagramas: el JSON manda (skill drawio-uml)
+
+- `docs/arquitectura.json` es la única fuente de verdad, junto con `docs/decisiones-arquitectonicas.md`. Los diagramas lo siguen al pie de la letra: ni una forma, relación o texto que el JSON no tenga.
+- Los `.drawio` y los PNG se generan con `python docs/herramientas/construir.py`. Nunca se editan a mano.
+- Si un diagrama no coincide con el JSON, se corrige el JSON (si el cambio es correcto, y también el md) o el generador, y se reconstruye.
+- `construir.py` comprueba la fidelidad (`docs/herramientas/libreria/fidelidad.py`). Un PR de documentación debe dejar 0 FALLO y 0 AVISO.
+- La librería `docs/herramientas/libreria/` no se toca a mano. Se actualiza con la skill drawio-uml: `nuevo_proyecto.py actualizar docs`.
+
+## Flujo de trabajo
+
+Detalle en `plan.md` (sección "Flujo de trabajo"). En resumen:
+
+- Una rama por spec: `feat/<id-de-la-spec>-<descripcion-corta>`, por ejemplo `feat/001-base-y-ci`.
+- Commits claros en español.
+- Un PR por spec, con descripción y criterios de aceptación marcados.
+- Revisión de al menos otra persona antes de fusionar. Nadie sube directo a `main`: se fusiona solo por PR.
 
 ## Reglas para docs/ y los diagramas
 
