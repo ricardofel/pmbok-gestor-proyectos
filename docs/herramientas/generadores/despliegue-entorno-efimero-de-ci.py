@@ -20,7 +20,7 @@ ANCHO, ALTO = GH_X + 200 + 40, 680
 d = Diagrama("dep-ci", TITULO_STR, ANCHO, ALTO)
 titulo(d, TITULO_STR, SUBTITULO)
 
-# GitHub (external system) — arriba derecha
+# GitHub (external system) - arriba derecha
 nodo(d, "github", "«external system»\n<b>GitHub</b>",
      GH_X, 70, 200, 90, GRIS, GRIS_B, tam=10, fuente=12)
 

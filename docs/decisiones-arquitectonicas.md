@@ -1,4 +1,4 @@
-# Decisiones arquitectónicas — Gestor de proyectos de software PMBOK
+# Decisiones arquitectónicas - Gestor de proyectos de software PMBOK
 
 Documento de entrada para la documentación 4+1 (`docs/arquitectura.json` y diagramas draw.io). Todo sale de los documentos del repositorio o de las **decisiones del equipo** registradas el 2026-12-03 (código `DE-xx`, sección f.1). Lo que no se puede sustentar se marca **PENDIENTE** o **SUPUESTO**. Ningún pendiente abierto aparece como elemento de un diagrama.
 
@@ -72,13 +72,13 @@ Documento de entrada para la documentación 4+1 (`docs/arquitectura.json` y diag
 
 ---
 
-## c) Interesados y preocupaciones (TOGAF, fase A — Visión de arquitectura)
+## c) Interesados y preocupaciones (TOGAF, fase A - Visión de arquitectura)
 
 Por la escala (proyecto académico pequeño) se aplica el **ciclo mínimo** del ADM: Visión (A) → forma de la solución (C/D) → plan (F, las specs de `plan.md`) → gobierno ligero (G, el pipeline de PR). La gestión de requisitos se hace con las specs de Spec Kit.
 
 | Interesado | Tipo | Preocupaciones | Vistas 4+1 | Fuente |
 |---|---|---|---|---|
-| Docente | Evaluador / cliente académico | Cumplimiento de `prompt.md` §8–9; UML 4+1 con secuencias BCE; uso de SDD, Prometheus y Grafana | Todas | `P§8`, `P§9`, `DE-10` |
+| Docente | Evaluador / cliente académico | Cumplimiento de `prompt.md` §8-9; UML 4+1 con secuencias BCE; uso de SDD, Prometheus y Grafana | Todas | `P§8`, `P§9`, `DE-10` |
 | Superadmin (líder de la PMO) | Usuario | Visión consolidada del portafolio; usuarios y roles; umbrales y catálogos; auditoría; solo lectura sobre los proyectos | +1, Lógica | `P§2`, `P§4` |
 | Gerente de proyecto (rol global «Administrador») | Usuario | Gestionar sus proyectos de forma independiente; saber qué falta para avanzar; proponer pasos de fase, líneas base y cambios | +1, Lógica, Procesos | `P§2`, `P§3`, `DE-01` |
 | Aprobador (rol por proyecto; el sponsor lo tiene) | Usuario | Aprobar el acta, el paso de fase, las líneas base y las solicitudes de cambio | +1, Procesos | `P§3`, `R-004`, `DE-01`, `DE-02` |
@@ -152,7 +152,7 @@ Las decisiones marcadas **«impuesta por el docente»** no las tomó el equipo, 
 | LineaBase | Referenciada | colección `lineas_base` | No acotada: cada cambio aprobado crea una versión (ADR-005) |
 | ElementoAlcance, Actividad, PartidaPresupuesto | Embebidos en la versión | `lineas_base.snapshot` | El snapshot de una versión se lee entero y es inmutable (`DE-04`) |
 | Usuario | Referenciado | colección `usuarios` | Compartido entre proyectos |
-| Membresia | Referenciada | colección `membresias` | Relación N:M usuario–proyecto; se consulta por usuario («mis proyectos») y por proyecto |
+| Membresia | Referenciada | colección `membresias` | Relación N:M usuario-proyecto; se consulta por usuario («mis proyectos») y por proyecto |
 | Tarea | Referenciada | colección `tareas` | No acotada; se consulta por separado (Kanban, «mis tareas») |
 | RegistroHoras | Referenciado | colección `registros_horas` | No acotado; se agrega para calcular el costo real (AC) |
 | Incidente | Referenciado | colección `incidentes` | No acotado; KPI de incidentes abiertos en el portafolio |
@@ -188,9 +188,9 @@ Las decisiones marcadas **«impuesta por el docente»** no las tomó el equipo, 
 
 ### ADR-003: Autorización por proyecto con Policies, roles globales y membresías
 
-**Estado:** Aceptada (Policies impuestas por el docente; membresías decididas por el equipo, `DE-01`–`DE-03`) · **Fuente:** `P§2`, `P§8`, `C-2`, RQ-01
+**Estado:** Aceptada (Policies impuestas por el docente; membresías decididas por el equipo, `DE-01`-`DE-03`) · **Fuente:** `P§2`, `P§8`, `C-2`, RQ-01
 
-**Contexto.** El aislamiento entre proyectos es obligatorio y debe estar cubierto por tests. `P§2` y `R-002` definen **dos roles globales** (Superadmin y Administrador/gerente). El equipo decidió que el sponsor aprueba y que el equipo del proyecto entra al sistema (`DE-01`–`DE-03`).
+**Contexto.** El aislamiento entre proyectos es obligatorio y debe estar cubierto por tests. `P§2` y `R-002` definen **dos roles globales** (Superadmin y Administrador/gerente). El equipo decidió que el sponsor aprueba y que el equipo del proyecto entra al sistema (`DE-01`-`DE-03`).
 
 | Opción | Pros | Contras |
 |---|---|---|
@@ -400,82 +400,82 @@ Nombres en infinitivo. «inc» = include; «ext» = extend.
 
 | Código | Nombre | Actores | Relaciones | Fuente |
 |---|---|---|---|---|
-| CU-01 | Iniciar sesión | Superadmin, Gerente de proyecto, Aprobador, Miembro del equipo | — | `R-002`, `DE-02`, `DE-03` |
-| CU-02 | Recuperar contraseña | — | ext → CU-01 [el usuario olvidó su contraseña] | `R-002` |
-| CU-03 | Gestionar usuarios | Superadmin | — (crear, desactivar, asignar rol global) | `P§2`, `R-002` |
-| CU-04 | Consultar bitácora de auditoría | Superadmin | — | `R-002` |
-| CU-05 | Configurar catálogos y plantillas | Superadmin | — (incluye entregables obligatorios por fase) | `P§2`, `R-003` |
-| CU-06 | Configurar indicadores y umbrales | Superadmin | — | `P§2`, `R-010` |
+| CU-01 | Iniciar sesión | Superadmin, Gerente de proyecto, Aprobador, Miembro del equipo | - | `R-002`, `DE-02`, `DE-03` |
+| CU-02 | Recuperar contraseña | - | ext → CU-01 [el usuario olvidó su contraseña] | `R-002` |
+| CU-03 | Gestionar usuarios | Superadmin | - (crear, desactivar, asignar rol global) | `P§2`, `R-002` |
+| CU-04 | Consultar bitácora de auditoría | Superadmin | - | `R-002` |
+| CU-05 | Configurar catálogos y plantillas | Superadmin | - (incluye entregables obligatorios por fase) | `P§2`, `R-003` |
+| CU-06 | Configurar indicadores y umbrales | Superadmin | - | `P§2`, `R-010` |
 
 **Paquete «Portafolio y fases»**
 
 | Código | Nombre | Actores | Relaciones | Fuente |
 |---|---|---|---|---|
 | CU-07 | Registrar proyecto | Superadmin | inc → CU-08 | `P§2`, `R-003` |
-| CU-08 | Asignar gerente | Superadmin | — | `P§2` |
-| CU-09 | Consultar portafolio | Superadmin | — (filtros por fase, gerente y estado) | `R-003` |
-| CU-39 | Gestionar miembros del proyecto | Gerente de proyecto | — (asignar Aprobador y Miembros) | `DE-01`, `DE-03`, S-09 |
+| CU-08 | Asignar gerente | Superadmin | - | `P§2` |
+| CU-09 | Consultar portafolio | Superadmin | - (filtros por fase, gerente y estado) | `R-003` |
+| CU-39 | Gestionar miembros del proyecto | Gerente de proyecto | - (asignar Aprobador y Miembros) | `DE-01`, `DE-03`, S-09 |
 | CU-10 | Proponer avance de fase | Gerente de proyecto | inc → CU-11 | `P§3`, `R-003`, `DE-01` |
-| CU-11 | Verificar entregables obligatorios | (incluido) | — | `P§3`, `R-003` |
+| CU-11 | Verificar entregables obligatorios | (incluido) | - | `P§3`, `R-003` |
 | CU-12 | Aprobar avance de fase | Aprobador | inc → CU-11 | `P§3`, `DE-01` |
 
 **Paquete «Inicio»**
 
 | Código | Nombre | Actores | Relaciones | Fuente |
 |---|---|---|---|---|
-| CU-13 | Elaborar acta de constitución | Gerente de proyecto | — | `P§3`, `R-004` |
-| CU-14 | Registrar interesados | Gerente de proyecto | — (matriz poder/interés) | `P§3`, `R-004` |
-| CU-15 | Aprobar acta de constitución | Aprobador | — (el sponsor) | `P§3`, `R-004`, `DE-02` |
+| CU-13 | Elaborar acta de constitución | Gerente de proyecto | - | `P§3`, `R-004` |
+| CU-14 | Registrar interesados | Gerente de proyecto | - (matriz poder/interés) | `P§3`, `R-004` |
+| CU-15 | Aprobar acta de constitución | Aprobador | - (el sponsor) | `P§3`, `R-004`, `DE-02` |
 
 **Paquete «Planificación»**
 
 | Código | Nombre | Actores | Relaciones | Fuente |
 |---|---|---|---|---|
-| CU-16 | Elaborar plan del proyecto | Gerente de proyecto | — (enfoque; EDT/WBS o backlog; cronograma; presupuesto; RACI; comunicaciones; calidad) | `P§3`, `R-006` |
-| CU-17 | Gestionar riesgos | Gerente de proyecto | — | `P§3`, `R-006`, `R-008` |
-| CU-41 | Proponer líneas base | Gerente de proyecto | — | `R-006`, `DE-01` |
-| CU-18 | Aprobar líneas base | Aprobador | — | `R-006`, `DE-01` |
+| CU-16 | Elaborar plan del proyecto | Gerente de proyecto | - (enfoque; EDT/WBS o backlog; cronograma; presupuesto; RACI; comunicaciones; calidad) | `P§3`, `R-006` |
+| CU-17 | Gestionar riesgos | Gerente de proyecto | - | `P§3`, `R-006`, `R-008` |
+| CU-41 | Proponer líneas base | Gerente de proyecto | - | `R-006`, `DE-01` |
+| CU-18 | Aprobar líneas base | Aprobador | - | `R-006`, `DE-01` |
 
 **Paquete «Ejecución»**
 
 | Código | Nombre | Actores | Relaciones | Fuente |
 |---|---|---|---|---|
-| CU-19 | Gestionar tareas | Gerente de proyecto | — (Kanban) | `P§3`, `R-007` |
-| CU-40 | Actualizar mis tareas | Miembro del equipo | — (estado y avance de sus tareas) | `R-007`, `DE-03` |
-| CU-20 | Registrar horas y costos reales | Gerente de proyecto | — | `P§3`, `R-007` (¿también el miembro? **P-24**) |
-| CU-21 | Registrar incidentes | Gerente de proyecto | — | `P§3`, `R-007` |
-| CU-22 | Presentar entregable | Gerente de proyecto | — | `R-007` |
-| CU-23 | Registrar conformidad del cliente | Gerente de proyecto | — (aceptación o rechazo con fecha, comentario y adjunto) | `P§3`, `R-007`, `DE-02` |
+| CU-19 | Gestionar tareas | Gerente de proyecto | - (Kanban) | `P§3`, `R-007` |
+| CU-40 | Actualizar mis tareas | Miembro del equipo | - (estado y avance de sus tareas) | `R-007`, `DE-03` |
+| CU-20 | Registrar horas y costos reales | Gerente de proyecto | - | `P§3`, `R-007` (¿también el miembro? **P-24**) |
+| CU-21 | Registrar incidentes | Gerente de proyecto | - | `P§3`, `R-007` |
+| CU-22 | Presentar entregable | Gerente de proyecto | - | `R-007` |
+| CU-23 | Registrar conformidad del cliente | Gerente de proyecto | - (aceptación o rechazo con fecha, comentario y adjunto) | `P§3`, `R-007`, `DE-02` |
 
 **Paquete «Seguimiento, control y cierre»**
 
 | Código | Nombre | Actores | Relaciones | Fuente |
 |---|---|---|---|---|
-| CU-24 | Calcular valor ganado | Gerente de proyecto | — | `P§3`, `R-008` |
-| CU-25 | Proponer solicitud de cambio | Gerente de proyecto | — | `P§3`, `R-008`, `DE-01` |
-| CU-26 | Aprobar solicitud de cambio | Aprobador | — | `P§3`, `R-008`, `DE-01` |
-| CU-27 | Registrar lecciones aprendidas | Gerente de proyecto | — | `P§3`, `R-008`, `R-009` |
+| CU-24 | Calcular valor ganado | Gerente de proyecto | - | `P§3`, `R-008` |
+| CU-25 | Proponer solicitud de cambio | Gerente de proyecto | - | `P§3`, `R-008`, `DE-01` |
+| CU-26 | Aprobar solicitud de cambio | Aprobador | - | `P§3`, `R-008`, `DE-01` |
+| CU-27 | Registrar lecciones aprendidas | Gerente de proyecto | - | `P§3`, `R-008`, `R-009` |
 | CU-28 | Cerrar proyecto | Gerente de proyecto | inc → CU-29 | `P§3`, `R-009` |
-| CU-29 | Generar informe final | (incluido) | — | `P§3`, `R-009` |
+| CU-29 | Generar informe final | (incluido) | - | `P§3`, `R-009` |
 
 **Paquete «Cuadros de mando»**
 
 | Código | Nombre | Actores | Relaciones | Fuente |
 |---|---|---|---|---|
-| CU-30 | Consultar CMI de proyecto | Gerente de proyecto, Superadmin | — (Superadmin en lectura) | `P§4`, `R-005` |
-| CU-31 | Consultar CMI de portafolio | Superadmin | — | `P§4` |
-| CU-32 | Exportar cuadro de mando | Gerente de proyecto, Superadmin | — (PDF y Excel) | `P§4`, `R-010` |
+| CU-30 | Consultar CMI de proyecto | Gerente de proyecto, Superadmin | - (Superadmin en lectura) | `P§4`, `R-005` |
+| CU-31 | Consultar CMI de portafolio | Superadmin | - | `P§4` |
+| CU-32 | Exportar cuadro de mando | Gerente de proyecto, Superadmin | - (PDF y Excel) | `P§4`, `R-010` |
 
 **Paquete «Calidad y operación»**
 
 | Código | Nombre | Actores | Relaciones | Fuente |
 |---|---|---|---|---|
 | CU-33 | Verificar Pull Request | Desarrollador, GitHub Actions | inc → CU-34, CU-35, CU-36 | `P§7` |
-| CU-34 | Evaluar Quality Gate | SonarQube | — | `P§7.3` |
-| CU-35 | Medir rendimiento en entorno efímero | Prometheus, Grafana | — | `P§7.4`, `R-011` |
-| CU-36 | Publicar comentario de resultados | GitHub Actions | — | `P§7.5` |
-| CU-37 | Desplegar a producción | GitHub Actions | — (runner autohospedado, solo rama principal; fuera de los 3 días) | `P§7`, `DE-14` |
-| CU-38 | Emitir alerta de monitoreo | Prometheus, Alertmanager | — (fuera de los 3 días; el destinatario sigue pendiente, P-13) | `P§7`, `R-011`, `DE-13` |
+| CU-34 | Evaluar Quality Gate | SonarQube | - | `P§7.3` |
+| CU-35 | Medir rendimiento en entorno efímero | Prometheus, Grafana | - | `P§7.4`, `R-011` |
+| CU-36 | Publicar comentario de resultados | GitHub Actions | - | `P§7.5` |
+| CU-37 | Desplegar a producción | GitHub Actions | - (runner autohospedado, solo rama principal; fuera de los 3 días) | `P§7`, `DE-14` |
+| CU-38 | Emitir alerta de monitoreo | Prometheus, Alertmanager | - (fuera de los 3 días; el destinatario sigue pendiente, P-13) | `P§7`, `R-011`, `DE-13` |
 
 ### e.3 Entidades del dominio (vista lógica)
 
@@ -486,55 +486,55 @@ Tipos tentativos (S-03). `-` atributo privado, `+` operación pública.
 | Entidad | Atributos clave | Operaciones clave | Fuente |
 |---|---|---|---|
 | Usuario | `nombre: String`, `correo: String`, `rol: Rol [0..1]`, `activo: Boolean` | `desactivar()`, `asignarRol(rol)` | `P§2`, `R-002`, S-10 |
-| Rol «enumeration» | `SUPERADMIN`, `ADMINISTRADOR` | — | `P§2` |
-| Membresia | `rol: RolProyecto`, `desde: Date` | — | `DE-01`, `DE-03` |
-| RolProyecto «enumeration» | `APROBADOR`, `MIEMBRO` | — | `DE-01`, `DE-03` |
+| Rol «enumeration» | `SUPERADMIN`, `ADMINISTRADOR` | - | `P§2` |
+| Membresia | `rol: RolProyecto`, `desde: Date` | - | `DE-01`, `DE-03` |
+| RolProyecto «enumeration» | `APROBADOR`, `MIEMBRO` | - | `DE-01`, `DE-03` |
 | Proyecto | `nombre: String`, `faseActual: Fase`, `estado: String`, `archivado: Boolean` | `puedeAvanzar(): Boolean`, `avanzarFase(aprobacion)`, `archivar()` | `P§2`, `P§3`, `R-003` |
 | FaseProyecto | `fase: Fase`, `fechaInicio: Date`, `completada: Boolean` | `entregablesPendientes(): List` | `P§3`, `DE-04` |
-| Fase «enumeration» | `INICIO`, `PLANIFICACION`, `EJECUCION`, `SEGUIMIENTO_Y_CONTROL`, `CIERRE` | — | `P§3` |
-| DominioDesempeno «enumeration» | los 8 dominios de PMBOK 7 | — | `MD`, `P§3` |
+| Fase «enumeration» | `INICIO`, `PLANIFICACION`, `EJECUCION`, `SEGUIMIENTO_Y_CONTROL`, `CIERRE` | - | `P§3` |
+| DominioDesempeno «enumeration» | los 8 dominios de PMBOK 7 | - | `MD`, `P§3` |
 | EntregableObligatorio | `nombre: String`, `dominios: DominioDesempeno[*]`, `completado: Boolean` | `completar()` | `P§3`, `R-003` (S-04) |
-| AprobacionFase | `fecha: DateTime`, `comentario: String`, `aprobada: Boolean` | — | `P§3`, `DE-01` |
-| RegistroAuditoria | `accion: String`, `entidad: String`, `fecha: DateTime`, `valorAnterior`, `valorNuevo` | — | `P§2`, `R-002` |
+| AprobacionFase | `fecha: DateTime`, `comentario: String`, `aprobada: Boolean` | - | `P§3`, `DE-01` |
+| RegistroAuditoria | `accion: String`, `entidad: String`, `fecha: DateTime`, `valorAnterior`, `valorNuevo` | - | `P§2`, `R-002` |
 
 **Paquete «Inicio y planificación»**
 
 | Entidad | Atributos clave | Operaciones clave | Fuente |
 |---|---|---|---|
 | ActaConstitucion | `objetivo`, `justificacion`, `alcanceAltoNivel`, `presupuestoPreliminar: Decimal`, `fechaInicio`, `fechaFin`, `supuestos`, `restricciones`, `aprobada: Boolean` | `aprobar(aprobador, comentario)` | `P§3`, `R-004` |
-| Interesado | `nombre`, `rol`, `poder`, `interes`, `estrategia` | — | `P§3`, `R-004` |
-| PlanProyecto | `enfoque: EnfoqueDesarrollo`, `planComunicaciones: String`, `criteriosCalidad: String[*]` | — | `P§3`, `R-006`, `DE-04` |
-| EnfoqueDesarrollo «enumeration» | `PREDICTIVO`, `AGIL`, `HIBRIDO` | — | `P§3` |
-| AsignacionRaci | `actividad`, `persona`, `responsabilidad` (R/A/C/I) | — | `P§3`, `R-006` |
+| Interesado | `nombre`, `rol`, `poder`, `interes`, `estrategia` | - | `P§3`, `R-004` |
+| PlanProyecto | `enfoque: EnfoqueDesarrollo`, `planComunicaciones: String`, `criteriosCalidad: String[*]` | - | `P§3`, `R-006`, `DE-04` |
+| EnfoqueDesarrollo «enumeration» | `PREDICTIVO`, `AGIL`, `HIBRIDO` | - | `P§3` |
+| AsignacionRaci | `actividad`, `persona`, `responsabilidad` (R/A/C/I) | - | `P§3`, `R-006` |
 | Riesgo | `descripcion`, `probabilidad`, `impacto`, `respuesta`, `responsable`, `estado`, `disparadores` | `severidad(): Number` (= probabilidad × impacto) | `P§3`, `R-006`, `R-008` |
 | LineaBase | `tipo: TipoLineaBase`, `version: Integer`, `fechaAprobacion: Date`, `vigente: Boolean` | `nuevaVersion(cambio): LineaBase` | `R-006`, `R-008` |
-| TipoLineaBase «enumeration» | `ALCANCE`, `CRONOGRAMA`, `COSTO` | — | `R-006` |
-| ElementoAlcance | `nombre`, `tipo` (paquete EDT o ítem de backlog), `prioridad` | — | `R-006` |
-| Actividad | `nombre`, `inicio: Date`, `fin: Date`, `esHito: Boolean` | — | `R-006` |
-| PartidaPresupuesto | `concepto`, `monto: Decimal` | — | `R-006` |
+| TipoLineaBase «enumeration» | `ALCANCE`, `CRONOGRAMA`, `COSTO` | - | `R-006` |
+| ElementoAlcance | `nombre`, `tipo` (paquete EDT o ítem de backlog), `prioridad` | - | `R-006` |
+| Actividad | `nombre`, `inicio: Date`, `fin: Date`, `esHito: Boolean` | - | `R-006` |
+| PartidaPresupuesto | `concepto`, `monto: Decimal` | - | `R-006` |
 
 **Paquete «Ejecución, control y cierre»**
 
 | Entidad | Atributos clave | Operaciones clave | Fuente |
 |---|---|---|---|
 | Tarea | `titulo`, `estado`, `avance: Percent`, `fechaInicio`, `fechaFin` | `actualizarAvance(pct)` | `P§3`, `R-007` |
-| RegistroHoras | `fecha: Date`, `horas: Decimal`, `costo: Decimal` | — | `P§3`, `R-007` |
+| RegistroHoras | `fecha: Date`, `horas: Decimal`, `costo: Decimal` | - | `P§3`, `R-007` |
 | Incidente | `descripcion`, `prioridad`, `responsable`, `resolucion` | `resolver(resolucion)` | `P§3`, `R-007` |
 | Entregable | `nombre`, `estado` | `presentar()`, `registrarConformidad(evidencia)` | `P§3`, `R-007` (S-04) |
-| EvidenciaConformidad | `fecha: Date`, `aceptado: Boolean`, `comentario: String`, `motivo: String`, `adjunto: Archivo` | — | `R-007`, `DE-02` |
+| EvidenciaConformidad | `fecha: Date`, `aceptado: Boolean`, `comentario: String`, `motivo: String`, `adjunto: Archivo` | - | `R-007`, `DE-02` |
 | SolicitudCambio | `descripcion`, `justificacion`, `analisisImpacto`, `estado`, `fecha` | `aprobar(aprobador)`, `rechazar(aprobador, motivo)` | `P§3`, `R-008`, `DE-01` |
 | CorteValorGanado | `fechaCorte: Date`, `pv`, `ev`, `ac` | `cv()`, `sv()`, `cpi()`, `spi()`, `eac()`, `etc()`, `vac()` | `P§3`, `R-008` (EAC: **P-10**) |
-| LeccionAprendida | `descripcion`, `fecha` | — | `P§3`, `R-008`, `R-009` |
-| InformeFinal | `comparacionAlcance`, `comparacionPlazo`, `comparacionCosto`, `comparacionCalidad` | — | `P§3`, `R-009` |
+| LeccionAprendida | `descripcion`, `fecha` | - | `P§3`, `R-008`, `R-009` |
+| InformeFinal | `comparacionAlcance`, `comparacionPlazo`, `comparacionCosto`, `comparacionCalidad` | - | `P§3`, `R-009` |
 
 **Paquete «Cuadros de mando»**
 
 | Entidad | Atributos clave | Operaciones clave | Fuente |
 |---|---|---|---|
 | Indicador | `nombre`, `perspectiva: Perspectiva`, `meta`, `umbralAmarillo`, `umbralRojo` | `semaforo(valor): Semaforo` | `P§4`, `R-010` |
-| Perspectiva «enumeration» | `FINANCIERA`, `CLIENTE_E_INTERESADOS`, `PROCESOS_INTERNOS`, `APRENDIZAJE_Y_CRECIMIENTO` | — | `P§4` |
-| Semaforo «enumeration» | `VERDE`, `AMARILLO`, `ROJO` | — | `P§4` |
-| MedicionIndicador | `fecha`, `valor` | — | `P§4`, `R-010` |
+| Perspectiva «enumeration» | `FINANCIERA`, `CLIENTE_E_INTERESADOS`, `PROCESOS_INTERNOS`, `APRENDIZAJE_Y_CRECIMIENTO` | - | `P§4` |
+| Semaforo «enumeration» | `VERDE`, `AMARILLO`, `ROJO` | - | `P§4` |
+| MedicionIndicador | `fecha`, `valor` | - | `P§4`, `R-010` |
 
 **Relaciones y multiplicidades** (composición = el objeto no existe sin su todo; si se embebe o no lo decide ADR-002)
 
@@ -651,12 +651,12 @@ Roles: **A** actor, **B** boundary (vista Blade o el PR), **C** control (Control
 
 Puertos por defecto (S-02). El puerto y el servidor web de la app no están decididos (**P-07**), así que los enlaces hacia la app solo dicen «HTTP».
 
-**Entorno local — Docker Compose** (`P§6`)
+**Entorno local - Docker Compose** (`P§6`)
 
 | Nodo | Estereotipo | Dentro de | Componentes |
 |---|---|---|---|
-| Equipo del desarrollador | device (artefacto: Navegador web) | — | — |
-| Docker Engine (local) | execution environment | Equipo del desarrollador | — |
+| Equipo del desarrollador | device (artefacto: Navegador web) | - | - |
+| Docker Engine (local) | execution environment | Equipo del desarrollador | - |
 | app | container | Docker Engine (local) | componentes de la aplicación |
 | mongodb | container | Docker Engine (local) | MongoDB |
 | sonarqube | container | Docker Engine (local) | SonarQube |
@@ -665,12 +665,12 @@ Puertos por defecto (S-02). El puerto y el servidor web de la app no están deci
 
 Enlaces: app → mongodb «TCP :27017»; prometheus → app «HTTP (pull)»; grafana → prometheus «HTTP :9090».
 
-**Entorno de CI — por cada PR** (`P§7`, ADR-008, ADR-009)
+**Entorno de CI - por cada PR** (`P§7`, ADR-008, ADR-009)
 
 | Nodo | Estereotipo | Dentro de | Componentes |
 |---|---|---|---|
-| GitHub | external system | — | — |
-| Runner de GitHub Actions | execution environment | — | GitHub Actions, Análisis estático, Pruebas automatizadas |
+| GitHub | external system | - | - |
+| Runner de GitHub Actions | execution environment | - | GitHub Actions, Análisis estático, Pruebas automatizadas |
 | app (efímera) | container | Runner | componentes de la aplicación |
 | mongodb (efímera) | container | Runner | MongoDB |
 | sonarqube (efímero) | container | Runner | SonarQube |
@@ -680,17 +680,17 @@ Enlaces: app → mongodb «TCP :27017»; prometheus → app «HTTP (pull)»; gra
 
 Enlaces: Runner → GitHub «HTTPS (API)»; k6 → app «HTTP»; app → mongodb «TCP :27017»; prometheus → app «HTTP (pull)»; grafana → prometheus «HTTP :9090».
 
-**Entorno objetivo de producción** (`P§7`, ADR-010) — *fuera de los 3 días*
+**Entorno objetivo de producción** (`P§7`, ADR-010) - *fuera de los 3 días*
 
 | Nodo | Estereotipo | Dentro de | Componentes |
 |---|---|---|---|
-| Equipo del usuario | device (artefacto: Navegador web) | — | — |
-| Host de producción | device (servidor o máquina virtual) | — | — |
-| Docker Engine (producción) | execution environment | Host de producción | — |
+| Equipo del usuario | device (artefacto: Navegador web) | - | - |
+| Host de producción | device (servidor o máquina virtual) | - | - |
+| Docker Engine (producción) | execution environment | Host de producción | - |
 | app, mongodb, sonarqube, prometheus, grafana | container | Docker Engine (producción) | los mismos que en local (mismo Compose, `DE-06`) |
 | alertmanager | container | Docker Engine (producción) | Alertmanager (fuera de los 3 días, `DE-13`, S-13) |
 | Runner autohospedado | execution environment | Host de producción | GitHub Actions (fuera de los 3 días, `DE-14`) |
-| GitHub | external system | — | — |
+| GitHub | external system | - | - |
 
 Enlaces:
 - Equipo del usuario → app «HTTP».
@@ -731,10 +731,10 @@ Nota sobre PR-06: el flujo de despliegue solo se dispara al integrar en la rama 
 | DE-05 | P-11 | Cada ejecución de CI levanta con Docker Compose un entorno efímero y un SonarQube Community. El Quality Gate bloquea el merge. Todo gratuito y local, sin servicios en la nube | **Dos ajustes, prevalece el enunciado:** (1) GitHub y GitHub Actions son servicios en la nube, pero `P§7` los exige; «sin nube» se aplica a servicios *adicionales*. (2) `P§7.4` exige en cada PR prueba de carga, Prometheus y Grafana, así que el entorno efímero incluye app, MongoDB, **Prometheus, Grafana y k6**. **Conflicto abierto:** el enlace al Quality Gate de `P§7.5` y `R-001` no sobrevive al SonarQube efímero (P-20) |
 | DE-06 | P-12 | Producción = el mismo Docker Compose en un único host, «entorno objetivo», sin alta disponibilidad ni nube | **Compatible** con `P§7` y `R-011`. Queda abierto cómo despliega GitHub Actions en ese host (P-22) |
 | DE-07 | P-07 (parcial) | Nombres funcionales en los diagramas y librería en el detalle: Chart.js, SortableJS, Frappe Gantt, DomPDF, Laravel Excel, cliente PHP de Prometheus, k6, Pest | **Encajan** con `P§6` y el `/speckit.plan` de `R§5` (Laravel, Blade, Tailwind, «librería de gráficos JS», «Pest o PHPUnit»). Matices técnicos en ADR-007 y ADR-009 (DomPDF sin JS, Laravel Excel con MongoDB, APCu para el cliente de Prometheus) |
-| DE-08 | P-05 | — | **Resuelto por el enunciado:** `P§4` («abrir el detalle de cada proyecto») y `R-005` («acceso al cuadro de mando de cada proyecto») dan al Superadmin acceso de lectura al CMI de cada proyecto |
-| DE-09 | P-17 | Se diagrama la arquitectura objetivo completa; el detalle marca lo que queda fuera de los 3 días | — |
-| DE-10 | P-16 | UML en vistas 4+1 con BCE en las secuencias; sin rúbrica escrita, se sigue el plan propuesto | — |
-| DE-11 | S-11 | **Confirmado:** quedan fuera de los 3 días el Diagrama de Gantt, la exportación a Excel, el despliegue al entorno objetivo y las alertas | — |
+| DE-08 | P-05 | - | **Resuelto por el enunciado:** `P§4` («abrir el detalle de cada proyecto») y `R-005` («acceso al cuadro de mando de cada proyecto») dan al Superadmin acceso de lectura al CMI de cada proyecto |
+| DE-09 | P-17 | Se diagrama la arquitectura objetivo completa; el detalle marca lo que queda fuera de los 3 días | - |
+| DE-10 | P-16 | UML en vistas 4+1 con BCE en las secuencias; sin rúbrica escrita, se sigue el plan propuesto | - |
+| DE-11 | S-11 | **Confirmado:** quedan fuera de los 3 días el Diagrama de Gantt, la exportación a Excel, el despliegue al entorno objetivo y las alertas | - |
 | DE-12 | P-20 | El job consulta la API de SonarQube antes de apagarlo, publica el estado del Quality Gate en el comentario y adjunta el informe como artefacto con su enlace. Alternativa: SonarQube persistente en el host objetivo con runner autohospedado | Se registra como **supuesto S-14**, pendiente de que el docente acepte que el enlace apunte al artefacto (`P§7.5`, `R-001`: «enlace al detalle») |
 | DE-13 | P-13 (parcial) | Las alertas las genera Prometheus y las enruta Alertmanager. CU-38 y el componente se dibujan marcados fuera de los 3 días | **Resuelve solo el mecanismo.** P-13 preguntaba también el destino de las alertas y los umbrales, que siguen abiertos (P-13 reducido) |
 | DE-14 | P-22 | Un runner autohospedado en el host objetivo ejecuta `docker compose pull` y `up`, solo desde la rama principal. Se dibuja en la vista física y como proceso, fuera de los 3 días | **Resuelto**, pero `pull` supone un registro de imágenes no decidido (**P-25** nuevo) |
