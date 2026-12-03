@@ -3,8 +3,8 @@ import os, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "libreria"))
 
-from casos_uso import LIMITE, PERSONA, TITULO_LIMITE, alto_caso, asociacion, caso, contenido, extend, partir
-from drawio import Diagrama, ancho_texto, titulo
+from casos_uso import DEPENDENCIA, LIMITE, PERSONA, TITULO_LIMITE, alto_caso, asociacion, caso, contenido, lado, partir
+from drawio import Diagrama, titulo
 
 SALIDA = Path(__file__).resolve().parents[2] / "05-escenarios" / "casos-uso-acceso-y-administracion.drawio"
 from arquitectura import cargar
@@ -18,10 +18,9 @@ TITULO, SUBTITULO = f"Casos de uso: {PAQUETE}", "Escenarios (+1) - Diagrama de c
 # van en la columna A, debajo, y les llega en abanico por el borde izquierdo. CU-02 va bajo CU-01 («extend»
 # vertical) y los otros tres actores, que solo usan CU-01, van a la derecha: ninguna línea cruza la columna B.
 W = 210
-# Condición del «extend» (arquitectura.json): va a la izquierda de la flecha, en el hueco entre columnas
+# Condición del «extend» (arquitectura.json): va en el propio rótulo de la línea, debajo de «extend»
 CONDICION = f"[{A.caso('CU-02')['extiende']['condicion']}]"
-# Entre columnas: el abanico de Superadmin no pasa cerca de la columna B y cabe la condición del «extend»
-HX = max(120, ancho_texto(CONDICION) + 10 - W / 2 + 30)
+HX = 120                  # entre columnas: el abanico de Superadmin no pasa cerca de la columna B
 HY = 32                   # hueco vertical entre óvalos de una misma columna
 LIM_X, LIM_Y = 200, 80
 COL_A = LIM_X + 30
@@ -36,7 +35,7 @@ def alto(codigo):
 
 # Columna B: CU-01 en la fila 0 y CU-02 debajo. Columna A: CU-03..06 desde la fila 1.
 Y = {"CU-01": Y0}
-Y["CU-02"] = Y["CU-01"] + alto("CU-01") + HY + 20   # sitio para la etiqueta «extend»
+Y["CU-02"] = Y["CU-01"] + alto("CU-01") + HY + 40   # sitio para el rótulo «extend» y su condición (2 líneas)
 y = Y["CU-01"] + alto("CU-01") + HY
 for codigo in ("CU-03", "CU-04", "CU-05", "CU-06"):
     Y[codigo] = y
@@ -73,10 +72,11 @@ asociacion(d, "gerente",   "CU-01", entrada=(1, 0.3))
 asociacion(d, "aprobador", "CU-01", entrada=(1, 0.55))
 asociacion(d, "miembro",   "CU-01", entrada=(1, 0.8))
 
-# «extend»: CU-02 extiende CU-01 (flecha recta hacia arriba en la columna B), con la condición de
-# arquitectura.json a la izquierda de la flecha, en el hueco entre columnas
-extend(d, "CU-02", "CU-01", *d.enlace_v("CU-02", "CU-01"))
-d.etiqueta("ext-CU-02-CU-01", "cond", CONDICION, 0, -(ancho_texto(CONDICION) / 2 + 10), 0)
+# «extend»: CU-02 extiende CU-01 (flecha recta hacia arriba en la columna B). La condición de arquitectura.json
+# va en el rótulo de la propia línea («extend» y, debajo, la condición): una etiqueta hija aparte no cuenta como
+# rótulo de la línea para la comprobación de fidelidad. Mismo estilo que casos_uso.extend().
+d.e("ext-CU-02-CU-01", DEPENDENCIA + lado(*d.enlace_v("CU-02", "CU-01")), "CU-02", "CU-01",
+    f"«extend»<br>{CONDICION}")
 
 d.guardar(SALIDA)
 print("Generado", SALIDA)
