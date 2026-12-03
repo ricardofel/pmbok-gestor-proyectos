@@ -1,0 +1,2 @@
+# Binarios: git no intenta fusionarlos ni convertir finales de línea
+*.png binary
