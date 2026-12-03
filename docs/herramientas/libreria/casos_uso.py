@@ -10,7 +10,7 @@ from drawio import PX_AJUSTE, Diagrama
 LIMITE = ("rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;verticalAlign=top;fontStyle=1;"
           "fontSize=14;spacingTop=6;container=1;collapsible=0;")
 CASO = "ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=11;"
-# Caso fuera del alcance (por ejemplo "fuera de los 3 días"): gris y discontinuo
+# Caso fuera del alcance (por ejemplo "fuera del alcance de esta entrega"): gris y discontinuo
 CASO_FUERA = CASO + "fillColor=#eeeeee;dashed=1;"
 # Los primeros píxeles del límite del sistema los ocupa su título: ninguna forma debe empezar ahí
 TITULO_LIMITE = 40
@@ -64,7 +64,7 @@ def alto_caso(n_lineas, w=210):
 
 def caso(d: Diagrama, ident, codigo, nombre, x, y, padre, w=210, h=None, fuera_de_alcance=False, nota=""):
     """Caso de uso: óvalo con el código en negrita y el nombre (infinitivo + objeto). El texto se parte en líneas y
-    el alto se ajusta solo (h=None). fuera_de_alcance=True lo dibuja gris y discontinuo; nota="fuera de los 3 días"
+    el alto se ajusta solo (h=None). fuera_de_alcance=True lo dibuja gris y discontinuo; nota="fuera del alcance de esta entrega"
     va entre paréntesis en una línea aparte."""
     lineas = [f"<b>{codigo}</b>", *partir(nombre, w)] + ([f"({nota})"] if nota else [])
     if h is None:

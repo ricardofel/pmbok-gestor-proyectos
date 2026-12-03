@@ -9,6 +9,7 @@ Cierra los PNG abiertos en un visor antes de exportar: Windows bloquea la escrit
 """
 
 import argparse
+import json
 import os
 import subprocess
 import sys
@@ -21,6 +22,11 @@ sys.path.insert(0, str(HERRAMIENTAS / "libreria"))
 import arquitectura  # noqa: E402
 import exportar  # noqa: E402
 import validar  # noqa: E402
+
+try:  # copias antiguas de la librería no la traen: se avisa en vez de romper
+    import fidelidad  # noqa: E402
+except ImportError:
+    fidelidad = None
 
 ESPECIFICACION = PROYECTO / "arquitectura.json"
 
@@ -97,6 +103,37 @@ def revisar(archivos) -> tuple[int, int]:
     return fallos, avisos
 
 
+def fidelidad_con_el_plan(archivos) -> tuple[int, int]:
+    """Compara cada diagrama con arquitectura.json y su plan (`diagramas`): lo dibujado debe ser exactamente lo
+    planificado. Devuelve (diagramas con FALLO, diagramas con AVISO)."""
+    if fidelidad is None:
+        print("AVISO no hay fidelidad.py en la librería del proyecto: ejecuta nuevo_proyecto.py actualizar para verificar "
+              "que los diagramas siguen el plan")
+        return 0, 1
+    datos = json.loads(ESPECIFICACION.read_text(encoding="utf-8"))
+    asignado = fidelidad.asignar_plan(datos, archivos)
+    fallos = avisos = 0
+    for f in archivos:
+        lineas, estado = fidelidad.revisar(f, datos, asignado[f])
+        rel = f.relative_to(PROYECTO)
+        if estado == "sin plan":
+            avisos += 1
+            print(f"AVISO fidelidad {rel}\n   - no encuentro su entrada en 'diagramas' del JSON: no puedo verificar su fidelidad")
+        elif lineas:
+            grave = any(x.startswith("FALLO") for x in lineas)
+            fallos += grave
+            avisos += not grave
+            print(f"{'FALLO' if grave else 'AVISO'} fidelidad {rel}")
+            for x in lineas:
+                print(f"   - {x}")
+    for x in fidelidad.planificados_sin_archivo(datos, archivos, asignado):
+        avisos += 1
+        print(f"AVISO fidelidad: el plan incluye '{x}' y no existe su .drawio")
+    if not fallos and not avisos:
+        print("OK    fidelidad: todos los diagramas coinciden con arquitectura.json")
+    return fallos, avisos
+
+
 def imagenes(archivos) -> int:
     cli = exportar.buscar_drawio()
     if not cli:
@@ -147,10 +184,11 @@ def main() -> int:
     fallos = generar(args.solo)
     archivos = archivos_drawio()
     f2, avisos = revisar(archivos)
+    f4, av4 = fidelidad_con_el_plan(archivos)
     f3 = 0 if args.sin_img else imagenes(archivos)
     indice(archivos)
-    print(f"\n{len(archivos)} diagramas, {avisos} con avisos, {fallos + f2 + f3} fallos")
-    return 1 if fallos + f2 + f3 else 0
+    print(f"\n{len(archivos)} diagramas, {avisos + av4} con avisos, {fallos + f2 + f3 + f4} fallos")
+    return 1 if fallos + f2 + f3 + f4 else 0
 
 
 if __name__ == "__main__":
