@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "libreria"))
 
-from drawio import Diagrama, titulo
+from drawio import Diagrama, hueco_para, titulo
 from componentes import nodo, contenedor, camino
 from paleta import GRIS, GRIS_B, BLANCO, NEGRO
 
@@ -13,42 +13,61 @@ A = cargar(Path(__file__).resolve().parents[2] / "arquitectura.json")
 TITULO_STR = "Despliegue: Entorno objetivo de producción (fuera de los 3 días)"
 SUBTITULO = "Vista física - Diagrama de despliegue UML"
 
-ANCHO, ALTO = 1050, 760
+NODOS = {n["id"]: n for n in A["despliegue"]["nodos"]}
+ENLACES = {(e["de"], e["a"]): e["protocolo"] for e in A["despliegue"]["enlaces"]}
 
-d = Diagrama("dep-prod", TITULO_STR, ANCHO, ALTO)
+WK, HK = 175, 65                                          # contenedor
+HXK = hueco_para("HTTP (pull)", "HTTP :9093") + 10        # entre columnas de contenedores
+HYK = 50                                                  # entre filas de contenedores
+HOST_X, HOST_Y = 300, 70
+DOCK_X, DOCK_Y = HOST_X + 20, HOST_Y + 75                 # bajo el título de tres líneas del host
+# Docker Engine: tres columnas de contenedores. app, mongodb y sonarqube en la primera; prometheus a la derecha
+# de app (recta) con grafana debajo (recta) y alertmanager a su derecha (recta).
+CELDA = {"app-prod": (0, 0), "mongo-prod": (0, 1), "sonar-prod": (0, 2),
+         "prom-prod": (1, 0), "graf-prod": (1, 1), "alert-prod": (2, 0)}
+cx = [DOCK_X + 30 + i * (WK + HXK) for i in range(3)]
+cy = [DOCK_Y + 50 + j * (HK + HYK) for j in range(3)]
+DOCK_W = cx[-1] + WK + 30 - DOCK_X
+DOCK_H = cy[-1] + HK + 30 - DOCK_Y
+# Runner autohospedado: «execution environment» dentro del host, fuera de Docker Engine, debajo de él; su enlace
+# con Docker Engine es vertical y el de GitHub sale en horizontal hacia la derecha.
+RUN_X, RUN_Y, RUN_W, RUN_H = DOCK_X + 30, DOCK_Y + DOCK_H + 70, 300, 80
+HOST_W = DOCK_W + 40
+HOST_H = RUN_Y + RUN_H + 25 - HOST_Y
+GH_X, GH_Y = HOST_X + HOST_W + 170, RUN_Y - 5
+USR_X, USR_Y = 40, cy[0] - 20
+
+d = Diagrama("dep-prod", TITULO_STR, GH_X + 200 + 40, HOST_Y + HOST_H + 40)
 titulo(d, TITULO_STR, SUBTITULO)
 
-# Equipo del usuario (device) — izquierda
-nodo(d, "eq-usr", "«device»\n<b>Equipo del usuario</b>\n· Navegador web",
-     40, 70, 190, 110, GRIS, GRIS_B, tam=14, fuente=11)
 
-# GitHub (external system)
-nodo(d, "github-p", "«external system»\n<b>GitHub</b>",
-     800, 70, 200, 90, GRIS, GRIS_B, tam=10, fuente=12)
+def titulo_nodo(ident):
+    n = NODOS[ident]
+    return f"«{n['estereotipo']}»<br><b>{n['nombre']}</b>"
 
-# Host de producción (device) — OOS
-nodo(d, "host-prod", "«device»\n<b>Host de producción</b>\n(entorno objetivo · fuera de los 3 días)",
-     280, 70, 500, 650, GRIS, GRIS_B, tam=18, fuente=12)
 
-# Docker Engine producción (execution environment)
-nodo(d, "dock-prod", "«execution environment»\n<b>Docker Engine (producción)</b>",
-     300, 150, 460, 540, BLANCO, GRIS_B, tam=12, fuente=11)
+nodo(d, "eq-usr", titulo_nodo("equipo-usuario") + "".join(f"<br>· {a}" for a in NODOS["equipo-usuario"]["artefactos"]),
+     USR_X, USR_Y, 190, 110, GRIS, GRIS_B, tam=14, fuente=11)
+nodo(d, "github-p", titulo_nodo("github"), GH_X, GH_Y, 200, 90, GRIS, GRIS_B, tam=10, fuente=12)
+nodo(d, "host-prod", "«device»<br><b>Host de producción</b><br>(entorno objetivo · fuera de los 3 días)",
+     HOST_X, HOST_Y, HOST_W, HOST_H, GRIS, GRIS_B, tam=18, fuente=12)
+nodo(d, "dock-prod", titulo_nodo("docker-prod"), DOCK_X, DOCK_Y, DOCK_W, DOCK_H, BLANCO, GRIS_B, tam=12, fuente=11)
+# Sin puerto en app: P-07 sigue pendiente. Los demás, por defecto (S-02).
+PUERTO = {"app-prod": "", "mongo-prod": ":27017", "sonar-prod": ":9000", "prom-prod": ":9090",
+          "graf-prod": ":3000", "alert-prod": ":9093"}
+for ident, (c, f) in CELDA.items():
+    contenedor(d, ident, NODOS[ident]["nombre"], PUERTO[ident], cx[c], cy[f], WK, HK, GRIS, GRIS_B)
+nodo(d, "run-auto", "«execution environment»<br><b>Runner autohospedado</b><br>(fuera de los 3 días)<br>· GitHub Actions",
+     RUN_X, RUN_Y, RUN_W, RUN_H, GRIS, GRIS_B, tam=10, fuente=11)
 
-# Contenedores
-contenedor(d, "app-prod",   "app",             ":443",  330, 200, 175, 65, GRIS, GRIS_B)
-contenedor(d, "mongo-prod", "mongodb",         ":27017",330, 290, 175, 65, GRIS, GRIS_B)
-contenedor(d, "prom-prod",  "prometheus",      ":9090", 330, 380, 175, 65, GRIS, GRIS_B)
-contenedor(d, "graf-prod",  "grafana",         ":3000", 330, 470, 175, 65, GRIS, GRIS_B)
-contenedor(d, "alert-prod", "alertmanager (OOS)",":9093",575, 380, 175, 65, GRIS, GRIS_B)
-contenedor(d, "run-auto",   "Runner autohospedado (OOS)","",575, 200, 175, 65, GRIS, GRIS_B)
-
-# Caminos de comunicación
-camino(d, "c1", "eq-usr",    "app-prod",   "HTTP",                        (1, 0.5), (0, 0.5))
-camino(d, "c2", "app-prod",  "mongo-prod", "TCP :27017",                  (0.5, 1), (0.5, 0))
-camino(d, "c3", "prom-prod", "app-prod",   "HTTP (pull)",                 (0, 0.5), (0, 0.5), puntos=[(270, 412.5), (270, 232.5)])  # rodea mongo-prod por la izquierda
-camino(d, "c4", "graf-prod", "prom-prod",  "HTTP :9090",                  (0.5, 0), (0.5, 1))
-camino(d, "c5", "prom-prod", "alert-prod", "HTTP :9093",                  (1, 0.5), (0, 0.5))
-camino(d, "c6", "run-auto",  "github-p",   "HTTPS (saliente)",            (1, 0.5), (0, 0.5))
+# Caminos de comunicación (arquitectura.json), todos rectos
+camino(d, "c1", "eq-usr",    "app-prod",   ENLACES[("equipo-usuario", "app-prod")], *d.enlace_h("eq-usr", "app-prod"))
+camino(d, "c2", "app-prod",  "mongo-prod", ENLACES[("app-prod", "mongo-prod")],     *d.enlace_v("app-prod", "mongo-prod"))
+camino(d, "c3", "prom-prod", "app-prod",   ENLACES[("prom-prod", "app-prod")],      *d.enlace_h("prom-prod", "app-prod"))
+camino(d, "c4", "graf-prod", "prom-prod",  ENLACES[("graf-prod", "prom-prod")],     *d.enlace_v("graf-prod", "prom-prod"))
+camino(d, "c5", "prom-prod", "alert-prod", ENLACES[("prom-prod", "alert-prod")],    *d.enlace_h("prom-prod", "alert-prod"))
+camino(d, "c6", "run-auto",  "github-p",   ENLACES[("runner-auto", "github")],      *d.enlace_h("run-auto", "github-p"))
+camino(d, "c7", "run-auto",  "dock-prod",  ENLACES[("runner-auto", "docker-prod")], *d.enlace_v("run-auto", "dock-prod"))
 
 d.guardar(SALIDA)
 print("Generado", SALIDA)
