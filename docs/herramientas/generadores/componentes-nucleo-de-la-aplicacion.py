@@ -3,72 +3,92 @@ import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "libreria"))
 
-from drawio import Diagrama, paquete, titulo
+from drawio import Diagrama, ancho_pestana, hueco_para, paquete, titulo
 from componentes import componente, base_datos, dependencia
-from paleta import AZUL, AZUL_B, VERDE, VERDE_B, AMARILLO, AMARILLO_B, MORADO, MORADO_B, GRIS, GRIS_B
+from paleta import AZUL, AZUL_B, VERDE, VERDE_B, AMARILLO, AMARILLO_B, MORADO, MORADO_B
 
 SALIDA = Path(__file__).resolve().parents[2] / "03-vista-desarrollo" / "componentes-nucleo-de-la-aplicacion.drawio"
 from arquitectura import cargar
 A = cargar(Path(__file__).resolve().parents[2] / "arquitectura.json")
 TITULO_STR = "Componentes: Núcleo de la aplicación"
 SUBTITULO = "Vista de desarrollo - Diagrama de componentes UML"
+PLAN = next(p for p in A["diagramas"] if p["tipo"] == "componentes" and p["nombre"] == "Núcleo de la aplicación")
 
-WC, HC = 180, 60   # componente
-ANCHO, ALTO = 1200, 720
-d = Diagrama("cmp-nucleo", TITULO_STR, ANCHO, ALTO)
+# Nombres abreviados en el dibujo (pendiente de decidir: aviso de fidelidad). Vaciar para usar los del JSON.
+ABREVIADO = {"svc-fases": "Svc. de fases", "svc-evm": "Svc. de EVM", "svc-indicadores": "Svc. de indicadores",
+             "svc-lineas-base": "Svc. líneas base y cambios", "svc-auditoria": "Svc. de auditoría"}
+
+WC, HC = 200, 70
+HX = hueco_para("«use»", "MongoDB wire") + 20   # entre columnas: caben las etiquetas de las rectas horizontales
+HY = 150                                        # entre bandas: caben los codos de Controladores y sus etiquetas
+HY_BD = 70                                      # Modelos -> MongoDB: cabe «MongoDB wire»
+PKG_X, PKG_Y = 20, 70
+ARRIBA, ABAJO, LADO = 40, 20, 30                # banda de la pestaña, margen inferior y margen lateral del paquete
+
+# Rejilla (columna, banda) con ids de arquitectura.json. Ideas que evitan cruces y tramos superpuestos:
+# - Controladores va encima del Servicio de indicadores (recta) y Form Requests a su lado (recta).
+# - Auditoría queda entre fases y líneas base (las dos le llegan en recta) y bajo Autenticación (recta).
+# - Policies y Gates, en la columna 0, y Autenticación bajan a Modelos por columnas sin otros servicios.
+# - Modelos ocupa todo el ancho: cada servicio le llega en recta desde arriba.
+CELDA = {
+    "form-requests": (1, 0), "controladores": (2, 0), "autenticacion": (4, 0),
+    "policies": (0, 1),
+    "svc-evm": (1, 1), "svc-indicadores": (2, 1), "svc-fases": (3, 1), "svc-auditoria": (4, 1), "svc-lineas-base": (5, 1),
+    "modelos": (0, 2), "mongodb": (3, 2),   # MongoDB, debajo de Modelos dentro de Datos
+}
+assert set(CELDA) == set(PLAN["incluye"]), "la disposición debe cubrir exactamente los componentes del plan"
+COLUMNAS = 7   # la columna 6 queda libre para la línea Autenticación -> Modelos
+xs = [PKG_X + LADO + c * (WC + HX) for c in range(COLUMNAS)]
+ys = [PKG_Y + ARRIBA]
+for _ in range(2):
+    ys.append(ys[-1] + HC + ABAJO + HY + ARRIBA)
+
+ANCHO_TOTAL = xs[-1] + WC + LADO + 20
+d = Diagrama("cmp-nucleo", TITULO_STR, ANCHO_TOTAL, ys[2] + HC + HY_BD + 80 + ABAJO + 20)
 titulo(d, TITULO_STR, SUBTITULO)
 
-def C(ident): return A.componente(ident)
 
-# Capa HTTP (y=80)
-paquete(d, "pkg-http",  "HTTP",         20,  65,  640, 90, AZUL,    AZUL_B)  # 640: cubre auth derecho=630
-componente(d, "ctrl",   "Controladores",   C("controladores")["detalle"],   50,  90, WC, HC, AZUL,    AZUL_B)
-componente(d, "freq",   "Form Requests",   C("form-requests")["detalle"],   290, 90, WC, HC, AZUL,    AZUL_B)  # x=290: gap 60px
-componente(d, "auth",   "Autenticación",   C("autenticacion")["detalle"],   450, 90, WC, HC, AZUL,    AZUL_B)
+def caja(ident, nombre, c0, c1, banda, relleno, borde, alto=HC, lado="left"):
+    x0 = xs[c0] - LADO
+    paquete(d, ident, nombre, x0, ys[banda] - ARRIBA, xs[c1] + WC + LADO - x0, ARRIBA + alto + ABAJO, relleno, borde, lado=lado)
 
-# Capa Autorización (y=190) — tab a la derecha para que ctrl→s-fas no lo cruce
-paquete(d, "pkg-aut", "Autorización",    20,  180, 440, 90, MORADO, MORADO_B, lado="right")
-componente(d, "pol",  "Policies y Gates",C("policies")["detalle"],        250, 205, WC, HC, MORADO, MORADO_B)  # x=250: fuera de col ctrl
 
-# Capa Negocio (y=290) — servicios espaciados 40 px para etiquetas
-paquete(d, "pkg-neg",   "Negocio",      20,  280, 1120, 90, VERDE, VERDE_B)
-componente(d, "s-fas",  "Svc. de fases",           C("svc-fases")["detalle"],        50,  305, WC, HC, VERDE, VERDE_B)
-componente(d, "s-evm",  "Svc. de EVM",             C("svc-evm")["detalle"],          270, 305, WC, HC, VERDE, VERDE_B)  # gap 40 px
-componente(d, "s-ind",  "Svc. de indicadores",     C("svc-indicadores")["detalle"],  490, 305, WC, HC, VERDE, VERDE_B)
-componente(d, "s-lb",   "Svc. líneas base y cambios",C("svc-lineas-base")["detalle"],710, 305, WC, HC, VERDE, VERDE_B)
-componente(d, "s-aud",  "Svc. de auditoría",       C("svc-auditoria")["detalle"],    930, 305, WC, HC, VERDE, VERDE_B)
+caja("pkg-http", "HTTP", 1, 4, 0, AZUL, AZUL_B)
+caja("pkg-aut", "Autorización", 0, 0, 1, MORADO, MORADO_B)
+caja("pkg-neg", "Negocio", 1, 6, 1, VERDE, VERDE_B)
+caja("pkg-dat", "Datos", 0, 6, 2, AMARILLO, AMARILLO_B, alto=HC + HY_BD + 80)
 
-# Capa Datos (y=400)
-paquete(d, "pkg-dat",   "Datos",        20,  390, 1120, 90, AMARILLO, AMARILLO_B)
-componente(d, "mdl",    "Modelos",     C("modelos")["detalle"],           50,  415, WC, HC, AMARILLO, AMARILLO_B)
-base_datos(d, "mdb",    "MongoDB",     320, 415, 120, 60)  # x=320: gap 90 px ≥ 74
+COLOR = {"HTTP": (AZUL, AZUL_B), "Autorización": (MORADO, MORADO_B), "Negocio": (VERDE, VERDE_B),
+         "Datos": (AMARILLO, AMARILLO_B)}
+for ident, (col, banda) in CELDA.items():
+    c = A.componente(ident)
+    x, y = xs[col], ys[banda]
+    if c["tipo"] == "base_datos":
+        base_datos(d, ident, c["nombre"], x + (WC - 120) // 2, ys[2] + HC + HY_BD, 120, 80)
+        continue
+    w = xs[COLUMNAS - 1] + WC - x if ident == "modelos" else WC
+    componente(d, ident, ABREVIADO.get(ident, c["nombre"]), c["detalle"], x, y, w, HC, *COLOR[c["capa"]])
 
-# Dependencias
-dependencia(d, "d-ctrl-freq",  "ctrl",  "freq",  "«use»")
-dependencia(d, "d-ctrl-pol",   "ctrl",  "pol",   "«use»")
-dependencia(d, "d-ctrl-sfas",  "ctrl",  "s-fas", "«use»")  # misma col x=50, pol ya no cruza
-dependencia(d, "d-ctrl-sevm",  "ctrl",  "s-evm", "«use»")  # diagonal libre: pol a x=250, x<253 en el cruce
-# ctrl→s-ind y ctrl→s-lb cruzan pol en ruta natural: rodean por la izquierda (x=30) bajo los servicios
-dependencia(d, "d-ctrl-sind",  "ctrl",  "s-ind", "«use»",  salida=(0, 0.5), entrada=(0.5, 1),
-            puntos=[(30, 120), (30, 375), (580, 375)])
-dependencia(d, "d-ctrl-slb",   "ctrl",  "s-lb",  "«use»",  salida=(0, 0.5), entrada=(0.5, 1),
-            puntos=[(30, 120), (30, 375), (800, 375)])
-dependencia(d, "d-auth-mdl",   "auth",  "mdl",   "«use»",  salida=(0.5, 1), entrada=(0, 0.5),
-            puntos=[(540, 275), (15, 275), (15, 445)])  # rodea por arriba-izq evitando tab pkg-dat
-dependencia(d, "d-auth-saud",  "auth",  "s-aud", "«use»")
-dependencia(d, "d-pol-mdl",    "pol",   "mdl",   "«use»")  # diagonal libre tras mover pol a x=250
-dependencia(d, "d-sfas-saud",  "s-fas", "s-aud", "«use»",  salida=(0.5, 1), entrada=(0.5, 1),
-            puntos=[(140, 375), (1020, 375)])  # pasa bajo la capa Negocio
-dependencia(d, "d-sfas-mdl",   "s-fas", "mdl",   "«use»")
-dependencia(d, "d-slb-saud",   "s-lb",  "s-aud", "«use»")
-dependencia(d, "d-slb-mdl",    "s-lb",  "mdl",   "«use»",  salida=(0.5, 1), entrada=(0.5, 0),
-            puntos=[(800, 375), (140, 375)])
-dependencia(d, "d-sind-sevm",  "s-ind", "s-evm", "«use»")
-dependencia(d, "d-sind-mdl",   "s-ind", "mdl",   "«use»")
-dependencia(d, "d-sevm-mdl",   "s-evm", "mdl",   "«use»")
-dependencia(d, "d-saud-mdl",   "s-aud", "mdl",   "«use»",  salida=(0.5, 1), entrada=(0.5, 0),
-            puntos=[(1020, 375), (140, 375)])
-dependencia(d, "d-mdl-mdb",    "mdl",   "mdb",   "MongoDB wire")
+# Controladores reparte sus dependencias hacia abajo en abanico: cada una sale por su propio punto del borde
+# inferior (rectas sin tramos compartidos); la del Servicio de indicadores, justo debajo, sale por el centro.
+ABANICO = {"policies": 0.1, "svc-evm": 0.3, "svc-indicadores": 0.5, "svc-fases": 0.7, "svc-lineas-base": 0.9}
+# Vecinos en la misma fila: recta horizontal entre los bordes enfrentados
+HORIZONTAL = {("controladores", "form-requests"), ("svc-indicadores", "svc-evm"),
+              ("svc-fases", "svc-auditoria"), ("svc-lineas-base", "svc-auditoria")}
+
+# Dependencias de arquitectura.json entre los componentes del plan
+for dep in A["dependencias"]:
+    de, a = dep["de"], dep["a"]
+    if de not in CELDA or a not in CELDA:
+        continue
+    ident, rotulo = f"d-{de}-{a}", dep.get("interfaz", "«use»")
+    if de == "controladores" and a in ABANICO:
+        # A Policies entra por la derecha de su borde superior: la línea no pasa sobre la pestaña de Autorización
+        dependencia(d, ident, de, a, rotulo, salida=(ABANICO[a], 1), entrada=(0.8 if a == "policies" else 0.5, 0))
+    elif (de, a) in HORIZONTAL:
+        dependencia(d, ident, de, a, rotulo, *d.enlace_h(de, a))
+    else:   # el resto baja a Modelos (o a MongoDB): la ruta la calcula enlace_auto
+        dependencia(d, ident, de, a, rotulo, auto=True)
 
 d.guardar(SALIDA)
 print("Generado", SALIDA)
