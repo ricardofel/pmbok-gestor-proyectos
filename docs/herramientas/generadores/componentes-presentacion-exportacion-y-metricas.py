@@ -25,15 +25,20 @@ assert X0 + WC / 2 > PKG_X + ancho_pestana("Integración") + 10
 xs = [X0 + c * (WC + HX) for c in range(3)]
 PKG_W = xs[-1] + WC + 40 - PKG_X
 
-# Paquetes de arriba abajo, cada uno con sus filas de componentes: (ident, nombre, relleno, borde, filas)
-# Vistas Blade va encima de Tablero Kanban y usa los tres componentes de la fila de abajo: una línea recta y
-# dos codos, sin compartir puerto. Svc. exportación va encima de Generador PDF y Prometheus debajo del
-# Exportador de métricas.
+PLAN = next(p for p in A["diagramas"] if p["tipo"] == "componentes" and p["nombre"] == "Presentación, exportación y métricas")
+
+# Paquetes de arriba abajo, cada uno con sus filas de componentes (ids de arquitectura.json):
+# (ident, nombre, relleno, borde, filas). Vistas Blade va debajo de Tablero Kanban y encima de Controladores:
+# Controladores le llega en recta desde abajo y él usa la fila de arriba (una recta y dos codos). Debajo de
+# Controladores, el Servicio de exportación (recta) con el de indicadores a su derecha; debajo, los generadores
+# y, bajo el Exportador de métricas, Prometheus.
 PAQUETES = [
-    ("pkg-pres", "Presentación", AZUL, AZUL_B, [[None, "vblade", None], ["g-cmi", "kanban", "gantt"]]),
-    ("pkg-exp", "Negocio (exportación)", VERDE, VERDE_B, [["s-exp", None, None]]),
-    ("pkg-int", "Integración", AMARILLO, AMARILLO_B, [["g-pdf", "g-xls", "exp-met"]]),
-    ("pkg-obs", "Observabilidad", GRIS, GRIS_B, [[None, None, "prom-c"]]),
+    ("pkg-pres", "Presentación", AZUL, AZUL_B,
+     [["graficas-cmi", "tablero-kanban", "diagrama-gantt"], [None, "vistas-blade", None]]),
+    ("pkg-http", "HTTP (Núcleo)", GRIS, GRIS_B, [[None, "controladores", None]]),
+    ("pkg-neg", "Negocio", VERDE, VERDE_B, [[None, "svc-exportacion", "svc-indicadores"]]),
+    ("pkg-int", "Integración", AMARILLO, AMARILLO_B, [["generador-pdf", "generador-excel", "exportador-metricas"]]),
+    ("pkg-obs", "Observabilidad", GRIS, GRIS_B, [[None, None, "prometheus-c"]]),
 ]
 POS, CAJAS, y = {}, [], PKG_Y
 for ident, nombre, relleno, borde, filas in PAQUETES:
@@ -46,6 +51,7 @@ for ident, nombre, relleno, borde, filas in PAQUETES:
     alto = ARRIBA + len(filas) * HC + (len(filas) - 1) * HY + ABAJO
     CAJAS.append((ident, nombre, relleno, borde, y, alto))
     y += alto + ENTRE
+assert set(POS) == set(PLAN["incluye"]), "la disposición debe cubrir exactamente los componentes del plan"
 
 d = Diagrama("cmp-pres", TITULO_STR, PKG_X + PKG_W + 20, y - ENTRE + 20)
 titulo(d, TITULO_STR, SUBTITULO)
@@ -56,28 +62,22 @@ for ident, nombre, relleno, borde, y_pkg, alto in CAJAS:
 def C(ident): return A.componente(ident)
 
 
-# (ident del dibujo, nombre, id en arquitectura.json, relleno, borde, extra). Gris = fuera de los 3 días.
-COMPONENTES = [
-    ("vblade", "Vistas Blade", "vistas-blade", AZUL, AZUL_B, {}),
-    ("g-cmi", "Gráficas del CMI", "graficas-cmi", AZUL, AZUL_B, {}),
-    ("kanban", "Tablero Kanban", "tablero-kanban", AZUL, AZUL_B, {}),
-    ("gantt", "Diagrama de Gantt", "diagrama-gantt", GRIS, GRIS_B, {}),
-    ("s-exp", "Svc. exportación", "svc-exportacion", VERDE, VERDE_B, {}),
-    ("g-pdf", "Generador PDF", "generador-pdf", AMARILLO, AMARILLO_B, {}),
-    ("g-xls", "Generador Excel", "generador-excel", GRIS, GRIS_B, {}),
-    ("exp-met", "Exportador métricas", "exportador-metricas", AMARILLO, AMARILLO_B, {}),
-    ("prom-c", "Prometheus", "prometheus-c", GRIS, GRIS_B, {"estereotipo": "externo", "icono": False}),
-]
-for ident, nombre, id_json, relleno, borde, extra in COMPONENTES:
-    componente(d, ident, nombre, C(id_json)["detalle"], *POS[ident], WC, HC, relleno, borde, **extra)
+# Relleno de cada componente. Gris = fuera de los 3 días, externo o referencia a la vista del núcleo.
+REFERENCIAS = {"controladores", "svc-indicadores"}   # se dibujan aquí, pero viven en la vista del núcleo
+COLOR = {"vistas-blade": (AZUL, AZUL_B), "graficas-cmi": (AZUL, AZUL_B), "tablero-kanban": (AZUL, AZUL_B),
+         "svc-exportacion": (VERDE, VERDE_B), "generador-pdf": (AMARILLO, AMARILLO_B),
+         "exportador-metricas": (AMARILLO, AMARILLO_B)}
+for ident, (x, y_c) in POS.items():
+    c = C(ident)
+    relleno, borde = COLOR.get(ident, (GRIS, GRIS_B))
+    extra = {"estereotipo": "externo", "icono": False} if c["tipo"] == "externo" else {}
+    detalle = "(ver vista núcleo)" if ident in REFERENCIAS else c["detalle"]
+    componente(d, ident, c["nombre"], detalle, x, y_c, WC, HC, relleno, borde, **extra)
 
-# Dependencias: auto=True, la ruta la calcula enlace_auto
-dependencia(d, "d-vb-kan",   "vblade",  "kanban", "«use»", auto=True)
-dependencia(d, "d-vb-gcmi",  "vblade",  "g-cmi",  "«use»", auto=True)
-dependencia(d, "d-vb-gnt",   "vblade",  "gantt",  "«use»", auto=True)
-dependencia(d, "d-sexp-gpdf","s-exp",   "g-pdf",  "«use»", auto=True)
-dependencia(d, "d-sexp-gxls","s-exp",   "g-xls",  "«use»", auto=True)
-dependencia(d, "d-prom-emet","prom-c",  "exp-met","métricas HTTP", auto=True)
+# Dependencias de arquitectura.json entre los componentes del plan; la ruta la calcula enlace_auto
+for dep in A["dependencias"]:
+    if dep["de"] in POS and dep["a"] in POS:
+        dependencia(d, f"d-{dep['de']}-{dep['a']}", dep["de"], dep["a"], dep.get("interfaz", "«use»"), auto=True)
 
 d.guardar(SALIDA)
 print("Generado", SALIDA)

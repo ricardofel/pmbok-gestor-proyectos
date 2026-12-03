@@ -1852,7 +1852,7 @@
     {"tipo": "actividades", "nombre": "Despliegue a producción", "incluye": ["despliegue-produccion"]},
 
     {"tipo": "componentes", "nombre": "Núcleo de la aplicación", "incluye": ["controladores", "form-requests", "autenticacion", "policies", "svc-fases", "svc-evm", "svc-indicadores", "svc-lineas-base", "svc-auditoria", "modelos", "mongodb"]},
-    {"tipo": "componentes", "nombre": "Presentación, exportación y métricas", "incluye": ["vistas-blade", "graficas-cmi", "tablero-kanban", "diagrama-gantt", "controladores", "svc-indicadores", "svc-exportacion", "generador-pdf", "generador-excel", "exportador-metricas", "prometheus-c", "grafana-c"]},
+    {"tipo": "componentes", "nombre": "Presentación, exportación y métricas", "incluye": ["vistas-blade", "graficas-cmi", "tablero-kanban", "diagrama-gantt", "controladores", "svc-indicadores", "svc-exportacion", "generador-pdf", "generador-excel", "exportador-metricas", "prometheus-c"]},
     {"tipo": "componentes", "nombre": "Cadena de calidad y alertas", "incluye": ["gha", "analisis-estatico", "pruebas", "sonarqube-c", "prueba-carga", "controladores", "prometheus-c", "grafana-c", "alertmanager-c"]},
 
     {"tipo": "despliegue", "nombre": "Entorno local con Docker Compose", "incluye": ["equipo-dev", "docker-local", "app-local", "mongo-local", "sonar-local", "prom-local", "graf-local"]},
