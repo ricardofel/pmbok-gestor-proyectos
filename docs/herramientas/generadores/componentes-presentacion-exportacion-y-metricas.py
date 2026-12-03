@@ -71,13 +71,13 @@ COMPONENTES = [
 for ident, nombre, id_json, relleno, borde, extra in COMPONENTES:
     componente(d, ident, nombre, C(id_json)["detalle"], *POS[ident], WC, HC, relleno, borde, **extra)
 
-# Dependencias: la ruta la calcula enlace_auto
-dependencia(d, "d-vb-kan",   "vblade",  "kanban", "«use»")
-dependencia(d, "d-vb-gcmi",  "vblade",  "g-cmi",  "«use»")
-dependencia(d, "d-vb-gnt",   "vblade",  "gantt",  "«use»")
-dependencia(d, "d-sexp-gpdf","s-exp",   "g-pdf",  "«use»")
-dependencia(d, "d-sexp-gxls","s-exp",   "g-xls",  "«use»")
-dependencia(d, "d-prom-emet","prom-c",  "exp-met","métricas HTTP")
+# Dependencias: auto=True, la ruta la calcula enlace_auto
+dependencia(d, "d-vb-kan",   "vblade",  "kanban", "«use»", auto=True)
+dependencia(d, "d-vb-gcmi",  "vblade",  "g-cmi",  "«use»", auto=True)
+dependencia(d, "d-vb-gnt",   "vblade",  "gantt",  "«use»", auto=True)
+dependencia(d, "d-sexp-gpdf","s-exp",   "g-pdf",  "«use»", auto=True)
+dependencia(d, "d-sexp-gxls","s-exp",   "g-xls",  "«use»", auto=True)
+dependencia(d, "d-prom-emet","prom-c",  "exp-met","métricas HTTP", auto=True)
 
 d.guardar(SALIDA)
 print("Generado", SALIDA)

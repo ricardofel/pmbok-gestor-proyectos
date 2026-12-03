@@ -461,6 +461,14 @@ def _geometria(celdas, ancho_pag: float = 1e9, alto_pag: float = 1e9) -> list[st
         for k, caja_t in textos.items():
             if _choca(caja, caja_t, tol=1.0):
                 avisos.append(f"la etiqueta '{_plano(valor).strip()}' de '{ident}' pisa el texto de '{k}'")
+        for otra, ruta_o in rutas.items():  # una línea ajena que pasa por el texto de la etiqueta
+            orto_o = info[otra][3].get("edgeStyle") == "orthogonalEdgeStyle"
+            if otra == ident or _comparten(list(tramos(ruta, info[ident][3].get("edgeStyle") == "orthogonalEdgeStyle")),
+                                           list(tramos(ruta_o, orto_o))):
+                continue  # las que van superpuestas ya se avisan como tales
+            if any(_segmento_atraviesa(p, q, caja, margen=0.5) for p, q in tramos(ruta_o, orto_o)):
+                avisos.append(f"la etiqueta '{_plano(valor).strip()}' de '{ident}' queda sobre la línea '{otra}': "
+                              "mueve la forma o la etiqueta para que ninguna línea pase por su texto")
         propios = [(p, q) for j, (p, q) in enumerate(zip(ruta, ruta[1:])) if j != idx]
         if any(_segmento_atraviesa(p, q, caja, margen=0.5) for p, q in propios):
             avisos.append(f"la etiqueta '{_plano(valor).strip()}' de '{ident}' se monta sobre otro tramo de su misma línea "
