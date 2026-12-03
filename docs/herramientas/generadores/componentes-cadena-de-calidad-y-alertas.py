@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "libreria"))
 
-from drawio import Diagrama, paquete, titulo
+from drawio import Diagrama, ancho_pestana, hueco_para, paquete, titulo
 from componentes import componente, dependencia
 from paleta import VERDE, VERDE_B, AMARILLO, AMARILLO_B, MORADO, MORADO_B, GRIS, GRIS_B
 
@@ -14,47 +14,69 @@ TITULO_STR = "Componentes: Cadena de calidad y alertas"
 SUBTITULO = "Vista de desarrollo - Diagrama de componentes UML"
 
 WC, HC = 180, 60
-ANCHO, ALTO = 920, 600
-d = Diagrama("cmp-calidad", TITULO_STR, ANCHO, ALTO)
+HX = hueco_para("«trigger»", "PromQL", "alertas", "HTTP") + 20   # entre columnas
+HY_TRIGGER = 120     # de GitHub Actions a la fila de calidad: las cuatro etiquetas «trigger» quedan separadas
+HY = 80              # entre las demás filas
+PKG_X, PKG_Y = 20, 70
+ARRIBA, ABAJO, ENTRE = 40, 20, 30   # banda de la pestaña, margen inferior y hueco entre paquetes
+X0 = PKG_X + 40
+xs = [X0 + c * (WC + HX) for c in range(4)]
+centro = [x + WC / 2 for x in xs]
+
+# Pestañas: «Calidad y observabilidad» y «HTTP (Núcleo)» van a la derecha, más allá del centro de la última
+# columna, porque les llegan líneas desde arriba (las «trigger» y la HTTP de la prueba de carga).
+TAB_CAL, TAB_REF = ancho_pestana("Calidad y observabilidad"), ancho_pestana("HTTP (Núcleo)")
+FIN = max(xs[-1] + WC + 30, centro[-1] + 20 + max(TAB_CAL, TAB_REF))
+PKG_W = FIN - PKG_X
+
+y_ci = PKG_Y
+y_gha = y_ci + ARRIBA
+h_ci = ARRIBA + HC + ABAJO
+y_cal = y_gha + HC + HY_TRIGGER - ARRIBA
+y_fila_cal = y_cal + ARRIBA
+h_cal = ARRIBA + HC + ABAJO
+y_obs = y_cal + h_cal + ENTRE
+y_fila_obs = y_obs + ARRIBA
+h_obs = ARRIBA + HC + ABAJO
+
+d = Diagrama("cmp-calidad", TITULO_STR, FIN + 20, y_obs + h_obs + 20)
 titulo(d, TITULO_STR, SUBTITULO)
+
 
 def C(ident): return A.componente(ident)
 
-# CI/CD externo (y=80)
-paquete(d, "pkg-ci", "CI/CD", 20, 65, 240, 90, AMARILLO, AMARILLO_B)
-componente(d, "gha", "GitHub Actions", C("gha")["detalle"], 50, 90, WC, HC, AMARILLO, AMARILLO_B, estereotipo="externo", icono=False)
 
-# Calidad (y=190)
-paquete(d, "pkg-cal", "Calidad y observabilidad", 20, 180, 900, 90, VERDE, VERDE_B, lado="right")  # tab a la derecha: evita cruce con columna x=140
-componente(d, "aest", "Análisis estático",    C("analisis-estatico")["detalle"], 50,  205, WC, HC, VERDE, VERDE_B)
-componente(d, "prue", "Pruebas automatizadas",C("pruebas")["detalle"],           250, 205, WC, HC, VERDE, VERDE_B)
-componente(d, "carg", "Prueba de carga",      C("prueba-carga")["detalle"],      450, 205, WC, HC, VERDE, VERDE_B)
-componente(d, "sqc",  "SonarQube",            C("sonarqube-c")["detalle"],       650, 205, WC, HC, VERDE, VERDE_B, estereotipo="externo", icono=False)
+paquete(d, "pkg-ci", "CI/CD", PKG_X, y_ci, PKG_W, h_ci, AMARILLO, AMARILLO_B)
+paquete(d, "pkg-cal", "Calidad y observabilidad", PKG_X, y_cal, PKG_W, h_cal, VERDE, VERDE_B, TAB_CAL, lado="right")
+# Fila de abajo: Observabilidad en las tres primeras columnas y la referencia a Controladores en la cuarta,
+# justo debajo de la Prueba de carga (su dependencia HTTP baja en línea recta).
+paquete(d, "pkg-obs", "Observabilidad", PKG_X, y_obs, xs[2] + WC + 30 - PKG_X, h_obs, MORADO, MORADO_B)
+paquete(d, "pkg-ref", "HTTP (Núcleo)", xs[3] - 30, y_obs, FIN - (xs[3] - 30), h_obs, GRIS, GRIS_B, TAB_REF, lado="right")
 
-# Observabilidad (y=290)
-paquete(d, "pkg-obs", "Observabilidad", 20, 280, 900, 90, MORADO, MORADO_B)
-componente(d, "promc", "Prometheus",   C("prometheus-c")["detalle"],   50,  305, WC, HC, MORADO, MORADO_B, estereotipo="externo", icono=False)
-componente(d, "grafc", "Grafana",      C("grafana-c")["detalle"],      270, 305, WC, HC, MORADO, MORADO_B, estereotipo="externo", icono=False)  # x=270: gap 40px ≥ 34 para etiqueta PromQL
-componente(d, "alertc","Alertmanager", C("alertmanager-c")["detalle"], 450, 305, WC, HC, GRIS,   GRIS_B,   estereotipo="externo", icono=False)  # OOS
+# GitHub Actions centrado sobre las cuatro piezas que dispara
+x_gha = (centro[1] + centro[2]) / 2 - WC / 2
+componente(d, "gha", C("gha")["nombre"], C("gha")["detalle"], x_gha, y_gha, WC, HC, AMARILLO, AMARILLO_B,
+           estereotipo="externo", icono=False)
+componente(d, "aest", C("analisis-estatico")["nombre"], C("analisis-estatico")["detalle"], xs[0], y_fila_cal, WC, HC, VERDE, VERDE_B)
+componente(d, "prue", C("pruebas")["nombre"], C("pruebas")["detalle"], xs[1], y_fila_cal, WC, HC, VERDE, VERDE_B)
+componente(d, "sqc", C("sonarqube-c")["nombre"], C("sonarqube-c")["detalle"], xs[2], y_fila_cal, WC, HC, VERDE, VERDE_B,
+           estereotipo="externo", icono=False)
+componente(d, "carg", C("prueba-carga")["nombre"], C("prueba-carga")["detalle"], xs[3], y_fila_cal, WC, HC, VERDE, VERDE_B)
+# Observabilidad en cadena: Grafana -> Prometheus -> Alertmanager, en línea recta
+componente(d, "grafc", C("grafana-c")["nombre"], C("grafana-c")["detalle"], xs[0], y_fila_obs, WC, HC, MORADO, MORADO_B,
+           estereotipo="externo", icono=False)
+componente(d, "promc", C("prometheus-c")["nombre"], C("prometheus-c")["detalle"], xs[1], y_fila_obs, WC, HC, MORADO, MORADO_B,
+           estereotipo="externo", icono=False)
+componente(d, "alertc", C("alertmanager-c")["nombre"], C("alertmanager-c")["detalle"], xs[2], y_fila_obs, WC, HC, GRIS, GRIS_B,
+           estereotipo="externo", icono=False)  # fuera de los 3 días
+componente(d, "ctrl-ref", C("controladores")["nombre"], "(ver vista núcleo)", xs[3], y_fila_obs, WC, HC, GRIS, GRIS_B)
 
-# HTTP target (referencia a Controladores, en otra vista)
-paquete(d, "pkg-ref", "HTTP (Núcleo)", 20, 380, 240, 90, GRIS, GRIS_B)
-componente(d, "ctrl-ref", "Controladores", "(ver vista núcleo)", 50, 405, WC, HC, GRIS, GRIS_B)
-
-# Dependencias
-# gha→capa calidad: salen por el fondo para evitar cruce con tab del paquete (tab ahora a la derecha)
-dependencia(d, "d-gha-aest",  "gha",   "aest",    "«trigger»", salida=(0.5, 1), entrada=(0.5, 0))
-dependencia(d, "d-gha-prue",  "gha",   "prue",    "«trigger»", salida=(0.5, 1), entrada=(0.5, 0))
-dependencia(d, "d-gha-sqc",   "gha",   "sqc",     "«trigger»", salida=(0.5, 1), entrada=(0.5, 0))
-dependencia(d, "d-gha-carg",  "gha",   "carg",    "«trigger»", salida=(0.5, 1), entrada=(0.5, 0))
-# carg→ctrl-ref: rodea alertc y grafc por la derecha a través de x=640
-dependencia(d, "d-carg-ctrl", "carg",  "ctrl-ref","HTTP",        salida=(1, 0.5), entrada=(0.5, 0),
-            puntos=[(640, 235), (640, 415), (140, 415)])
-dependencia(d, "d-promc-carg","promc", "carg",    "pull (métricas)")
-dependencia(d, "d-grafc-pro", "grafc", "promc",   "PromQL")
-# promc→alertc: sale y entra por la base para pasar por debajo de grafc
-dependencia(d, "d-promc-alrt","promc", "alertc",  "alertas",     salida=(0.5, 1), entrada=(0.5, 1),
-            puntos=[(140, 385), (540, 385)])
+# Dependencias (arquitectura.json). Las «trigger» salen en abanico desde la base de GitHub Actions.
+for ident, destino in (("d-gha-aest", "aest"), ("d-gha-prue", "prue"), ("d-gha-sqc", "sqc"), ("d-gha-carg", "carg")):
+    dependencia(d, ident, "gha", destino, "«trigger»", salida=(0.5, 1), entrada=(0.5, 0))
+dependencia(d, "d-carg-ctrl", "carg",  "ctrl-ref", "HTTP",    auto=True)
+dependencia(d, "d-grafc-pro", "grafc", "promc",    "PromQL",  auto=True)
+dependencia(d, "d-promc-alrt","promc", "alertc",   "alertas", auto=True)
 
 d.guardar(SALIDA)
 print("Generado", SALIDA)
