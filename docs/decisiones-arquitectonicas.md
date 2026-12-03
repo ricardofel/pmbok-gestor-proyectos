@@ -644,7 +644,7 @@ Roles: **A** actor, **B** boundary (vista Blade o el PR), **C** control (Control
 - Prometheus → Exportador de métricas «métricas HTTP».
 - Grafana → Prometheus «PromQL».
 - Prometheus → Alertmanager «alertas».
-- GitHub Actions → Análisis estático, Pruebas automatizadas, SonarQube, Prueba de carga.
+- GitHub Actions → Análisis estático, Pruebas automatizadas, SonarQube, Prueba de carga «trigger».
 - Prueba de carga → Controladores «HTTP».
 
 ### e.6 Infraestructura (vista física)

@@ -406,10 +406,10 @@
     {"de": "prometheus-c", "a": "exportador-metricas", "interfaz": "métricas HTTP"},
     {"de": "grafana-c", "a": "prometheus-c", "interfaz": "PromQL"},
     {"de": "prometheus-c", "a": "alertmanager-c", "interfaz": "alertas"},
-    {"de": "gha", "a": "analisis-estatico"},
-    {"de": "gha", "a": "pruebas"},
-    {"de": "gha", "a": "sonarqube-c"},
-    {"de": "gha", "a": "prueba-carga"},
+    {"de": "gha", "a": "analisis-estatico", "interfaz": "«trigger»"},
+    {"de": "gha", "a": "pruebas", "interfaz": "«trigger»"},
+    {"de": "gha", "a": "sonarqube-c", "interfaz": "«trigger»"},
+    {"de": "gha", "a": "prueba-carga", "interfaz": "«trigger»"},
     {"de": "prueba-carga", "a": "controladores", "interfaz": "HTTP"}
   ],
   "despliegue": {
