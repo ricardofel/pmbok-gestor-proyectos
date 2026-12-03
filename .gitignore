@@ -3,3 +3,24 @@
 .env.*
 .claude/settings.local.json
 __pycache__/
+
+# Python
+*.pyc
+
+# Temporales, registros y copias
+*.log
+*.bak
+*.tmp
+*.drawio.bkp
+.$*.bkp
+
+# Sistema operativo y editores
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Laravel (cuando llegue el código)
+vendor/
+node_modules/
+.phpunit.result.cache
