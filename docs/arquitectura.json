@@ -1,0 +1,1862 @@
+{
+  "proyecto": {
+    "nombre": "Gestor de proyectos de software PMBOK",
+    "descripcion": "Aplicación web Laravel + MongoDB para gestionar proyectos de software con PMBOK 7.ª edición, cuadros de mando integrales y pipeline de calidad con SonarQube, Prometheus y Grafana. Fuente: docs/decisiones-arquitectonicas.md"
+  },
+  "actores": [
+    {"id": "superadmin", "nombre": "Superadmin", "tipo": "humano"},
+    {"id": "gerente", "nombre": "Gerente de proyecto", "tipo": "humano"},
+    {"id": "aprobador", "nombre": "Aprobador", "tipo": "humano"},
+    {"id": "miembro", "nombre": "Miembro del equipo", "tipo": "humano"},
+    {"id": "desarrollador", "nombre": "Desarrollador", "tipo": "humano"},
+    {"id": "github-actions", "nombre": "GitHub Actions", "tipo": "sistema"},
+    {"id": "sonarqube", "nombre": "SonarQube", "tipo": "sistema"},
+    {"id": "prometheus", "nombre": "Prometheus", "tipo": "sistema"},
+    {"id": "grafana", "nombre": "Grafana", "tipo": "sistema"},
+    {"id": "alertmanager", "nombre": "Alertmanager", "tipo": "sistema"}
+  ],
+  "casos_uso": [
+    {"id": "CU-01", "nombre": "Iniciar sesión", "actores": ["superadmin", "gerente", "aprobador", "miembro"], "paquete": "Acceso y administración"},
+    {"id": "CU-02", "nombre": "Recuperar contraseña", "paquete": "Acceso y administración", "extiende": {"caso": "CU-01", "condicion": "el usuario olvidó su contraseña"}},
+    {"id": "CU-03", "nombre": "Gestionar usuarios", "actores": ["superadmin"], "paquete": "Acceso y administración"},
+    {"id": "CU-04", "nombre": "Consultar bitácora de auditoría", "actores": ["superadmin"], "paquete": "Acceso y administración"},
+    {"id": "CU-05", "nombre": "Configurar catálogos y plantillas", "actores": ["superadmin"], "paquete": "Acceso y administración"},
+    {"id": "CU-06", "nombre": "Configurar indicadores y umbrales", "actores": ["superadmin"], "paquete": "Acceso y administración"},
+
+    {"id": "CU-07", "nombre": "Registrar proyecto", "actores": ["superadmin"], "paquete": "Portafolio y fases", "incluye": ["CU-08"]},
+    {"id": "CU-08", "nombre": "Asignar gerente", "actores": ["superadmin"], "paquete": "Portafolio y fases"},
+    {"id": "CU-09", "nombre": "Consultar portafolio", "actores": ["superadmin"], "paquete": "Portafolio y fases"},
+    {"id": "CU-39", "nombre": "Gestionar miembros del proyecto", "actores": ["gerente"], "paquete": "Portafolio y fases"},
+    {"id": "CU-10", "nombre": "Proponer avance de fase", "actores": ["gerente"], "paquete": "Portafolio y fases", "incluye": ["CU-11"]},
+    {"id": "CU-11", "nombre": "Verificar entregables obligatorios", "paquete": "Portafolio y fases"},
+    {"id": "CU-12", "nombre": "Aprobar avance de fase", "actores": ["aprobador"], "paquete": "Portafolio y fases", "incluye": ["CU-11"]},
+
+    {"id": "CU-13", "nombre": "Elaborar acta de constitución", "actores": ["gerente"], "paquete": "Inicio"},
+    {"id": "CU-14", "nombre": "Registrar interesados", "actores": ["gerente"], "paquete": "Inicio"},
+    {"id": "CU-15", "nombre": "Aprobar acta de constitución", "actores": ["aprobador"], "paquete": "Inicio"},
+
+    {"id": "CU-16", "nombre": "Elaborar plan del proyecto", "actores": ["gerente"], "paquete": "Planificación"},
+    {"id": "CU-17", "nombre": "Gestionar riesgos", "actores": ["gerente"], "paquete": "Planificación"},
+    {"id": "CU-41", "nombre": "Proponer líneas base", "actores": ["gerente"], "paquete": "Planificación"},
+    {"id": "CU-18", "nombre": "Aprobar líneas base", "actores": ["aprobador"], "paquete": "Planificación"},
+
+    {"id": "CU-19", "nombre": "Gestionar tareas", "actores": ["gerente"], "paquete": "Ejecución"},
+    {"id": "CU-40", "nombre": "Actualizar mis tareas", "actores": ["miembro"], "paquete": "Ejecución"},
+    {"id": "CU-20", "nombre": "Registrar horas y costos reales", "actores": ["gerente"], "paquete": "Ejecución"},
+    {"id": "CU-21", "nombre": "Registrar incidentes", "actores": ["gerente"], "paquete": "Ejecución"},
+    {"id": "CU-22", "nombre": "Presentar entregable", "actores": ["gerente"], "paquete": "Ejecución"},
+    {"id": "CU-23", "nombre": "Registrar conformidad del cliente", "actores": ["gerente"], "paquete": "Ejecución"},
+
+    {"id": "CU-24", "nombre": "Calcular valor ganado", "actores": ["gerente"], "paquete": "Seguimiento, control y cierre"},
+    {"id": "CU-25", "nombre": "Proponer solicitud de cambio", "actores": ["gerente"], "paquete": "Seguimiento, control y cierre"},
+    {"id": "CU-26", "nombre": "Aprobar solicitud de cambio", "actores": ["aprobador"], "paquete": "Seguimiento, control y cierre"},
+    {"id": "CU-27", "nombre": "Registrar lecciones aprendidas", "actores": ["gerente"], "paquete": "Seguimiento, control y cierre"},
+    {"id": "CU-28", "nombre": "Cerrar proyecto", "actores": ["gerente"], "paquete": "Seguimiento, control y cierre", "incluye": ["CU-29"]},
+    {"id": "CU-29", "nombre": "Generar informe final", "paquete": "Seguimiento, control y cierre"},
+
+    {"id": "CU-30", "nombre": "Consultar CMI de proyecto", "actores": ["gerente", "superadmin"], "paquete": "Cuadros de mando"},
+    {"id": "CU-31", "nombre": "Consultar CMI de portafolio", "actores": ["superadmin"], "paquete": "Cuadros de mando"},
+    {"id": "CU-32", "nombre": "Exportar cuadro de mando", "actores": ["gerente", "superadmin"], "paquete": "Cuadros de mando"},
+
+    {"id": "CU-33", "nombre": "Verificar Pull Request", "actores": ["desarrollador", "github-actions"], "paquete": "Calidad y operación", "incluye": ["CU-34", "CU-35", "CU-36"]},
+    {"id": "CU-34", "nombre": "Evaluar Quality Gate", "actores": ["sonarqube"], "paquete": "Calidad y operación"},
+    {"id": "CU-35", "nombre": "Medir rendimiento en entorno efímero", "actores": ["prometheus", "grafana"], "paquete": "Calidad y operación"},
+    {"id": "CU-36", "nombre": "Publicar comentario de resultados", "actores": ["github-actions"], "paquete": "Calidad y operación"},
+    {"id": "CU-37", "nombre": "Desplegar a producción", "actores": ["github-actions"], "paquete": "Calidad y operación"},
+    {"id": "CU-38", "nombre": "Emitir alerta de monitoreo", "actores": ["prometheus", "alertmanager"], "paquete": "Calidad y operación"}
+  ],
+  "clases": [
+    {"id": "usuario", "nombre": "Usuario", "paquete": "Acceso, portafolio y fases", "tipo": "clase",
+     "atributos": ["- nombre: String", "- correo: String", "- rol: Rol [0..1]", "- activo: Boolean"],
+     "operaciones": ["+ desactivar(): void", "+ asignarRol(rol: Rol): void"]},
+    {"id": "rol", "nombre": "Rol", "paquete": "Acceso, portafolio y fases", "tipo": "enumeracion",
+     "atributos": ["SUPERADMIN", "ADMINISTRADOR"]},
+    {"id": "membresia", "nombre": "Membresia", "paquete": "Acceso, portafolio y fases", "tipo": "clase",
+     "atributos": ["- rol: RolProyecto", "- desde: Date"]},
+    {"id": "rol-proyecto", "nombre": "RolProyecto", "paquete": "Acceso, portafolio y fases", "tipo": "enumeracion",
+     "atributos": ["APROBADOR", "MIEMBRO"]},
+    {"id": "proyecto", "nombre": "Proyecto", "paquete": "Acceso, portafolio y fases", "tipo": "clase",
+     "atributos": ["- nombre: String", "- faseActual: Fase", "- estado: String", "- archivado: Boolean"],
+     "operaciones": ["+ puedeAvanzar(): Boolean", "+ avanzarFase(aprobacion: AprobacionFase): void", "+ archivar(): void"]},
+    {"id": "fase-proyecto", "nombre": "FaseProyecto", "paquete": "Acceso, portafolio y fases", "tipo": "clase",
+     "atributos": ["- fase: Fase", "- fechaInicio: Date", "- completada: Boolean"],
+     "operaciones": ["+ entregablesPendientes(): List"]},
+    {"id": "fase", "nombre": "Fase", "paquete": "Acceso, portafolio y fases", "tipo": "enumeracion",
+     "atributos": ["INICIO", "PLANIFICACION", "EJECUCION", "SEGUIMIENTO_Y_CONTROL", "CIERRE"]},
+    {"id": "dominio-desempeno", "nombre": "DominioDesempeno", "paquete": "Acceso, portafolio y fases", "tipo": "enumeracion",
+     "atributos": ["INTERESADOS", "EQUIPO", "ENFOQUE_Y_CICLO_DE_VIDA", "PLANIFICACION", "TRABAJO_DEL_PROYECTO", "ENTREGA", "MEDICION", "INCERTIDUMBRE"]},
+    {"id": "entregable-obligatorio", "nombre": "EntregableObligatorio", "paquete": "Acceso, portafolio y fases", "tipo": "clase",
+     "atributos": ["- nombre: String", "- dominios: DominioDesempeno [*]", "- completado: Boolean"],
+     "operaciones": ["+ completar(): void"]},
+    {"id": "aprobacion-fase", "nombre": "AprobacionFase", "paquete": "Acceso, portafolio y fases", "tipo": "clase",
+     "atributos": ["- fecha: DateTime", "- comentario: String", "- aprobada: Boolean"]},
+    {"id": "registro-auditoria", "nombre": "RegistroAuditoria", "paquete": "Acceso, portafolio y fases", "tipo": "clase",
+     "atributos": ["- accion: String", "- entidad: String", "- fecha: DateTime", "- valorAnterior: Object", "- valorNuevo: Object"]},
+
+    {"id": "acta-constitucion", "nombre": "ActaConstitucion", "paquete": "Inicio y planificación", "tipo": "clase",
+     "atributos": ["- objetivo: String", "- justificacion: String", "- alcanceAltoNivel: String", "- presupuestoPreliminar: Decimal", "- fechaInicio: Date", "- fechaFin: Date", "- supuestos: String", "- restricciones: String", "- aprobada: Boolean"],
+     "operaciones": ["+ aprobar(aprobador: Usuario, comentario: String): void"]},
+    {"id": "interesado", "nombre": "Interesado", "paquete": "Inicio y planificación", "tipo": "clase",
+     "atributos": ["- nombre: String", "- rol: String", "- poder: Nivel", "- interes: Nivel", "- estrategia: String"]},
+    {"id": "plan-proyecto", "nombre": "PlanProyecto", "paquete": "Inicio y planificación", "tipo": "clase",
+     "atributos": ["- enfoque: EnfoqueDesarrollo", "- planComunicaciones: String", "- criteriosCalidad: String [*]"]},
+    {"id": "enfoque-desarrollo", "nombre": "EnfoqueDesarrollo", "paquete": "Inicio y planificación", "tipo": "enumeracion",
+     "atributos": ["PREDICTIVO", "AGIL", "HIBRIDO"]},
+    {"id": "asignacion-raci", "nombre": "AsignacionRaci", "paquete": "Inicio y planificación", "tipo": "clase",
+     "atributos": ["- actividad: String", "- persona: String", "- responsabilidad: String"]},
+    {"id": "riesgo", "nombre": "Riesgo", "paquete": "Inicio y planificación", "tipo": "clase",
+     "atributos": ["- descripcion: String", "- probabilidad: Number", "- impacto: Number", "- respuesta: String", "- responsable: String", "- estado: String", "- disparadores: String"],
+     "operaciones": ["+ severidad(): Number"]},
+    {"id": "linea-base", "nombre": "LineaBase", "paquete": "Inicio y planificación", "tipo": "clase",
+     "atributos": ["- tipo: TipoLineaBase", "- version: Integer", "- fechaAprobacion: Date", "- vigente: Boolean"],
+     "operaciones": ["+ nuevaVersion(cambio: SolicitudCambio): LineaBase"]},
+    {"id": "tipo-linea-base", "nombre": "TipoLineaBase", "paquete": "Inicio y planificación", "tipo": "enumeracion",
+     "atributos": ["ALCANCE", "CRONOGRAMA", "COSTO"]},
+    {"id": "elemento-alcance", "nombre": "ElementoAlcance", "paquete": "Inicio y planificación", "tipo": "clase",
+     "atributos": ["- nombre: String", "- tipo: String", "- prioridad: Integer"]},
+    {"id": "actividad", "nombre": "Actividad", "paquete": "Inicio y planificación", "tipo": "clase",
+     "atributos": ["- nombre: String", "- inicio: Date", "- fin: Date", "- esHito: Boolean"]},
+    {"id": "partida-presupuesto", "nombre": "PartidaPresupuesto", "paquete": "Inicio y planificación", "tipo": "clase",
+     "atributos": ["- concepto: String", "- monto: Decimal"]},
+
+    {"id": "tarea", "nombre": "Tarea", "paquete": "Ejecución, control y cierre", "tipo": "clase",
+     "atributos": ["- titulo: String", "- estado: String", "- avance: Percent", "- fechaInicio: Date", "- fechaFin: Date"],
+     "operaciones": ["+ actualizarAvance(pct: Percent): void"]},
+    {"id": "registro-horas", "nombre": "RegistroHoras", "paquete": "Ejecución, control y cierre", "tipo": "clase",
+     "atributos": ["- fecha: Date", "- horas: Decimal", "- costo: Decimal"]},
+    {"id": "incidente", "nombre": "Incidente", "paquete": "Ejecución, control y cierre", "tipo": "clase",
+     "atributos": ["- descripcion: String", "- prioridad: String", "- responsable: String", "- resolucion: String"],
+     "operaciones": ["+ resolver(resolucion: String): void"]},
+    {"id": "entregable", "nombre": "Entregable", "paquete": "Ejecución, control y cierre", "tipo": "clase",
+     "atributos": ["- nombre: String", "- estado: String"],
+     "operaciones": ["+ presentar(): void", "+ registrarConformidad(evidencia: EvidenciaConformidad): void"]},
+    {"id": "evidencia-conformidad", "nombre": "EvidenciaConformidad", "paquete": "Ejecución, control y cierre", "tipo": "clase",
+     "atributos": ["- fecha: Date", "- aceptado: Boolean", "- comentario: String", "- motivo: String", "- adjunto: Archivo"]},
+    {"id": "solicitud-cambio", "nombre": "SolicitudCambio", "paquete": "Ejecución, control y cierre", "tipo": "clase",
+     "atributos": ["- descripcion: String", "- justificacion: String", "- analisisImpacto: String", "- estado: String", "- fecha: Date"],
+     "operaciones": ["+ aprobar(aprobador: Usuario): void", "+ rechazar(aprobador: Usuario, motivo: String): void"]},
+    {"id": "corte-valor-ganado", "nombre": "CorteValorGanado", "paquete": "Ejecución, control y cierre", "tipo": "clase",
+     "atributos": ["- fechaCorte: Date", "- pv: Decimal", "- ev: Decimal", "- ac: Decimal"],
+     "operaciones": ["+ cv(): Decimal", "+ sv(): Decimal", "+ cpi(): Decimal", "+ spi(): Decimal", "+ eac(): Decimal", "+ etc(): Decimal", "+ vac(): Decimal"]},
+    {"id": "leccion-aprendida", "nombre": "LeccionAprendida", "paquete": "Ejecución, control y cierre", "tipo": "clase",
+     "atributos": ["- descripcion: String", "- fecha: Date"]},
+    {"id": "informe-final", "nombre": "InformeFinal", "paquete": "Ejecución, control y cierre", "tipo": "clase",
+     "atributos": ["- comparacionAlcance: String", "- comparacionPlazo: String", "- comparacionCosto: String", "- comparacionCalidad: String"]},
+
+    {"id": "indicador", "nombre": "Indicador", "paquete": "Cuadros de mando", "tipo": "clase",
+     "atributos": ["- nombre: String", "- perspectiva: Perspectiva", "- meta: Decimal", "- umbralAmarillo: Decimal", "- umbralRojo: Decimal"],
+     "operaciones": ["+ semaforo(valor: Decimal): Semaforo"]},
+    {"id": "perspectiva", "nombre": "Perspectiva", "paquete": "Cuadros de mando", "tipo": "enumeracion",
+     "atributos": ["FINANCIERA", "CLIENTE_E_INTERESADOS", "PROCESOS_INTERNOS", "APRENDIZAJE_Y_CRECIMIENTO"]},
+    {"id": "semaforo", "nombre": "Semaforo", "paquete": "Cuadros de mando", "tipo": "enumeracion",
+     "atributos": ["VERDE", "AMARILLO", "ROJO"]},
+    {"id": "medicion-indicador", "nombre": "MedicionIndicador", "paquete": "Cuadros de mando", "tipo": "clase",
+     "atributos": ["- fecha: Date", "- valor: Decimal"]}
+  ],
+  "relaciones": [
+    {"de": "usuario", "a": "proyecto", "tipo": "asociacion", "nombre": "gestiona", "mult_de": "1", "mult_a": "0..*"},
+    {"de": "membresia", "a": "usuario", "tipo": "asociacion", "mult_de": "0..*", "mult_a": "1"},
+    {"de": "membresia", "a": "proyecto", "tipo": "asociacion", "mult_de": "0..*", "mult_a": "1"},
+    {"de": "fase-proyecto", "a": "proyecto", "tipo": "composicion", "mult_de": "5", "mult_a": "1"},
+    {"de": "entregable-obligatorio", "a": "fase-proyecto", "tipo": "composicion", "mult_de": "0..*", "mult_a": "1"},
+    {"de": "aprobacion-fase", "a": "fase-proyecto", "tipo": "composicion", "mult_de": "0..*", "mult_a": "1"},
+    {"de": "aprobacion-fase", "a": "usuario", "tipo": "asociacion", "nombre": "aprobada por", "mult_de": "0..*", "mult_a": "1"},
+    {"de": "registro-auditoria", "a": "usuario", "tipo": "asociacion", "nombre": "realizada por", "mult_de": "0..*", "mult_a": "1"},
+
+    {"de": "acta-constitucion", "a": "proyecto", "tipo": "composicion", "mult_de": "0..1", "mult_a": "1"},
+    {"de": "interesado", "a": "proyecto", "tipo": "composicion", "mult_de": "0..*", "mult_a": "1"},
+    {"de": "plan-proyecto", "a": "proyecto", "tipo": "composicion", "mult_de": "0..1", "mult_a": "1"},
+    {"de": "asignacion-raci", "a": "plan-proyecto", "tipo": "composicion", "mult_de": "0..*", "mult_a": "1"},
+    {"de": "riesgo", "a": "proyecto", "tipo": "composicion", "mult_de": "0..*", "mult_a": "1"},
+    {"de": "linea-base", "a": "proyecto", "tipo": "composicion", "mult_de": "0..*", "mult_a": "1"},
+    {"de": "elemento-alcance", "a": "linea-base", "tipo": "composicion", "mult_de": "0..*", "mult_a": "1"},
+    {"de": "actividad", "a": "linea-base", "tipo": "composicion", "mult_de": "0..*", "mult_a": "1"},
+    {"de": "partida-presupuesto", "a": "linea-base", "tipo": "composicion", "mult_de": "0..*", "mult_a": "1"},
+
+    {"de": "tarea", "a": "proyecto", "tipo": "composicion", "mult_de": "0..*", "mult_a": "1"},
+    {"de": "tarea", "a": "usuario", "tipo": "asociacion", "nombre": "responsable", "mult_de": "0..*", "mult_a": "0..1"},
+    {"de": "tarea", "a": "actividad", "tipo": "asociacion", "nombre": "deriva de", "mult_de": "0..*", "mult_a": "0..1"},
+    {"de": "registro-horas", "a": "tarea", "tipo": "composicion", "mult_de": "0..*", "mult_a": "1"},
+    {"de": "incidente", "a": "proyecto", "tipo": "composicion", "mult_de": "0..*", "mult_a": "1"},
+    {"de": "entregable", "a": "proyecto", "tipo": "composicion", "mult_de": "0..*", "mult_a": "1"},
+    {"de": "evidencia-conformidad", "a": "entregable", "tipo": "composicion", "mult_de": "0..*", "mult_a": "1"},
+    {"de": "solicitud-cambio", "a": "proyecto", "tipo": "composicion", "mult_de": "0..*", "mult_a": "1"},
+    {"de": "solicitud-cambio", "a": "linea-base", "tipo": "asociacion", "nombre": "genera", "mult_de": "0..1", "mult_a": "0..1"},
+    {"de": "corte-valor-ganado", "a": "proyecto", "tipo": "composicion", "mult_de": "0..*", "mult_a": "1"},
+    {"de": "leccion-aprendida", "a": "proyecto", "tipo": "composicion", "mult_de": "0..*", "mult_a": "1"},
+    {"de": "informe-final", "a": "proyecto", "tipo": "composicion", "mult_de": "0..1", "mult_a": "1"},
+
+    {"de": "medicion-indicador", "a": "indicador", "tipo": "composicion", "mult_de": "0..*", "mult_a": "1"},
+    {"de": "medicion-indicador", "a": "proyecto", "tipo": "asociacion", "mult_de": "0..*", "mult_a": "0..1"}
+  ],
+  "estados": [
+    {"id": "ciclo-proyecto", "nombre": "Ciclo de vida de Proyecto", "entidad": "proyecto",
+     "estados": ["En inicio", "En planificación", "En ejecución", "En seguimiento y control", "En cierre", "Archivado"],
+     "inicial": "En inicio", "finales": ["Archivado"],
+     "transiciones": [
+       {"de": "En inicio", "a": "En planificación", "evento": "aprobarAvance()", "guarda": "entregables completos", "accion": "registrarAprobacion()"},
+       {"de": "En planificación", "a": "En ejecución", "evento": "aprobarAvance()", "guarda": "entregables completos", "accion": "registrarAprobacion()"},
+       {"de": "En ejecución", "a": "En seguimiento y control", "evento": "aprobarAvance()", "guarda": "entregables completos", "accion": "registrarAprobacion()"},
+       {"de": "En seguimiento y control", "a": "En cierre", "evento": "aprobarAvance()", "guarda": "entregables completos", "accion": "registrarAprobacion()"},
+       {"de": "En cierre", "a": "Archivado", "evento": "aprobarCierre()", "guarda": "entregables aceptados y sin cambios pendientes", "accion": "archivar()"}
+     ]},
+    {"id": "ciclo-entregable", "nombre": "Ciclo de vida de Entregable", "entidad": "entregable",
+     "estados": ["En trabajo", "Presentado", "Aceptado", "Rechazado"],
+     "inicial": "En trabajo", "finales": ["Aceptado"],
+     "transiciones": [
+       {"de": "En trabajo", "a": "Presentado", "evento": "presentar()"},
+       {"de": "Presentado", "a": "Aceptado", "evento": "registrarConformidad()", "guarda": "aceptado"},
+       {"de": "Presentado", "a": "Rechazado", "evento": "registrarConformidad()", "guarda": "rechazado", "accion": "guardarMotivo()"},
+       {"de": "Rechazado", "a": "En trabajo", "evento": "retomar()"}
+     ]},
+    {"id": "ciclo-solicitud-cambio", "nombre": "Ciclo de vida de SolicitudCambio", "entidad": "solicitud-cambio",
+     "estados": ["Pendiente", "Aprobada", "Rechazada"],
+     "inicial": "Pendiente", "finales": ["Aprobada", "Rechazada"],
+     "transiciones": [
+       {"de": "Pendiente", "a": "Aprobada", "evento": "aprobar()", "accion": "nuevaVersionLineaBase()"},
+       {"de": "Pendiente", "a": "Rechazada", "evento": "rechazar()", "accion": "guardarMotivo()"}
+     ]}
+  ],
+  "procesos": [
+    {"id": "avance-fase", "nombre": "Avance de fase",
+     "carriles": ["Gerente de proyecto", "Servicio de fases", "Aprobador"],
+     "nodos": [
+       {"id": "ini", "tipo": "inicio", "carril": "Gerente de proyecto"},
+       {"id": "a1", "tipo": "accion", "nombre": "Completar entregables de la fase", "carril": "Gerente de proyecto"},
+       {"id": "a2", "tipo": "accion", "nombre": "Proponer avance de fase", "carril": "Gerente de proyecto"},
+       {"id": "a3", "tipo": "accion", "nombre": "Verificar entregables obligatorios", "carril": "Servicio de fases"},
+       {"id": "d1", "tipo": "decision", "nombre": "¿Entregables completos?", "carril": "Servicio de fases"},
+       {"id": "a4", "tipo": "accion", "nombre": "Mostrar entregables pendientes", "carril": "Servicio de fases"},
+       {"id": "a5", "tipo": "accion", "nombre": "Revisar la propuesta", "carril": "Aprobador"},
+       {"id": "d2", "tipo": "decision", "nombre": "¿Aprueba el avance?", "carril": "Aprobador"},
+       {"id": "a6", "tipo": "accion", "nombre": "Registrar rechazo con comentario", "carril": "Servicio de fases"},
+       {"id": "a7", "tipo": "accion", "nombre": "Registrar aprobación y auditar", "carril": "Servicio de fases"},
+       {"id": "d3", "tipo": "decision", "nombre": "¿Era la fase de Cierre?", "carril": "Servicio de fases"},
+       {"id": "a8", "tipo": "accion", "nombre": "Activar la siguiente fase", "carril": "Servicio de fases"},
+       {"id": "a9", "tipo": "accion", "nombre": "Archivar el proyecto en solo lectura", "carril": "Servicio de fases"},
+       {"id": "fin", "tipo": "fin", "carril": "Servicio de fases"}
+     ],
+     "flujos": [
+       {"de": "ini", "a": "a1"}, {"de": "a1", "a": "a2"}, {"de": "a2", "a": "a3"}, {"de": "a3", "a": "d1"},
+       {"de": "d1", "a": "a4", "guarda": "[no]"}, {"de": "a4", "a": "a1"},
+       {"de": "d1", "a": "a5", "guarda": "[sí]"}, {"de": "a5", "a": "d2"},
+       {"de": "d2", "a": "a6", "guarda": "[no]"}, {"de": "a6", "a": "a1"},
+       {"de": "d2", "a": "a7", "guarda": "[sí]"}, {"de": "a7", "a": "d3"},
+       {"de": "d3", "a": "a8", "guarda": "[no]"}, {"de": "a8", "a": "fin"},
+       {"de": "d3", "a": "a9", "guarda": "[sí]"}, {"de": "a9", "a": "fin"}
+     ]},
+    {"id": "control-cambios", "nombre": "Control de cambios",
+     "carriles": ["Gerente de proyecto", "Aprobador", "Servicio de líneas base y cambios"],
+     "nodos": [
+       {"id": "ini", "tipo": "inicio", "carril": "Gerente de proyecto"},
+       {"id": "b1", "tipo": "accion", "nombre": "Registrar solicitud de cambio", "carril": "Gerente de proyecto"},
+       {"id": "b2", "tipo": "accion", "nombre": "Analizar impacto en alcance, cronograma y costo", "carril": "Gerente de proyecto"},
+       {"id": "b3", "tipo": "accion", "nombre": "Evaluar la solicitud", "carril": "Aprobador"},
+       {"id": "d1", "tipo": "decision", "nombre": "¿Solicitud aprobada?", "carril": "Aprobador"},
+       {"id": "b4", "tipo": "accion", "nombre": "Crear nueva versión de la línea base", "carril": "Servicio de líneas base y cambios"},
+       {"id": "b5", "tipo": "accion", "nombre": "Registrar el rechazo con motivo", "carril": "Servicio de líneas base y cambios"},
+       {"id": "b6", "tipo": "accion", "nombre": "Registrar en la auditoría", "carril": "Servicio de líneas base y cambios"},
+       {"id": "fin", "tipo": "fin", "carril": "Servicio de líneas base y cambios"}
+     ],
+     "flujos": [
+       {"de": "ini", "a": "b1"}, {"de": "b1", "a": "b2"}, {"de": "b2", "a": "b3"}, {"de": "b3", "a": "d1"},
+       {"de": "d1", "a": "b4", "guarda": "[sí]"}, {"de": "d1", "a": "b5", "guarda": "[no]"},
+       {"de": "b4", "a": "b6"}, {"de": "b5", "a": "b6"}, {"de": "b6", "a": "fin"}
+     ]},
+    {"id": "conformidad-entregables", "nombre": "Conformidad de entregables",
+     "carriles": ["Miembro del equipo", "Gerente de proyecto"],
+     "nodos": [
+       {"id": "ini", "tipo": "inicio", "carril": "Miembro del equipo"},
+       {"id": "c1", "tipo": "accion", "nombre": "Terminar el entregable", "carril": "Miembro del equipo"},
+       {"id": "c2", "tipo": "accion", "nombre": "Presentar el entregable al cliente", "carril": "Gerente de proyecto"},
+       {"id": "c3", "tipo": "accion", "nombre": "Registrar conformidad con evidencia", "carril": "Gerente de proyecto"},
+       {"id": "d1", "tipo": "decision", "nombre": "¿El cliente acepta?", "carril": "Gerente de proyecto"},
+       {"id": "c4", "tipo": "accion", "nombre": "Marcar entregable como aceptado", "carril": "Gerente de proyecto"},
+       {"id": "c5", "tipo": "accion", "nombre": "Registrar motivo de rechazo", "carril": "Gerente de proyecto"},
+       {"id": "c6", "tipo": "accion", "nombre": "Retomar el trabajo del entregable", "carril": "Miembro del equipo"},
+       {"id": "fin", "tipo": "fin", "carril": "Gerente de proyecto"}
+     ],
+     "flujos": [
+       {"de": "ini", "a": "c1"}, {"de": "c1", "a": "c2"}, {"de": "c2", "a": "c3"}, {"de": "c3", "a": "d1"},
+       {"de": "d1", "a": "c4", "guarda": "[sí]"}, {"de": "c4", "a": "fin"},
+       {"de": "d1", "a": "c5", "guarda": "[no]"}, {"de": "c5", "a": "c6"}, {"de": "c6", "a": "c1"}
+     ]},
+    {"id": "pipeline-pr", "nombre": "Pipeline de Pull Request",
+     "carriles": ["Desarrollador", "GitHub Actions", "SonarQube", "Prometheus"],
+     "nodos": [
+       {"id": "ini", "tipo": "inicio", "carril": "Desarrollador"},
+       {"id": "p1", "tipo": "accion", "nombre": "Abrir Pull Request", "carril": "Desarrollador"},
+       {"id": "p2", "tipo": "accion", "nombre": "Ejecutar análisis estático", "carril": "GitHub Actions"},
+       {"id": "p3", "tipo": "accion", "nombre": "Ejecutar tests con cobertura", "carril": "GitHub Actions"},
+       {"id": "p4", "tipo": "accion", "nombre": "Analizar calidad y cobertura", "carril": "SonarQube"},
+       {"id": "d1", "tipo": "decision", "nombre": "¿Quality Gate aprobado?", "carril": "SonarQube"},
+       {"id": "p5", "tipo": "accion", "nombre": "Marcar check fallido y bloquear merge", "carril": "GitHub Actions"},
+       {"id": "p6", "tipo": "accion", "nombre": "Levantar entorno efímero y ejecutar prueba de carga", "carril": "GitHub Actions"},
+       {"id": "p7", "tipo": "accion", "nombre": "Recoger métricas", "carril": "Prometheus"},
+       {"id": "p8", "tipo": "accion", "nombre": "Exportar panel de Grafana", "carril": "GitHub Actions"},
+       {"id": "p9", "tipo": "accion", "nombre": "Publicar comentario en el PR", "carril": "GitHub Actions"},
+       {"id": "p10", "tipo": "accion", "nombre": "Revisar resultados", "carril": "Desarrollador"},
+       {"id": "fin", "tipo": "fin", "carril": "Desarrollador"}
+     ],
+     "flujos": [
+       {"de": "ini", "a": "p1"}, {"de": "p1", "a": "p2"}, {"de": "p2", "a": "p3"}, {"de": "p3", "a": "p4"}, {"de": "p4", "a": "d1"},
+       {"de": "d1", "a": "p6", "guarda": "[sí]"}, {"de": "d1", "a": "p5", "guarda": "[no]"},
+       {"de": "p6", "a": "p7"}, {"de": "p7", "a": "p8"}, {"de": "p8", "a": "p9"}, {"de": "p5", "a": "p9"},
+       {"de": "p9", "a": "p10"}, {"de": "p10", "a": "fin"}
+     ]},
+    {"id": "ciclo-sdd", "nombre": "Ciclo SDD de una spec",
+     "carriles": ["Desarrollador", "GitHub Actions"],
+     "nodos": [
+       {"id": "ini", "tipo": "inicio", "carril": "Desarrollador"},
+       {"id": "s1", "tipo": "accion", "nombre": "Especificar (speckit.specify)", "carril": "Desarrollador"},
+       {"id": "s2", "tipo": "accion", "nombre": "Aclarar (speckit.clarify)", "carril": "Desarrollador"},
+       {"id": "d1", "tipo": "decision", "nombre": "¿Quedan dudas abiertas?", "carril": "Desarrollador"},
+       {"id": "s3", "tipo": "accion", "nombre": "Planificar (speckit.plan)", "carril": "Desarrollador"},
+       {"id": "s4", "tipo": "accion", "nombre": "Desglosar tareas (speckit.tasks)", "carril": "Desarrollador"},
+       {"id": "s5", "tipo": "accion", "nombre": "Analizar consistencia (speckit.analyze)", "carril": "Desarrollador"},
+       {"id": "d2", "tipo": "decision", "nombre": "¿Inconsistencias críticas?", "carril": "Desarrollador"},
+       {"id": "s6", "tipo": "accion", "nombre": "Implementar con TDD (speckit.implement)", "carril": "Desarrollador"},
+       {"id": "s7", "tipo": "accion", "nombre": "Abrir Pull Request", "carril": "Desarrollador"},
+       {"id": "s8", "tipo": "accion", "nombre": "Ejecutar pipeline de calidad", "carril": "GitHub Actions"},
+       {"id": "d3", "tipo": "decision", "nombre": "¿Pipeline en verde?", "carril": "GitHub Actions"},
+       {"id": "s9", "tipo": "accion", "nombre": "Integrar en main", "carril": "Desarrollador"},
+       {"id": "fin", "tipo": "fin", "carril": "Desarrollador"}
+     ],
+     "flujos": [
+       {"de": "ini", "a": "s1"}, {"de": "s1", "a": "s2"}, {"de": "s2", "a": "d1"},
+       {"de": "d1", "a": "s2", "guarda": "[sí]"}, {"de": "d1", "a": "s3", "guarda": "[no]"},
+       {"de": "s3", "a": "s4"}, {"de": "s4", "a": "s5"}, {"de": "s5", "a": "d2"},
+       {"de": "d2", "a": "s3", "guarda": "[sí]"}, {"de": "d2", "a": "s6", "guarda": "[no]"},
+       {"de": "s6", "a": "s7"}, {"de": "s7", "a": "s8"}, {"de": "s8", "a": "d3"},
+       {"de": "d3", "a": "s6", "guarda": "[no]"}, {"de": "d3", "a": "s9", "guarda": "[sí]"},
+       {"de": "s9", "a": "fin"}
+     ]},
+    {"id": "despliegue-produccion", "nombre": "Despliegue a producción (fuera de los 3 días)",
+     "carriles": ["Desarrollador", "GitHub Actions", "Runner autohospedado"],
+     "nodos": [
+       {"id": "ini", "tipo": "inicio", "carril": "Desarrollador"},
+       {"id": "e1", "tipo": "accion", "nombre": "Integrar el PR en la rama principal", "carril": "Desarrollador"},
+       {"id": "e2", "tipo": "accion", "nombre": "Construir la imagen de la app", "carril": "GitHub Actions"},
+       {"id": "d1", "tipo": "decision", "nombre": "¿Es la rama principal?", "carril": "GitHub Actions"},
+       {"id": "ff", "tipo": "fin_flujo", "carril": "GitHub Actions"},
+       {"id": "e3", "tipo": "accion", "nombre": "Descargar imágenes (docker compose pull)", "carril": "Runner autohospedado"},
+       {"id": "e4", "tipo": "accion", "nombre": "Levantar servicios (docker compose up)", "carril": "Runner autohospedado"},
+       {"id": "e5", "tipo": "accion", "nombre": "Actualizar paneles y reglas de alerta", "carril": "Runner autohospedado"},
+       {"id": "fin", "tipo": "fin", "carril": "Runner autohospedado"}
+     ],
+     "flujos": [
+       {"de": "ini", "a": "e1"}, {"de": "e1", "a": "e2"}, {"de": "e2", "a": "d1"},
+       {"de": "d1", "a": "ff", "guarda": "[no]"}, {"de": "d1", "a": "e3", "guarda": "[sí]"},
+       {"de": "e3", "a": "e4"}, {"de": "e4", "a": "e5"}, {"de": "e5", "a": "fin"}
+     ]}
+  ],
+  "componentes": [
+    {"id": "vistas-blade", "nombre": "Vistas Blade", "capa": "Presentación", "tipo": "componente", "detalle": "Blade + Tailwind CSS"},
+    {"id": "graficas-cmi", "nombre": "Gráficas del CMI", "capa": "Presentación", "tipo": "componente", "detalle": "Chart.js"},
+    {"id": "tablero-kanban", "nombre": "Tablero Kanban", "capa": "Presentación", "tipo": "componente", "detalle": "SortableJS"},
+    {"id": "diagrama-gantt", "nombre": "Diagrama de Gantt", "capa": "Presentación", "tipo": "componente", "detalle": "Frappe Gantt · fuera de los 3 días"},
+    {"id": "controladores", "nombre": "Controladores", "capa": "HTTP", "tipo": "componente", "detalle": "Controllers delgados"},
+    {"id": "form-requests", "nombre": "Form Requests", "capa": "HTTP", "tipo": "componente", "detalle": "Validación de entrada"},
+    {"id": "autenticacion", "nombre": "Autenticación", "capa": "HTTP", "tipo": "componente", "detalle": "Inicio de sesión y recuperación de contraseña"},
+    {"id": "policies", "nombre": "Policies y Gates", "capa": "Autorización", "tipo": "componente", "detalle": "Rol global + membresía por proyecto"},
+    {"id": "svc-fases", "nombre": "Servicio de fases", "capa": "Negocio", "tipo": "componente", "detalle": "Motor de fases y cierre"},
+    {"id": "svc-evm", "nombre": "Servicio de EVM", "capa": "Negocio", "tipo": "componente", "detalle": "Valor ganado"},
+    {"id": "svc-indicadores", "nombre": "Servicio de indicadores", "capa": "Negocio", "tipo": "componente", "detalle": "KPIs y semáforos"},
+    {"id": "svc-lineas-base", "nombre": "Servicio de líneas base y cambios", "capa": "Negocio", "tipo": "componente", "detalle": "Versionado de líneas base"},
+    {"id": "svc-auditoria", "nombre": "Servicio de auditoría", "capa": "Negocio", "tipo": "componente", "detalle": "Bitácora"},
+    {"id": "svc-exportacion", "nombre": "Servicio de exportación", "capa": "Negocio", "tipo": "componente", "detalle": "Orquesta PDF y Excel"},
+    {"id": "generador-pdf", "nombre": "Generador de PDF", "capa": "Integración", "tipo": "componente", "detalle": "DomPDF"},
+    {"id": "generador-excel", "nombre": "Generador de Excel", "capa": "Integración", "tipo": "componente", "detalle": "Laravel Excel · fuera de los 3 días"},
+    {"id": "exportador-metricas", "nombre": "Exportador de métricas", "capa": "Integración", "tipo": "componente", "detalle": "Cliente PHP de Prometheus (APCu)"},
+    {"id": "modelos", "nombre": "Modelos", "capa": "Datos", "tipo": "componente", "detalle": "mongodb/laravel-mongodb"},
+    {"id": "mongodb", "nombre": "MongoDB", "capa": "Datos", "tipo": "base_datos", "detalle": "MongoDB"},
+    {"id": "gha", "nombre": "GitHub Actions", "capa": "Calidad y observabilidad", "tipo": "externo", "detalle": ".github/workflows/"},
+    {"id": "analisis-estatico", "nombre": "Análisis estático", "capa": "Calidad y observabilidad", "tipo": "componente", "detalle": "Laravel Pint + Larastan"},
+    {"id": "pruebas", "nombre": "Pruebas automatizadas", "capa": "Calidad y observabilidad", "tipo": "componente", "detalle": "Pest (cobertura con PCOV o Xdebug)"},
+    {"id": "prueba-carga", "nombre": "Prueba de carga", "capa": "Calidad y observabilidad", "tipo": "componente", "detalle": "k6"},
+    {"id": "sonarqube-c", "nombre": "SonarQube", "capa": "Calidad y observabilidad", "tipo": "externo", "detalle": "Community, efímero en CI"},
+    {"id": "prometheus-c", "nombre": "Prometheus", "capa": "Calidad y observabilidad", "tipo": "externo", "detalle": "Recolección pull"},
+    {"id": "grafana-c", "nombre": "Grafana", "capa": "Calidad y observabilidad", "tipo": "externo", "detalle": "Panel versionado"},
+    {"id": "alertmanager-c", "nombre": "Alertmanager", "capa": "Calidad y observabilidad", "tipo": "externo", "detalle": "Enrutado de alertas · fuera de los 3 días"}
+  ],
+  "dependencias": [
+    {"de": "vistas-blade", "a": "graficas-cmi"},
+    {"de": "vistas-blade", "a": "tablero-kanban"},
+    {"de": "vistas-blade", "a": "diagrama-gantt"},
+    {"de": "controladores", "a": "vistas-blade"},
+    {"de": "controladores", "a": "form-requests"},
+    {"de": "controladores", "a": "policies"},
+    {"de": "controladores", "a": "svc-fases"},
+    {"de": "controladores", "a": "svc-evm"},
+    {"de": "controladores", "a": "svc-indicadores"},
+    {"de": "controladores", "a": "svc-lineas-base"},
+    {"de": "controladores", "a": "svc-exportacion"},
+    {"de": "autenticacion", "a": "modelos"},
+    {"de": "autenticacion", "a": "svc-auditoria"},
+    {"de": "policies", "a": "modelos"},
+    {"de": "svc-fases", "a": "svc-auditoria"},
+    {"de": "svc-fases", "a": "modelos"},
+    {"de": "svc-lineas-base", "a": "svc-auditoria"},
+    {"de": "svc-lineas-base", "a": "modelos"},
+    {"de": "svc-indicadores", "a": "svc-evm"},
+    {"de": "svc-indicadores", "a": "modelos"},
+    {"de": "svc-evm", "a": "modelos"},
+    {"de": "svc-auditoria", "a": "modelos"},
+    {"de": "svc-exportacion", "a": "svc-indicadores"},
+    {"de": "svc-exportacion", "a": "generador-pdf"},
+    {"de": "svc-exportacion", "a": "generador-excel"},
+    {"de": "modelos", "a": "mongodb", "interfaz": "MongoDB wire"},
+    {"de": "prometheus-c", "a": "exportador-metricas", "interfaz": "métricas HTTP"},
+    {"de": "grafana-c", "a": "prometheus-c", "interfaz": "PromQL"},
+    {"de": "prometheus-c", "a": "alertmanager-c", "interfaz": "alertas"},
+    {"de": "gha", "a": "analisis-estatico"},
+    {"de": "gha", "a": "pruebas"},
+    {"de": "gha", "a": "sonarqube-c"},
+    {"de": "gha", "a": "prueba-carga"},
+    {"de": "prueba-carga", "a": "controladores", "interfaz": "HTTP"}
+  ],
+  "despliegue": {
+    "nodos": [
+      {"id": "equipo-dev", "nombre": "Equipo del desarrollador", "estereotipo": "device", "artefactos": ["Navegador web"]},
+      {"id": "docker-local", "nombre": "Docker Engine (local)", "estereotipo": "execution environment", "en": "equipo-dev"},
+      {"id": "app-local", "nombre": "app", "estereotipo": "container", "en": "docker-local",
+       "componentes": ["vistas-blade", "graficas-cmi", "tablero-kanban", "diagrama-gantt", "controladores", "form-requests", "autenticacion", "policies", "svc-fases", "svc-evm", "svc-indicadores", "svc-lineas-base", "svc-auditoria", "svc-exportacion", "generador-pdf", "generador-excel", "exportador-metricas", "modelos"]},
+      {"id": "mongo-local", "nombre": "mongodb", "estereotipo": "container", "en": "docker-local", "componentes": ["mongodb"]},
+      {"id": "sonar-local", "nombre": "sonarqube", "estereotipo": "container", "en": "docker-local", "componentes": ["sonarqube-c"]},
+      {"id": "prom-local", "nombre": "prometheus", "estereotipo": "container", "en": "docker-local", "componentes": ["prometheus-c"]},
+      {"id": "graf-local", "nombre": "grafana", "estereotipo": "container", "en": "docker-local", "componentes": ["grafana-c"]},
+
+      {"id": "github", "nombre": "GitHub", "estereotipo": "external system"},
+      {"id": "runner", "nombre": "Runner de GitHub Actions", "estereotipo": "execution environment", "componentes": ["gha", "analisis-estatico", "pruebas"]},
+      {"id": "app-ci", "nombre": "app (efímera)", "estereotipo": "container", "en": "runner",
+       "componentes": ["vistas-blade", "controladores", "form-requests", "autenticacion", "policies", "svc-fases", "svc-evm", "svc-indicadores", "svc-lineas-base", "svc-auditoria", "svc-exportacion", "generador-pdf", "exportador-metricas", "modelos"]},
+      {"id": "mongo-ci", "nombre": "mongodb (efímera)", "estereotipo": "container", "en": "runner", "componentes": ["mongodb"]},
+      {"id": "sonar-ci", "nombre": "sonarqube (efímero)", "estereotipo": "container", "en": "runner", "componentes": ["sonarqube-c"]},
+      {"id": "prom-ci", "nombre": "prometheus (efímero)", "estereotipo": "container", "en": "runner", "componentes": ["prometheus-c"]},
+      {"id": "graf-ci", "nombre": "grafana (efímero)", "estereotipo": "container", "en": "runner", "componentes": ["grafana-c"]},
+      {"id": "k6-ci", "nombre": "k6", "estereotipo": "container", "en": "runner", "componentes": ["prueba-carga"]},
+
+      {"id": "equipo-usuario", "nombre": "Equipo del usuario", "estereotipo": "device", "artefactos": ["Navegador web"]},
+      {"id": "host-prod", "nombre": "Host de producción (entorno objetivo · fuera de los 3 días)", "estereotipo": "device"},
+      {"id": "docker-prod", "nombre": "Docker Engine (producción)", "estereotipo": "execution environment", "en": "host-prod"},
+      {"id": "app-prod", "nombre": "app", "estereotipo": "container", "en": "docker-prod",
+       "componentes": ["vistas-blade", "graficas-cmi", "tablero-kanban", "diagrama-gantt", "controladores", "form-requests", "autenticacion", "policies", "svc-fases", "svc-evm", "svc-indicadores", "svc-lineas-base", "svc-auditoria", "svc-exportacion", "generador-pdf", "generador-excel", "exportador-metricas", "modelos"]},
+      {"id": "mongo-prod", "nombre": "mongodb", "estereotipo": "container", "en": "docker-prod", "componentes": ["mongodb"]},
+      {"id": "sonar-prod", "nombre": "sonarqube", "estereotipo": "container", "en": "docker-prod", "componentes": ["sonarqube-c"]},
+      {"id": "prom-prod", "nombre": "prometheus", "estereotipo": "container", "en": "docker-prod", "componentes": ["prometheus-c"]},
+      {"id": "graf-prod", "nombre": "grafana", "estereotipo": "container", "en": "docker-prod", "componentes": ["grafana-c"]},
+      {"id": "alert-prod", "nombre": "alertmanager (fuera de los 3 días)", "estereotipo": "container", "en": "docker-prod", "componentes": ["alertmanager-c"]},
+      {"id": "runner-auto", "nombre": "Runner autohospedado (fuera de los 3 días)", "estereotipo": "execution environment", "en": "host-prod", "componentes": ["gha"]}
+    ],
+    "enlaces": [
+      {"de": "app-local", "a": "mongo-local", "protocolo": "TCP :27017"},
+      {"de": "prom-local", "a": "app-local", "protocolo": "HTTP (pull)"},
+      {"de": "graf-local", "a": "prom-local", "protocolo": "HTTP :9090"},
+
+      {"de": "runner", "a": "github", "protocolo": "HTTPS (API)"},
+      {"de": "k6-ci", "a": "app-ci", "protocolo": "HTTP"},
+      {"de": "app-ci", "a": "mongo-ci", "protocolo": "TCP :27017"},
+      {"de": "prom-ci", "a": "app-ci", "protocolo": "HTTP (pull)"},
+      {"de": "graf-ci", "a": "prom-ci", "protocolo": "HTTP :9090"},
+
+      {"de": "equipo-usuario", "a": "app-prod", "protocolo": "HTTP"},
+      {"de": "app-prod", "a": "mongo-prod", "protocolo": "TCP :27017"},
+      {"de": "prom-prod", "a": "app-prod", "protocolo": "HTTP (pull)"},
+      {"de": "graf-prod", "a": "prom-prod", "protocolo": "HTTP :9090"},
+      {"de": "prom-prod", "a": "alert-prod", "protocolo": "HTTP :9093"},
+      {"de": "runner-auto", "a": "github", "protocolo": "HTTPS (saliente)"},
+      {"de": "runner-auto", "a": "docker-prod", "protocolo": "socket de Docker (compose pull / up)"}
+    ]
+  },
+  "escenarios": [
+    {
+      "id": "esc-01-iniciar-sesion",
+      "caso_uso": "CU-01",
+      "participantes": [
+        {
+          "id": "ger",
+          "nombre": "Gerente de proyecto",
+          "tipo": "actor"
+        },
+        {
+          "id": "ui",
+          "nombre": "Pantalla de inicio de sesión",
+          "tipo": "boundary"
+        },
+        {
+          "id": "ctl",
+          "nombre": "Controlador de autenticación",
+          "tipo": "control"
+        },
+        {
+          "id": "aud",
+          "nombre": "Servicio de auditoría",
+          "tipo": "control"
+        },
+        {
+          "id": "usu",
+          "nombre": "Usuario",
+          "tipo": "entity"
+        },
+        {
+          "id": "reg",
+          "nombre": "RegistroAuditoria",
+          "tipo": "entity"
+        },
+        {
+          "id": "bd",
+          "nombre": "MongoDB",
+          "tipo": "caja",
+          "estereotipo": "database"
+        }
+      ],
+      "pasos": [
+        {
+          "de": "ger",
+          "a": "ui",
+          "texto": "introducir correo y contraseña",
+          "activa": [
+            {
+              "de": "ui",
+              "a": "ctl",
+              "texto": "iniciarSesion(correo, clave)",
+              "activa": [
+                {
+                  "de": "ctl",
+                  "a": "usu",
+                  "texto": "buscarPorCorreo(correo)",
+                  "activa": [
+                    {
+                      "de": "usu",
+                      "a": "bd",
+                      "texto": "find(usuarios)"
+                    },
+                    {
+                      "de": "bd",
+                      "a": "usu",
+                      "texto": "documento",
+                      "estilo": "resp"
+                    }
+                  ]
+                },
+                {
+                  "de": "usu",
+                  "a": "ctl",
+                  "texto": "usuario",
+                  "estilo": "resp"
+                },
+                {
+                  "marco": "alt",
+                  "ramas": [
+                    {
+                      "guarda": "[credenciales válidas y usuario activo]",
+                      "pasos": [
+                        {
+                          "de": "ctl",
+                          "a": "aud",
+                          "texto": "registrar(inicio de sesión)",
+                          "activa": [
+                            {
+                              "de": "aud",
+                              "a": "reg",
+                              "texto": "crear(usuario, acción, fecha)",
+                              "activa": [
+                                {
+                                  "de": "reg",
+                                  "a": "bd",
+                                  "texto": "insert(auditoria)"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "de": "ctl",
+                          "a": "ui",
+                          "texto": "redirigir al CMI",
+                          "estilo": "resp"
+                        }
+                      ]
+                    },
+                    {
+                      "guarda": "[credenciales inválidas o usuario desactivado]",
+                      "pasos": [
+                        {
+                          "de": "ctl",
+                          "a": "ui",
+                          "texto": "error de credenciales",
+                          "estilo": "resp"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "de": "ui",
+              "a": "ger",
+              "texto": "CMI o mensaje de error",
+              "estilo": "resp"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "esc-02-consultar-cmi-proyecto",
+      "caso_uso": "CU-30",
+      "participantes": [
+        {
+          "id": "ger",
+          "nombre": "Gerente de proyecto",
+          "tipo": "actor"
+        },
+        {
+          "id": "ui",
+          "nombre": "Vista del CMI de proyecto",
+          "tipo": "boundary"
+        },
+        {
+          "id": "ctl",
+          "nombre": "Controlador de CMI",
+          "tipo": "control"
+        },
+        {
+          "id": "pol",
+          "nombre": "Política de proyecto",
+          "tipo": "control"
+        },
+        {
+          "id": "svc",
+          "nombre": "Servicio de indicadores",
+          "tipo": "control"
+        },
+        {
+          "id": "pro",
+          "nombre": "Proyecto",
+          "tipo": "entity"
+        },
+        {
+          "id": "ind",
+          "nombre": "Indicador",
+          "tipo": "entity"
+        },
+        {
+          "id": "bd",
+          "nombre": "MongoDB",
+          "tipo": "caja",
+          "estereotipo": "database"
+        }
+      ],
+      "pasos": [
+        {
+          "de": "ger",
+          "a": "ui",
+          "texto": "abrir CMI del proyecto",
+          "activa": [
+            {
+              "de": "ui",
+              "a": "ctl",
+              "texto": "mostrar(proyectoId)",
+              "activa": [
+                {
+                  "de": "ctl",
+                  "a": "pol",
+                  "texto": "autorizar(usuario, proyecto)",
+                  "activa": [
+                    {
+                      "de": "pol",
+                      "a": "pro",
+                      "texto": "gerenteAsignado()",
+                      "activa": [
+                        {
+                          "de": "pro",
+                          "a": "bd",
+                          "texto": "find(proyectos)"
+                        }
+                      ]
+                    },
+                    {
+                      "de": "pro",
+                      "a": "pol",
+                      "texto": "gerente",
+                      "estilo": "resp"
+                    }
+                  ]
+                },
+                {
+                  "de": "pol",
+                  "a": "ctl",
+                  "texto": "permitido o denegado",
+                  "estilo": "resp"
+                },
+                {
+                  "marco": "alt",
+                  "ramas": [
+                    {
+                      "guarda": "[es el gerente asignado o el Superadmin]",
+                      "pasos": [
+                        {
+                          "de": "ctl",
+                          "a": "svc",
+                          "texto": "calcularIndicadores(proyecto)",
+                          "activa": [
+                            {
+                              "de": "svc",
+                              "a": "ind",
+                              "texto": "metasYUmbrales()",
+                              "activa": [
+                                {
+                                  "de": "ind",
+                                  "a": "bd",
+                                  "texto": "find(indicadores)"
+                                }
+                              ]
+                            },
+                            {
+                              "de": "ind",
+                              "a": "svc",
+                              "texto": "metas y umbrales",
+                              "estilo": "resp"
+                            }
+                          ]
+                        },
+                        {
+                          "de": "svc",
+                          "a": "ctl",
+                          "texto": "KPIs con semáforo",
+                          "estilo": "resp"
+                        },
+                        {
+                          "de": "ctl",
+                          "a": "ui",
+                          "texto": "CMI del proyecto",
+                          "estilo": "resp"
+                        }
+                      ]
+                    },
+                    {
+                      "guarda": "[no es el gerente asignado]",
+                      "pasos": [
+                        {
+                          "de": "ctl",
+                          "a": "ui",
+                          "texto": "acceso denegado (403)",
+                          "estilo": "resp"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "de": "ui",
+              "a": "ger",
+              "texto": "CMI o aviso de acceso denegado",
+              "estilo": "resp"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "esc-03-proponer-avance-fase",
+      "caso_uso": "CU-10",
+      "participantes": [
+        {
+          "id": "ger",
+          "nombre": "Gerente de proyecto",
+          "tipo": "actor"
+        },
+        {
+          "id": "ui",
+          "nombre": "Vista de fases del proyecto",
+          "tipo": "boundary"
+        },
+        {
+          "id": "ctl",
+          "nombre": "Controlador de fases",
+          "tipo": "control"
+        },
+        {
+          "id": "pol",
+          "nombre": "Política de proyecto",
+          "tipo": "control"
+        },
+        {
+          "id": "svc",
+          "nombre": "Servicio de fases",
+          "tipo": "control"
+        },
+        {
+          "id": "aud",
+          "nombre": "Servicio de auditoría",
+          "tipo": "control"
+        },
+        {
+          "id": "pro",
+          "nombre": "Proyecto",
+          "tipo": "entity"
+        },
+        {
+          "id": "ent",
+          "nombre": "EntregableObligatorio",
+          "tipo": "entity"
+        },
+        {
+          "id": "reg",
+          "nombre": "RegistroAuditoria",
+          "tipo": "entity"
+        },
+        {
+          "id": "bd",
+          "nombre": "MongoDB",
+          "tipo": "caja",
+          "estereotipo": "database"
+        }
+      ],
+      "pasos": [
+        {
+          "de": "ger",
+          "a": "ui",
+          "texto": "proponer avance de fase",
+          "activa": [
+            {
+              "de": "ui",
+              "a": "ctl",
+              "texto": "proponerAvance(proyecto)",
+              "activa": [
+                {
+                  "de": "ctl",
+                  "a": "pol",
+                  "texto": "autorizar(gerente, proyecto)",
+                  "activa": [
+                    {
+                      "de": "pol",
+                      "a": "ctl",
+                      "texto": "permitido",
+                      "estilo": "resp"
+                    }
+                  ]
+                },
+                {
+                  "de": "ctl",
+                  "a": "svc",
+                  "texto": "proponerAvance(proyecto)",
+                  "activa": [
+                    {
+                      "de": "svc",
+                      "a": "pro",
+                      "texto": "faseActual()",
+                      "activa": [
+                        {
+                          "de": "pro",
+                          "a": "bd",
+                          "texto": "find(proyectos)"
+                        },
+                        {
+                          "de": "pro",
+                          "a": "ent",
+                          "texto": "estaCompleto()",
+                          "activa": [
+                            {
+                              "de": "ent",
+                              "a": "pro",
+                              "texto": "estado de cada entregable",
+                              "estilo": "resp"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "de": "pro",
+                      "a": "svc",
+                      "texto": "entregables pendientes",
+                      "estilo": "resp"
+                    },
+                    {
+                      "marco": "alt",
+                      "ramas": [
+                        {
+                          "guarda": "[sin entregables pendientes]",
+                          "pasos": [
+                            {
+                              "de": "svc",
+                              "a": "pro",
+                              "texto": "registrarPropuesta(comentario)",
+                              "activa": [
+                                {
+                                  "de": "pro",
+                                  "a": "bd",
+                                  "texto": "update(proyectos)"
+                                }
+                              ]
+                            },
+                            {
+                              "de": "svc",
+                              "a": "aud",
+                              "texto": "registrar(propuesta de avance)",
+                              "activa": [
+                                {
+                                  "de": "aud",
+                                  "a": "reg",
+                                  "texto": "crear(usuario, acción, fecha)",
+                                  "activa": [
+                                    {
+                                      "de": "reg",
+                                      "a": "bd",
+                                      "texto": "insert(auditoria)"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "de": "svc",
+                              "a": "ctl",
+                              "texto": "propuesta registrada",
+                              "estilo": "resp"
+                            }
+                          ]
+                        },
+                        {
+                          "guarda": "[hay entregables obligatorios pendientes]",
+                          "pasos": [
+                            {
+                              "de": "svc",
+                              "a": "ctl",
+                              "texto": "lista de pendientes",
+                              "estilo": "resp"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "de": "ctl",
+                  "a": "ui",
+                  "texto": "estado de la propuesta",
+                  "estilo": "resp"
+                }
+              ]
+            },
+            {
+              "de": "ui",
+              "a": "ger",
+              "texto": "propuesta o pendientes",
+              "estilo": "resp"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "esc-04-elaborar-acta",
+      "caso_uso": "CU-13",
+      "participantes": [
+        {
+          "id": "ger",
+          "nombre": "Gerente de proyecto",
+          "tipo": "actor"
+        },
+        {
+          "id": "ui",
+          "nombre": "Formulario del acta",
+          "tipo": "boundary"
+        },
+        {
+          "id": "ctl",
+          "nombre": "Controlador del acta",
+          "tipo": "control"
+        },
+        {
+          "id": "val",
+          "nombre": "Validación del acta",
+          "tipo": "control"
+        },
+        {
+          "id": "aud",
+          "nombre": "Servicio de auditoría",
+          "tipo": "control"
+        },
+        {
+          "id": "act",
+          "nombre": "ActaConstitucion",
+          "tipo": "entity"
+        },
+        {
+          "id": "reg",
+          "nombre": "RegistroAuditoria",
+          "tipo": "entity"
+        },
+        {
+          "id": "bd",
+          "nombre": "MongoDB",
+          "tipo": "caja",
+          "estereotipo": "database"
+        }
+      ],
+      "pasos": [
+        {
+          "de": "ger",
+          "a": "ui",
+          "texto": "enviar acta",
+          "activa": [
+            {
+              "de": "ui",
+              "a": "ctl",
+              "texto": "guardarActa(datos)",
+              "activa": [
+                {
+                  "de": "ctl",
+                  "a": "val",
+                  "texto": "validar(datos)",
+                  "activa": [
+                    {
+                      "de": "val",
+                      "a": "ctl",
+                      "texto": "resultado",
+                      "estilo": "resp"
+                    }
+                  ]
+                },
+                {
+                  "marco": "alt",
+                  "ramas": [
+                    {
+                      "guarda": "[datos válidos]",
+                      "pasos": [
+                        {
+                          "de": "ctl",
+                          "a": "act",
+                          "texto": "guardar(datos)",
+                          "activa": [
+                            {
+                              "de": "act",
+                              "a": "bd",
+                              "texto": "update(proyectos.acta)"
+                            }
+                          ]
+                        },
+                        {
+                          "de": "ctl",
+                          "a": "aud",
+                          "texto": "registrar(cambio del acta)",
+                          "activa": [
+                            {
+                              "de": "aud",
+                              "a": "reg",
+                              "texto": "crear(valor anterior, valor nuevo)",
+                              "activa": [
+                                {
+                                  "de": "reg",
+                                  "a": "bd",
+                                  "texto": "insert(auditoria)"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "de": "ctl",
+                          "a": "ui",
+                          "texto": "acta guardada",
+                          "estilo": "resp"
+                        }
+                      ]
+                    },
+                    {
+                      "guarda": "[datos inválidos]",
+                      "pasos": [
+                        {
+                          "de": "ctl",
+                          "a": "ui",
+                          "texto": "errores por campo",
+                          "estilo": "resp"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "de": "ui",
+              "a": "ger",
+              "texto": "confirmación o errores",
+              "estilo": "resp"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "esc-05-calcular-valor-ganado",
+      "caso_uso": "CU-24",
+      "participantes": [
+        {
+          "id": "ger",
+          "nombre": "Gerente de proyecto",
+          "tipo": "actor"
+        },
+        {
+          "id": "ui",
+          "nombre": "Vista de valor ganado",
+          "tipo": "boundary"
+        },
+        {
+          "id": "ctl",
+          "nombre": "Controlador de seguimiento",
+          "tipo": "control"
+        },
+        {
+          "id": "svc",
+          "nombre": "Servicio de EVM",
+          "tipo": "control"
+        },
+        {
+          "id": "lb",
+          "nombre": "LineaBase",
+          "tipo": "entity"
+        },
+        {
+          "id": "tar",
+          "nombre": "Tarea",
+          "tipo": "entity"
+        },
+        {
+          "id": "hrs",
+          "nombre": "RegistroHoras",
+          "tipo": "entity"
+        },
+        {
+          "id": "cor",
+          "nombre": "CorteValorGanado",
+          "tipo": "entity"
+        },
+        {
+          "id": "bd",
+          "nombre": "MongoDB",
+          "tipo": "caja",
+          "estereotipo": "database"
+        }
+      ],
+      "pasos": [
+        {
+          "de": "ger",
+          "a": "ui",
+          "texto": "elegir fecha de corte",
+          "activa": [
+            {
+              "de": "ui",
+              "a": "ctl",
+              "texto": "calcular(proyecto, corte)",
+              "activa": [
+                {
+                  "de": "ctl",
+                  "a": "svc",
+                  "texto": "calcularCorte(proyecto, corte)",
+                  "activa": [
+                    {
+                      "de": "svc",
+                      "a": "lb",
+                      "texto": "vigente(proyecto)",
+                      "activa": [
+                        {
+                          "de": "lb",
+                          "a": "bd",
+                          "texto": "find(lineas_base)"
+                        }
+                      ]
+                    },
+                    {
+                      "de": "lb",
+                      "a": "svc",
+                      "texto": "línea base o vacío",
+                      "estilo": "resp"
+                    },
+                    {
+                      "marco": "alt",
+                      "ramas": [
+                        {
+                          "guarda": "[hay línea base aprobada]",
+                          "pasos": [
+                            {
+                              "de": "svc",
+                              "a": "lb",
+                              "texto": "valorPlanificado(fechaCorte)",
+                              "activa": [
+                                {
+                                  "de": "lb",
+                                  "a": "svc",
+                                  "texto": "PV",
+                                  "estilo": "resp"
+                                }
+                              ]
+                            },
+                            {
+                              "de": "svc",
+                              "a": "tar",
+                              "texto": "valorGanado(fechaCorte)",
+                              "activa": [
+                                {
+                                  "de": "tar",
+                                  "a": "bd",
+                                  "texto": "find(tareas)"
+                                }
+                              ]
+                            },
+                            {
+                              "de": "tar",
+                              "a": "svc",
+                              "texto": "EV",
+                              "estilo": "resp"
+                            },
+                            {
+                              "de": "svc",
+                              "a": "hrs",
+                              "texto": "costoReal(fechaCorte)",
+                              "activa": [
+                                {
+                                  "de": "hrs",
+                                  "a": "bd",
+                                  "texto": "aggregate(registros_horas)"
+                                }
+                              ]
+                            },
+                            {
+                              "de": "hrs",
+                              "a": "svc",
+                              "texto": "AC",
+                              "estilo": "resp"
+                            },
+                            {
+                              "de": "svc",
+                              "a": "cor",
+                              "texto": "crear(PV, EV, AC)",
+                              "activa": [
+                                {
+                                  "de": "cor",
+                                  "a": "bd",
+                                  "texto": "insert(cortes_evm)"
+                                }
+                              ]
+                            },
+                            {
+                              "de": "svc",
+                              "a": "ctl",
+                              "texto": "CV,SV,CPI,SPI,EAC,ETC,VAC",
+                              "estilo": "resp"
+                            }
+                          ]
+                        },
+                        {
+                          "guarda": "[no hay línea base aprobada]",
+                          "pasos": [
+                            {
+                              "de": "svc",
+                              "a": "ctl",
+                              "texto": "sin línea base",
+                              "estilo": "resp"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "de": "ctl",
+                  "a": "ui",
+                  "texto": "índices con semáforo o aviso",
+                  "estilo": "resp"
+                }
+              ]
+            },
+            {
+              "de": "ui",
+              "a": "ger",
+              "texto": "resultado del corte",
+              "estilo": "resp"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "esc-06-aprobar-solicitud-cambio",
+      "caso_uso": "CU-26",
+      "participantes": [
+        {
+          "id": "apr",
+          "nombre": "Aprobador",
+          "tipo": "actor"
+        },
+        {
+          "id": "ui",
+          "nombre": "Vista de solicitudes de cambio",
+          "tipo": "boundary"
+        },
+        {
+          "id": "ctl",
+          "nombre": "Controlador de cambios",
+          "tipo": "control"
+        },
+        {
+          "id": "pol",
+          "nombre": "Política de proyecto",
+          "tipo": "control"
+        },
+        {
+          "id": "svc",
+          "nombre": "Servicio de líneas base y cambios",
+          "tipo": "control"
+        },
+        {
+          "id": "aud",
+          "nombre": "Servicio de auditoría",
+          "tipo": "control"
+        },
+        {
+          "id": "sol",
+          "nombre": "SolicitudCambio",
+          "tipo": "entity"
+        },
+        {
+          "id": "lb",
+          "nombre": "LineaBase",
+          "tipo": "entity"
+        },
+        {
+          "id": "reg",
+          "nombre": "RegistroAuditoria",
+          "tipo": "entity"
+        },
+        {
+          "id": "bd",
+          "nombre": "MongoDB",
+          "tipo": "caja",
+          "estereotipo": "database"
+        }
+      ],
+      "pasos": [
+        {
+          "de": "apr",
+          "a": "ui",
+          "texto": "decidir solicitud de cambio",
+          "activa": [
+            {
+              "de": "ui",
+              "a": "ctl",
+              "texto": "resolver(solicitud, decisión)",
+              "activa": [
+                {
+                  "de": "ctl",
+                  "a": "pol",
+                  "texto": "autorizar(aprobador, proyecto)",
+                  "activa": [
+                    {
+                      "de": "pol",
+                      "a": "ctl",
+                      "texto": "permitido",
+                      "estilo": "resp"
+                    }
+                  ]
+                },
+                {
+                  "de": "ctl",
+                  "a": "svc",
+                  "texto": "resolver(solicitud, decisión)",
+                  "activa": [
+                    {
+                      "marco": "alt",
+                      "ramas": [
+                        {
+                          "guarda": "[el Aprobador aprueba]",
+                          "pasos": [
+                            {
+                              "de": "svc",
+                              "a": "sol",
+                              "texto": "aprobar(aprobador)",
+                              "activa": [
+                                {
+                                  "de": "sol",
+                                  "a": "bd",
+                                  "texto": "update(solicitudes_cambio)"
+                                }
+                              ]
+                            },
+                            {
+                              "de": "svc",
+                              "a": "lb",
+                              "texto": "nuevaVersion(cambio)",
+                              "activa": [
+                                {
+                                  "de": "lb",
+                                  "a": "bd",
+                                  "texto": "insert(lineas_base)"
+                                }
+                              ]
+                            },
+                            {
+                              "de": "svc",
+                              "a": "aud",
+                              "texto": "registrar(aprobación)",
+                              "activa": [
+                                {
+                                  "de": "aud",
+                                  "a": "reg",
+                                  "texto": "crear(aprobador, fecha)",
+                                  "activa": [
+                                    {
+                                      "de": "reg",
+                                      "a": "bd",
+                                      "texto": "insert(auditoria)"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "guarda": "[el Aprobador rechaza]",
+                          "pasos": [
+                            {
+                              "de": "svc",
+                              "a": "sol",
+                              "texto": "rechazar(aprobador, motivo)",
+                              "activa": [
+                                {
+                                  "de": "sol",
+                                  "a": "bd",
+                                  "texto": "update(solicitudes_cambio)"
+                                }
+                              ]
+                            },
+                            {
+                              "de": "svc",
+                              "a": "aud",
+                              "texto": "registrar(rechazo)",
+                              "activa": [
+                                {
+                                  "de": "aud",
+                                  "a": "reg",
+                                  "texto": "crear(aprobador, fecha)",
+                                  "activa": [
+                                    {
+                                      "de": "reg",
+                                      "a": "bd",
+                                      "texto": "insert(auditoria)"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "de": "svc",
+                      "a": "ctl",
+                      "texto": "resultado",
+                      "estilo": "resp"
+                    }
+                  ]
+                },
+                {
+                  "de": "ctl",
+                  "a": "ui",
+                  "texto": "solicitud resuelta",
+                  "estilo": "resp"
+                }
+              ]
+            },
+            {
+              "de": "ui",
+              "a": "apr",
+              "texto": "decisión registrada",
+              "estilo": "resp"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "esc-07-cerrar-proyecto",
+      "caso_uso": "CU-28",
+      "participantes": [
+        {
+          "id": "ger",
+          "nombre": "Gerente de proyecto",
+          "tipo": "actor"
+        },
+        {
+          "id": "ui",
+          "nombre": "Vista de cierre",
+          "tipo": "boundary"
+        },
+        {
+          "id": "ctl",
+          "nombre": "Controlador de cierre",
+          "tipo": "control"
+        },
+        {
+          "id": "svc",
+          "nombre": "Servicio de fases",
+          "tipo": "control"
+        },
+        {
+          "id": "pro",
+          "nombre": "Proyecto",
+          "tipo": "entity"
+        },
+        {
+          "id": "ent",
+          "nombre": "Entregable",
+          "tipo": "entity"
+        },
+        {
+          "id": "sol",
+          "nombre": "SolicitudCambio",
+          "tipo": "entity"
+        },
+        {
+          "id": "inf",
+          "nombre": "InformeFinal",
+          "tipo": "entity"
+        },
+        {
+          "id": "bd",
+          "nombre": "MongoDB",
+          "tipo": "caja",
+          "estereotipo": "database"
+        }
+      ],
+      "pasos": [
+        {
+          "de": "ger",
+          "a": "ui",
+          "texto": "solicitar cierre",
+          "activa": [
+            {
+              "de": "ui",
+              "a": "ctl",
+              "texto": "cerrar(proyectoId)",
+              "activa": [
+                {
+                  "de": "ctl",
+                  "a": "svc",
+                  "texto": "verificarCierre(proyecto)",
+                  "activa": [
+                    {
+                      "de": "svc",
+                      "a": "ent",
+                      "texto": "sinAceptar(proyecto)",
+                      "activa": [
+                        {
+                          "de": "ent",
+                          "a": "bd",
+                          "texto": "find(entregables)"
+                        }
+                      ]
+                    },
+                    {
+                      "de": "ent",
+                      "a": "svc",
+                      "texto": "entregables sin aceptar",
+                      "estilo": "resp"
+                    },
+                    {
+                      "de": "svc",
+                      "a": "sol",
+                      "texto": "pendientes(proyecto)",
+                      "activa": [
+                        {
+                          "de": "sol",
+                          "a": "bd",
+                          "texto": "find(solicitudes_cambio)"
+                        }
+                      ]
+                    },
+                    {
+                      "de": "sol",
+                      "a": "svc",
+                      "texto": "cambios pendientes",
+                      "estilo": "resp"
+                    },
+                    {
+                      "marco": "alt",
+                      "ramas": [
+                        {
+                          "guarda": "[todo aceptado y sin cambios pendientes]",
+                          "pasos": [
+                            {
+                              "de": "svc",
+                              "a": "inf",
+                              "texto": "generar(líneas base, resultados)",
+                              "activa": [
+                                {
+                                  "de": "inf",
+                                  "a": "bd",
+                                  "texto": "update(proyectos)"
+                                }
+                              ]
+                            },
+                            {
+                              "de": "svc",
+                              "a": "pro",
+                              "texto": "proponerCierre()",
+                              "activa": [
+                                {
+                                  "de": "pro",
+                                  "a": "bd",
+                                  "texto": "update(proyectos)"
+                                }
+                              ]
+                            },
+                            {
+                              "de": "svc",
+                              "a": "ctl",
+                              "texto": "informe y propuesta de cierre",
+                              "estilo": "resp"
+                            }
+                          ]
+                        },
+                        {
+                          "guarda": "[entregables sin aceptar o cambios pendientes]",
+                          "pasos": [
+                            {
+                              "de": "svc",
+                              "a": "ctl",
+                              "texto": "lista de bloqueos",
+                              "estilo": "resp"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "de": "ctl",
+                  "a": "ui",
+                  "texto": "resultado de la verificación",
+                  "estilo": "resp"
+                }
+              ]
+            },
+            {
+              "de": "ui",
+              "a": "ger",
+              "texto": "informe final o bloqueos",
+              "estilo": "resp"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "esc-08-verificar-pull-request",
+      "caso_uso": "CU-33",
+      "participantes": [
+        {
+          "id": "dev",
+          "nombre": "Desarrollador",
+          "tipo": "actor"
+        },
+        {
+          "id": "pr",
+          "nombre": "Pull Request",
+          "tipo": "boundary"
+        },
+        {
+          "id": "gha",
+          "nombre": "GitHub Actions",
+          "tipo": "control"
+        },
+        {
+          "id": "son",
+          "nombre": "SonarQube",
+          "tipo": "caja",
+          "estereotipo": "external system"
+        },
+        {
+          "id": "pro",
+          "nombre": "Prometheus",
+          "tipo": "caja",
+          "estereotipo": "external system"
+        },
+        {
+          "id": "gra",
+          "nombre": "Grafana",
+          "tipo": "caja",
+          "estereotipo": "external system"
+        }
+      ],
+      "pasos": [
+        {
+          "de": "dev",
+          "a": "pr",
+          "texto": "abrir Pull Request",
+          "activa": [
+            {
+              "de": "pr",
+              "a": "gha",
+              "texto": "disparar pipeline",
+              "estilo": "asinc",
+              "activa": [
+                {
+                  "de": "gha",
+                  "a": "gha",
+                  "texto": "build y análisis estático (Pint, Larastan)"
+                },
+                {
+                  "de": "gha",
+                  "a": "gha",
+                  "texto": "tests con cobertura (Pest)"
+                },
+                {
+                  "de": "gha",
+                  "a": "son",
+                  "texto": "analizar(código, cobertura)",
+                  "activa": [
+                    {
+                      "de": "son",
+                      "a": "gha",
+                      "texto": "estado del Quality Gate",
+                      "estilo": "resp"
+                    }
+                  ]
+                },
+                {
+                  "de": "gha",
+                  "a": "gha",
+                  "texto": "adjuntar informe como artefacto"
+                },
+                {
+                  "marco": "alt",
+                  "ramas": [
+                    {
+                      "guarda": "[Quality Gate aprobado]",
+                      "pasos": [
+                        {
+                          "de": "gha",
+                          "a": "gha",
+                          "texto": "levantar entorno efímero y ejecutar k6"
+                        },
+                        {
+                          "de": "gha",
+                          "a": "pro",
+                          "texto": "consultar p95, errores, RPS y memoria",
+                          "activa": [
+                            {
+                              "de": "pro",
+                              "a": "gha",
+                              "texto": "métricas",
+                              "estilo": "resp"
+                            }
+                          ]
+                        },
+                        {
+                          "de": "gha",
+                          "a": "gra",
+                          "texto": "exportar panel",
+                          "activa": [
+                            {
+                              "de": "gra",
+                              "a": "pro",
+                              "texto": "consultar(PromQL)"
+                            },
+                            {
+                              "de": "pro",
+                              "a": "gra",
+                              "texto": "series",
+                              "estilo": "resp"
+                            },
+                            {
+                              "de": "gra",
+                              "a": "gha",
+                              "texto": "captura del panel",
+                              "estilo": "resp"
+                            }
+                          ]
+                        },
+                        {
+                          "de": "gha",
+                          "a": "pr",
+                          "texto": "publicar comentario"
+                        }
+                      ]
+                    },
+                    {
+                      "guarda": "[Quality Gate falla]",
+                      "pasos": [
+                        {
+                          "de": "gha",
+                          "a": "pr",
+                          "texto": "check fallido: merge bloqueado"
+                        },
+                        {
+                          "de": "gha",
+                          "a": "pr",
+                          "texto": "publicar comentario"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "de": "pr",
+              "a": "dev",
+              "texto": "comentario y estado del check",
+              "estilo": "resp"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "diagramas": [
+    {"tipo": "casos_uso", "nombre": "Acceso y administración", "incluye": ["CU-01", "CU-02", "CU-03", "CU-04", "CU-05", "CU-06"]},
+    {"tipo": "casos_uso", "nombre": "Portafolio y fases", "incluye": ["CU-07", "CU-08", "CU-09", "CU-39", "CU-10", "CU-11", "CU-12"]},
+    {"tipo": "casos_uso", "nombre": "Inicio", "incluye": ["CU-13", "CU-14", "CU-15"]},
+    {"tipo": "casos_uso", "nombre": "Planificación", "incluye": ["CU-16", "CU-17", "CU-41", "CU-18"]},
+    {"tipo": "casos_uso", "nombre": "Ejecución", "incluye": ["CU-19", "CU-40", "CU-20", "CU-21", "CU-22", "CU-23"]},
+    {"tipo": "casos_uso", "nombre": "Seguimiento, control y cierre", "incluye": ["CU-24", "CU-25", "CU-26", "CU-27", "CU-28", "CU-29"]},
+    {"tipo": "casos_uso", "nombre": "Cuadros de mando", "incluye": ["CU-30", "CU-31", "CU-32"]},
+    {"tipo": "casos_uso", "nombre": "Calidad y operación", "incluye": ["CU-33", "CU-34", "CU-35", "CU-36", "CU-37", "CU-38"]},
+
+    {"tipo": "clases", "nombre": "Acceso, portafolio y fases", "incluye": ["usuario", "rol", "membresia", "rol-proyecto", "proyecto", "fase-proyecto", "fase", "dominio-desempeno", "entregable-obligatorio", "aprobacion-fase", "registro-auditoria"]},
+    {"tipo": "clases", "nombre": "Inicio y planificación", "incluye": ["proyecto", "acta-constitucion", "interesado", "plan-proyecto", "enfoque-desarrollo", "asignacion-raci", "riesgo", "linea-base", "tipo-linea-base", "elemento-alcance", "actividad", "partida-presupuesto"]},
+    {"tipo": "clases", "nombre": "Ejecución, control y cierre", "incluye": ["proyecto", "usuario", "tarea", "registro-horas", "incidente", "entregable", "evidencia-conformidad", "solicitud-cambio", "linea-base", "actividad", "corte-valor-ganado", "leccion-aprendida", "informe-final"]},
+    {"tipo": "clases", "nombre": "Cuadros de mando", "incluye": ["indicador", "perspectiva", "semaforo", "medicion-indicador", "proyecto"]},
+
+    {"tipo": "estados", "nombre": "Ciclo de vida de Proyecto", "incluye": ["ciclo-proyecto"]},
+    {"tipo": "estados", "nombre": "Ciclo de vida de Entregable", "incluye": ["ciclo-entregable"]},
+    {"tipo": "estados", "nombre": "Ciclo de vida de SolicitudCambio", "incluye": ["ciclo-solicitud-cambio"]},
+
+    {"tipo": "actividades", "nombre": "Avance de fase", "incluye": ["avance-fase"]},
+    {"tipo": "actividades", "nombre": "Control de cambios", "incluye": ["control-cambios"]},
+    {"tipo": "actividades", "nombre": "Conformidad de entregables", "incluye": ["conformidad-entregables"]},
+    {"tipo": "actividades", "nombre": "Pipeline de Pull Request", "incluye": ["pipeline-pr"]},
+    {"tipo": "actividades", "nombre": "Ciclo SDD de una spec", "incluye": ["ciclo-sdd"]},
+    {"tipo": "actividades", "nombre": "Despliegue a producción", "incluye": ["despliegue-produccion"]},
+
+    {"tipo": "componentes", "nombre": "Núcleo de la aplicación", "incluye": ["controladores", "form-requests", "autenticacion", "policies", "svc-fases", "svc-evm", "svc-indicadores", "svc-lineas-base", "svc-auditoria", "modelos", "mongodb"]},
+    {"tipo": "componentes", "nombre": "Presentación, exportación y métricas", "incluye": ["vistas-blade", "graficas-cmi", "tablero-kanban", "diagrama-gantt", "controladores", "svc-indicadores", "svc-exportacion", "generador-pdf", "generador-excel", "exportador-metricas", "prometheus-c", "grafana-c"]},
+    {"tipo": "componentes", "nombre": "Cadena de calidad y alertas", "incluye": ["gha", "analisis-estatico", "pruebas", "sonarqube-c", "prueba-carga", "controladores", "prometheus-c", "alertmanager-c"]},
+
+    {"tipo": "despliegue", "nombre": "Entorno local con Docker Compose", "incluye": ["equipo-dev", "docker-local", "app-local", "mongo-local", "sonar-local", "prom-local", "graf-local"]},
+    {"tipo": "despliegue", "nombre": "Entorno efímero de CI", "incluye": ["github", "runner", "app-ci", "mongo-ci", "sonar-ci", "prom-ci", "graf-ci", "k6-ci"]},
+    {"tipo": "despliegue", "nombre": "Entorno objetivo de producción", "incluye": ["equipo-usuario", "host-prod", "docker-prod", "app-prod", "mongo-prod", "sonar-prod", "prom-prod", "graf-prod", "alert-prod", "runner-auto", "github"]}
+  ]
+}

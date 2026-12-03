@@ -1,0 +1,77 @@
+# PROGRESO - Diagramas de arquitectura
+
+Generado automáticamente el 2026-12-03. Se actualiza tras cada diagrama.
+Estado: `[x]` = OK, `[ ]` = pendiente, `[!]` = problema.
+
+---
+
+## Vista +1 Escenarios — Casos de uso
+
+- [ ] `05-escenarios/casos-uso-acceso-y-administracion.drawio` — CU-01..06
+- [x] `05-escenarios/casos-uso-portafolio-y-fases.drawio` — CU-07..12 (piloto aprobado)
+- [ ] `05-escenarios/casos-uso-inicio.drawio` — CU-13..15
+- [ ] `05-escenarios/casos-uso-planificacion.drawio` — CU-16..18, CU-41
+- [ ] `05-escenarios/casos-uso-ejecucion.drawio` — CU-19..23, CU-40
+- [ ] `05-escenarios/casos-uso-seguimiento-control-y-cierre.drawio` — CU-24..29
+- [ ] `05-escenarios/casos-uso-cuadros-de-mando.drawio` — CU-30..32
+- [ ] `05-escenarios/casos-uso-calidad-y-operacion.drawio` — CU-33..38
+
+## Vista +1 Escenarios — Secuencias BCE
+
+- [ ] `05-escenarios/secuencia-cu-01-iniciar-sesion.drawio` (ESC-01 / CU-01)
+- [ ] `05-escenarios/secuencia-cu-30-consultar-cmi-de-proyecto.drawio` (ESC-02 / CU-30)
+- [ ] `05-escenarios/secuencia-cu-10-proponer-avance-de-fase.drawio` (ESC-03 / CU-10)
+- [ ] `05-escenarios/secuencia-cu-13-elaborar-acta-de-constitucion.drawio` (ESC-04 / CU-13)
+- [ ] `05-escenarios/secuencia-cu-24-calcular-valor-ganado.drawio` (ESC-05 / CU-24)
+- [x] `05-escenarios/secuencia-cu-26-aprobar-solicitud-de-cambio.drawio` (ESC-06 / CU-26, piloto)
+- [ ] `05-escenarios/secuencia-cu-28-cerrar-proyecto.drawio` (ESC-07 / CU-28)
+- [x] `05-escenarios/secuencia-cu-33-verificar-pull-request.drawio` (ESC-08 / CU-33, piloto)
+
+## Vista lógica — Clases
+
+- [ ] `01-vista-logica/clases-acceso-portafolio-y-fases.drawio`
+- [ ] `01-vista-logica/clases-inicio-y-planificacion.drawio`
+- [ ] `01-vista-logica/clases-ejecucion-control-y-cierre.drawio`
+- [ ] `01-vista-logica/clases-cuadros-de-mando.drawio`
+
+## Vista lógica — Estados
+
+- [ ] `01-vista-logica/estados-ciclo-de-vida-de-proyecto.drawio`
+- [ ] `01-vista-logica/estados-ciclo-de-vida-de-entregable.drawio`
+- [ ] `01-vista-logica/estados-ciclo-de-vida-de-solicitudcambio.drawio`
+
+## Vista de procesos — Actividades
+
+- [ ] `02-vista-procesos/actividades-avance-de-fase.drawio`
+- [ ] `02-vista-procesos/actividades-conformidad-de-entregables.drawio`
+- [ ] `02-vista-procesos/actividades-control-de-cambios.drawio`
+- [ ] `02-vista-procesos/actividades-ciclo-sdd-de-una-spec.drawio`
+- [ ] `02-vista-procesos/actividades-pipeline-de-pull-request.drawio`
+- [ ] `02-vista-procesos/actividades-despliegue-a-produccion.drawio`
+
+## Vista de desarrollo — Componentes
+
+- [ ] `03-vista-desarrollo/componentes-nucleo-de-la-aplicacion.drawio`
+- [ ] `03-vista-desarrollo/componentes-presentacion-exportacion-y-metricas.drawio`
+- [ ] `03-vista-desarrollo/componentes-cadena-de-calidad-y-alertas.drawio`
+
+## Vista física — Despliegue
+
+- [ ] `04-vista-fisica/despliegue-entorno-local-con-docker-compose.drawio`
+- [ ] `04-vista-fisica/despliegue-entorno-efimero-de-ci.drawio`
+- [ ] `04-vista-fisica/despliegue-entorno-objetivo-de-produccion.drawio`
+
+---
+
+## Decisiones tomadas sin consultar
+
+- **2026-12-03**: Los generadores eran plantillas con datos falsos. Los drawio files existentes contenían datos de ejemplo
+  ("Pedidos", "Cliente", etc.) en lugar del contenido real. Decisión: reimplementar todos los generadores con datos
+  reales de arquitectura.json. Las secuencias ya estaban correctas (generadas automáticamente desde el JSON).
+- **2026-12-03**: El paquete "Portafolio y fases" tenía su drawio correcto (es el piloto de tanda 1). Los otros 7
+  paquetes de casos de uso necesitan implementación.
+- **2026-12-03**: PNG no exportado (se necesita draw.io Desktop; se anota para revisar con `winget install JGraph.Draw`).
+
+## Resumen final
+
+(Se actualiza al terminar todo)
