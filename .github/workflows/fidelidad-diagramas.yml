@@ -1,0 +1,32 @@
+name: Fidelidad de diagramas
+
+# Comprueba que los diagramas de docs/ siguen a docs/arquitectura.json (regla de CLAUDE.md).
+on:
+  pull_request:
+    paths:
+      - "docs/**"
+
+permissions:
+  contents: read
+
+jobs:
+  fidelidad:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Construir los diagramas sin imágenes
+        run: python docs/herramientas/construir.py --sin-img | tee salida.txt
+
+      - name: Fallar si hay FALLO o AVISO
+        run: |
+          # Único aviso tolerado: casos de uso sin escenario de secuencia (aceptado, pendiente del docente)
+          if grep -E '^(FALLO|AVISO)' salida.txt | grep -v 'casos de uso sin escenario de secuencia'; then
+            echo "::error::Hay FALLO o AVISO de fidelidad en docs/"
+            exit 1
+          fi
+          grep -E '^[0-9]+ diagramas, 0 con avisos, 0 fallos$' salida.txt
