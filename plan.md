@@ -753,7 +753,28 @@ Mientras una dependencia no se fusiona, quien espera avanza en `/speckit.specify
 
 Cada spec tiene un issue en GitHub asignado a su responsable, con la etiqueta de su nivel (`nivel-1`, `nivel-2`, `nivel-3`):
 
-<!--TABLA-ISSUES-->
+| Spec | Nivel | Responsable | Issue |
+|---|---|---|---|
+| 000 | 1 | Ricardo Espinosa (`ricardofel`) | [#4](https://github.com/ricardofel/pmbok-gestor-proyectos/issues/4) |
+| 001 | 1 | Erick Rodas (`ericroco`) | [#5](https://github.com/ricardofel/pmbok-gestor-proyectos/issues/5) |
+| 002 | 1 | Erick Rodas (`ericroco`) | [#6](https://github.com/ricardofel/pmbok-gestor-proyectos/issues/6) |
+| 003 | 1 | Erick Rodas (`ericroco`) | [#7](https://github.com/ricardofel/pmbok-gestor-proyectos/issues/7) |
+| 004 | 1 | Daniel Campoverde (`Dacampoverde11`) | [#8](https://github.com/ricardofel/pmbok-gestor-proyectos/issues/8) |
+| 005 | 1 | Erick Rodas (`ericroco`) | [#9](https://github.com/ricardofel/pmbok-gestor-proyectos/issues/9) |
+| 006 | 1 | Daniel Campoverde (`Dacampoverde11`) | [#10](https://github.com/ricardofel/pmbok-gestor-proyectos/issues/10) |
+| 007 | 1 | Daniel Campoverde (`Dacampoverde11`) | [#11](https://github.com/ricardofel/pmbok-gestor-proyectos/issues/11) |
+| 008 | 1 | Daniel Campoverde (`Dacampoverde11`) | [#12](https://github.com/ricardofel/pmbok-gestor-proyectos/issues/12) |
+| 009 | 1 | Daniel Campoverde (`Dacampoverde11`) | [#13](https://github.com/ricardofel/pmbok-gestor-proyectos/issues/13) |
+| 010 | 2 | Erick Rodas (`ericroco`) | [#14](https://github.com/ricardofel/pmbok-gestor-proyectos/issues/14) |
+| 011 | 2 | Erick Rodas (`ericroco`) | [#15](https://github.com/ricardofel/pmbok-gestor-proyectos/issues/15) |
+| 012 | 3 | Erick Rodas (`ericroco`) | [#16](https://github.com/ricardofel/pmbok-gestor-proyectos/issues/16) |
+| 013 | 2 | Ricardo Espinosa (`ricardofel`) | [#17](https://github.com/ricardofel/pmbok-gestor-proyectos/issues/17) |
+| 014 | 3 | Erick Rodas (`ericroco`) | [#18](https://github.com/ricardofel/pmbok-gestor-proyectos/issues/18) |
+| 015 | 2 | Daniel Campoverde (`Dacampoverde11`) | [#19](https://github.com/ricardofel/pmbok-gestor-proyectos/issues/19) |
+| 016 | 2 | Daniel Campoverde (`Dacampoverde11`) | [#20](https://github.com/ricardofel/pmbok-gestor-proyectos/issues/20) |
+| 017 | 1 | Daniel Campoverde (`Dacampoverde11`) | [#21](https://github.com/ricardofel/pmbok-gestor-proyectos/issues/21) |
+| 018 | 1 | Erick Rodas (`ericroco`) | [#22](https://github.com/ricardofel/pmbok-gestor-proyectos/issues/22) |
+| 019 | 2 | Daniel Campoverde (`Dacampoverde11`) | [#23](https://github.com/ricardofel/pmbok-gestor-proyectos/issues/23) |
 
 ---
 
