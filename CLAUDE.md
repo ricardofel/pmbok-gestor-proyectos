@@ -21,10 +21,12 @@ Proyecto académico (UTPL, Arquitectura de Software): gestor de proyectos de sof
 
 Detalle en `plan.md` (sección "Flujo de trabajo"). En resumen:
 
-- Una rama por spec: `feat/<id-de-la-spec>-<descripcion-corta>`, por ejemplo `feat/001-base-y-ci`.
+- Una rama por spec: `feat/<id-de-la-spec>-<descripcion-corta>`, por ejemplo `feat/004-fase-inicio`.
 - Commits claros en español.
 - Un PR por spec, con descripción y criterios de aceptación marcados.
+- Checks de GitHub Actions en verde antes de fusionar. Para ver los resultados: `gh pr checks <número>`, `gh run list --branch <rama>`, `gh run watch <id>` (en vivo) y `gh run view <id> --log-failed` (solo lo que falló).
 - Revisión de al menos otra persona antes de fusionar. Nadie sube directo a `main`: se fusiona solo por PR.
+- El trabajo se ordena por niveles y dependencias, no por fechas (`plan.md`, sección 3).
 
 ## Reglas para docs/ y los diagramas
 
