@@ -6,6 +6,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Proyecto académico (UTPL) de gestión de proyectos. Por ahora no hay código fuente, ni sistema de build, ni tests: el directorio solo contiene la configuración de skills de Claude Code. Actualiza este archivo cuando se añada código o entregables.
 
+## Reglas para docs/ y los diagramas
+
+- `docs/` solo se modifica en PRs de documentación.
+- Nadie regenera los diagramas salvo que su spec cambie la arquitectura (`docs/arquitectura.json` o `docs/decisiones-arquitectonicas.md`).
+- Si hay un conflicto en un PNG de `docs/img/`, no se fusiona a mano: se resuelve ejecutando `python docs/herramientas/construir.py`.
+
 ## Marco de referencia: PMBOK 7.ª edición
 
 Todos los entregables de gestión de proyectos siguen la **7.ª edición del PMBOK**: 12 principios, 8 dominios de desempeño (interesados, equipo, enfoque de desarrollo y ciclo de vida, planificación, trabajo del proyecto, entrega, medición, incertidumbre), modelos/métodos/artefactos y adaptación (tailoring). No estructurar el trabajo por los 49 procesos ni las 10 áreas de conocimiento de la 6.ª edición salvo petición expresa.
