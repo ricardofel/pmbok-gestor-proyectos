@@ -64,7 +64,7 @@ El trabajo se ordena por **niveles** y por **dependencias**, no por fechas. Los 
 | **2. Infraestructura y cadena de calidad** | Todo lo que respalda la arquitectura: arranque de todo con `docker compose up`, datos de demostración y usuarios de prueba, CI en verde con SonarQube, Prometheus, Grafana, alertas y prueba de carga, tal como los define `docs/arquitectura.json`. También el resto de casos de uso dentro de alcance que no son del recorrido (CMI completo y exportación). | 010, 011, 013, 015, 016, 019 |
 | **3. Lo marcado para el final y los refinamientos** | Lo que el JSON marca «fuera de los 3 días» y que no se sube de nivel (Gantt, exportación a Excel, despliegue al entorno objetivo con runner autohospedado) y los refinamientos: auditoría WCAG 2.2 AA, pixel perfecto, animaciones, modo oscuro, internacionalización, responsividad fina y pantallas que no salen en la demo. | 012, 014; dentro de 006 el Gantt y dentro de 010 el Excel |
 
-Las alertas (CU-38, `alertmanager-c`) también están marcadas «fuera de los 3 días» en el JSON, pero van al Nivel 2 porque el alcance de la entrega las incluye en la cadena de calidad (decisión provisional, sección 12.2).
+Las alertas (CU-38, `alertmanager-c`) también están marcadas «fuera de los 3 días» en el JSON, pero van al Nivel 2 porque el alcance de la entrega las incluye en la cadena de calidad (decisión D2, sección 12.2).
 
 ### 3.2 Dependencias
 
@@ -341,7 +341,7 @@ Cada bloque incluye un prompt listo para `/speckit.specify`. Como pide Spec Kit,
 ### 015 · Infraestructura local con Docker Compose
 
 - **Objetivo:** levantar con un solo comando todos los servicios de la arquitectura en local, en paralelo con la aplicación desde el inicio.
-- **Incluye:** SonarQube, Prometheus y Grafana como servicios del mismo Compose que la aplicación y MongoDB; configuración de Prometheus versionada; Grafana con su fuente de datos y su carpeta de paneles aprovisionadas desde el repositorio; el servicio que simula los sistemas externos (correo y receptor de alertas, decisión provisional de la sección 12.2).
+- **Incluye:** SonarQube, Prometheus y Grafana como servicios del mismo Compose que la aplicación y MongoDB; configuración de Prometheus versionada; Grafana con su fuente de datos y su carpeta de paneles aprovisionadas desde el repositorio; Mailpit, que simula los sistemas externos de correo y de receptor de alertas (decisión D3, sección 12.2).
 - **No incluye:** el panel con las métricas de la aplicación (spec 011) ni las reglas de alerta (spec 019).
 - **Criterios clave:** un solo comando levanta todo; Grafana arranca con Prometheus como fuente de datos sin pasos manuales; SonarQube responde en su puerto.
 
@@ -598,7 +598,7 @@ Ricardo ya hizo toda la arquitectura, así que su carga en las specs es ligera:
 - **Nivel:** 2.
 - **Objetivo:** métricas de Prometheus y panel de Grafana en local y en cada PR (`prompt.md` §7.4 y §7.5).
 - **Alcance:**
-  - **Entra, en este orden:** (1) exportador de métricas en la app con el adaptador APCu (`S-12`), objetivo de Prometheus y panel de Grafana versionado con p95, tasa de errores, peticiones por segundo y memoria, funcionando en local; (2) en el workflow de 016, entorno efímero (app, mongodb, prometheus y grafana efímeros), prueba de carga con k6, captura del panel (`P-21`, decisión provisional de la sección 12.2) como artefacto y comentario del PR ampliado con las 4 métricas.
+  - **Entra, en este orden:** (1) exportador de métricas en la app con el adaptador APCu (`S-12`), objetivo de Prometheus y panel de Grafana versionado con p95, tasa de errores, peticiones por segundo y memoria, funcionando en local; (2) en el workflow de 016, entorno efímero (app, mongodb, prometheus y grafana efímeros), prueba de carga con k6, captura del panel con el renderizador de imágenes de Grafana (`P-21`, decisión D3 de la sección 12.2) como artefacto y comentario del PR ampliado con las 4 métricas.
   - **No entra:** alertas (019) ni producción (014).
 - **Cubre:** CU-35, CU-36; `R-011`, `DE-05`; proceso «Pipeline de Pull Request» (pasos de carga, métricas, panel y comentario); escenario ESC-08.
 - **Componentes:** `exportador-metricas`, `prometheus-c`, `grafana-c`, `prueba-carga`, `gha`; nodos `prom-local`, `graf-local`, `app-ci`, `prom-ci`, `graf-ci`, `k6-ci`.
@@ -639,7 +639,7 @@ Ricardo ya hizo toda la arquitectura, así que su carga en las specs es ligera:
 - **Nivel:** 3.
 - **Objetivo:** despliegue automático a producción desde `main`.
 - **Alcance:**
-  - **Entra:** runner autohospedado en el host objetivo, imagen de la app publicada en un registro (`P-25`, decisión provisional de la sección 12.2), workflow de despliegue (proceso «Despliegue a producción») que solo corre desde `main`, y actualización de paneles y reglas de alerta.
+  - **Entra:** runner autohospedado en el host objetivo, imagen de la app publicada en el registro de contenedores de GitHub (`P-25`, decisión D3 de la sección 12.2), workflow de despliegue (proceso «Despliegue a producción») que solo corre desde `main`, y actualización de paneles y reglas de alerta.
   - **No entra:** alta disponibilidad ni nube (`DE-06`); las alertas en sí (019).
 - **Cubre:** CU-37; `DE-06`, `DE-14`.
 - **Componentes:** `gha`, `prometheus-c`, `grafana-c`, `alertmanager-c`; nodos `host-prod`, `docker-prod`, `runner-auto`.
@@ -653,7 +653,7 @@ Ricardo ya hizo toda la arquitectura, así que su carga en las specs es ligera:
 - **Nivel:** 2 (se hace en paralelo desde el inicio).
 - **Objetivo:** levantar con un solo comando toda la infraestructura de la arquitectura en local.
 - **Alcance:**
-  - **Entra:** servicios `sonarqube` (:9000), `prometheus` y `grafana` (:3000) en el mismo `docker-compose.yml` que `app` y `mongodb`; `prometheus.yml` versionado; aprovisionamiento de Grafana (fuente de datos Prometheus y carpeta de paneles) desde el repositorio; el simulador de correo y de receptor de alertas (decisión provisional de la sección 12.2); volúmenes para que SonarQube y Grafana conserven su estado entre arranques; imágenes con versión fija, sin `latest`.
+  - **Entra:** servicios `sonarqube` (:9000), `prometheus` y `grafana` (:3000) en el mismo `docker-compose.yml` que `app` y `mongodb`; `prometheus.yml` versionado; aprovisionamiento de Grafana (fuente de datos Prometheus y carpeta de paneles) desde el repositorio; Mailpit como simulador de correo y de receptor de alertas (decisión D3 de la sección 12.2); volúmenes para que SonarQube y Grafana conserven su estado entre arranques; imágenes con versión fija, sin `latest`.
   - **No entra:** el panel con las métricas de la app (011) ni las reglas de alerta y Alertmanager (019).
 - **Cubre:** `RS-05`, `P§6`, `DE-05`, `S-02`; soporte de CU-34, CU-35 y CU-38.
 - **Componentes:** `sonarqube-c`, `prometheus-c`, `grafana-c`; nodos `docker-local`, `sonar-local`, `prom-local`, `graf-local`.
@@ -963,17 +963,17 @@ Antes de la llamada: `docker compose up -d` ya en marcha, datos de la demo reini
 
 Nota: con PHP 8.3, Laravel 13 funcionaría pero Pest no; por eso PHP 8.4 es la mínima del proyecto.
 
-### 12.2 Decisiones provisionales, pendientes de confirmar
+### 12.2 Decisiones confirmadas (2026-12-06)
 
-Estas decisiones no estaban definidas en el repositorio; el plan las aplica de forma provisional hasta que el equipo las confirme:
+Estas decisiones no estaban definidas en el repositorio. Ricardo las confirmó el 2026-12-06 y el plan las aplica:
 
-| # | Decisión provisional | Alternativa | Afecta a |
+| # | Decisión | Alternativa descartada | Afecta a |
 |---|---|---|---|
 | D1 | Frontend: Tailwind compilado con Vite (Node solo en la etapa de build de la imagen), JS mínimo con `<dialog>` y popover nativos, inicio de sesión con el guard de sesión de Laravel, sin starter kit. | Añadir Alpine.js, o el starter kit de Livewire. | 001, 017, 018 |
 | D2 | Alertas (CU-38) en el Nivel 2; Gantt, Excel y despliegue (CU-37) en el Nivel 3. | Las cuatro en el Nivel 3, o las cuatro en el Nivel 2. | 019, 014, 3.1 |
 | D3 | Sistemas externos simulados: Mailpit recibe en local los correos de recuperación (`P-06`) y las alertas (`P-13`); la captura de Grafana en CI con el renderizador de imágenes de Grafana (`P-21`); la imagen de la app en el registro de contenedores de GitHub (`P-25`). | Sin contenedores nuevos: correo con el driver `log`, alertas a un webhook de prueba, sin captura en CI. | 002, 011, 014, 015, 019 |
 
-Mailpit y el renderizador de Grafana son contenedores que `docs/arquitectura.json` no tiene. Si se confirman, se añaden al JSON y al md en un PR de documentación aparte, como manda `CLAUDE.md`; este plan no toca `docs/`.
+Mailpit y el renderizador de Grafana son contenedores que `docs/arquitectura.json` no tenía, y D2 lleva Alertmanager también al entorno local. Se añaden al JSON y al md en un PR de documentación aparte, como manda `CLAUDE.md`; este plan no toca `docs/`.
 
 ### 12.3 Rótulos «fuera de los 3 días» que quedan en `docs/`
 
