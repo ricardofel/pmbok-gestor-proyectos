@@ -2,7 +2,7 @@
 
 Hoja de ruta para construir la aplicación descrita en [`prompt.md`](prompt.md) con **Spec-Driven Development (SDD)** usando **GitHub Spec Kit**. Divide el producto en especificaciones pequeñas e independientes. Cada una recorre el ciclo de Spec Kit y termina en un Pull Request que pasa el pipeline.
 
-> Los comandos corresponden a Spec Kit con Claude Code (`/speckit.*`). Antes de empezar, compruébalos contra la versión instalada (`specify check` y la documentación de `github/spec-kit`).
+> Los comandos corresponden a Spec Kit 1.4.8 con Claude Code, comprobados en la spec 000: se instalan como skills en `.claude/skills/speckit-*/` y se invocan con guion (`/speckit-specify`, `/speckit-plan`, etc.). Si se actualiza Spec Kit, se vuelve a comprobar con `specify check` y la documentación de `github/spec-kit`.
 
 ---
 
@@ -12,13 +12,13 @@ Cada spec sigue este ciclo, sin saltarse pasos:
 
 | # | Comando | Resultado | Regla |
 |---|---|---|---|
-| 1 | `/speckit.specify` | `specs/NNN-nombre/spec.md` en la rama `feat/NNN-nombre` (sección 8) | Solo el **qué** y el **por qué** (usuarios, historias, criterios). Sin tecnología. |
-| 2 | `/speckit.clarify` | Preguntas resueltas dentro de `spec.md` | Ninguna marca `[NEEDS CLARIFICATION]` puede quedar abierta. |
-| 3 | `/speckit.plan` | `plan.md`, `data-model.md`, `contracts/`, `research.md`, `quickstart.md` | Aquí entra el **cómo**: Laravel, MongoDB, etc. Debe respetar la constitución. |
-| 4 | `/speckit.checklist` | Checklist de calidad del requisito (UX, seguridad, PMBOK) | Opcional, recomendado en las specs 004 a 010. |
-| 5 | `/speckit.tasks` | `tasks.md` con tareas ordenadas; las paralelas se marcan `[P]` | Los tests van antes de la implementación (TDD). |
-| 6 | `/speckit.analyze` | Informe de consistencia entre spec, plan y tasks | No se implementa si hay inconsistencias críticas. |
-| 7 | `/speckit.implement` | Código, tests y PR | El PR muestra el comentario automático del pipeline y el Quality Gate pasa. |
+| 1 | `/speckit-specify` | `specs/NNN-nombre/spec.md` en la rama `feat/NNN-nombre` (sección 8) | Solo el **qué** y el **por qué** (usuarios, historias, criterios). Sin tecnología. |
+| 2 | `/speckit-clarify` | Preguntas resueltas dentro de `spec.md` | Ninguna marca `[NEEDS CLARIFICATION]` puede quedar abierta. |
+| 3 | `/speckit-plan` | `plan.md`, `data-model.md`, `contracts/`, `research.md`, `quickstart.md` | Aquí entra el **cómo**: Laravel, MongoDB, etc. Debe respetar la constitución. |
+| 4 | `/speckit-checklist` | Checklist de calidad del requisito (UX, seguridad, PMBOK) | Opcional, recomendado en las specs 004 a 010. |
+| 5 | `/speckit-tasks` | `tasks.md` con tareas ordenadas; las paralelas se marcan `[P]` | Los tests van antes de la implementación (TDD). |
+| 6 | `/speckit-analyze` | Informe de consistencia entre spec, plan y tasks | No se implementa si hay inconsistencias críticas. |
+| 7 | `/speckit-implement` | Código, tests y PR | El PR muestra el comentario automático del pipeline y el Quality Gate pasa. |
 
 **Definición de terminado (DoD) de cada spec:** criterios de aceptación cubiertos por tests, cobertura ≥ 80 % en la lógica nueva, Quality Gate de SonarQube en verde, comentario del pipeline publicado en el PR, sin regresiones de accesibilidad y `CLAUDE.md` o el README actualizados si cambió algo relevante.
 
@@ -26,19 +26,29 @@ Cada spec sigue este ciclo, sin saltarse pasos:
 
 ## 2. Preparación (una sola vez)
 
+Hecha en la spec 000. Cada integrante solo necesita instalar el CLI, con la misma versión fijada:
+
 ```bash
-# Instalar el CLI de Spec Kit e inicializar el proyecto para Claude Code
-uv tool install specify-cli --from git+https://github.com/github/spec-kit.git
-specify init . --ai claude
-git init   # si aún no es un repositorio
+# Instalar el CLI de Spec Kit (versión fijada) y comprobarlo
+uv tool install specify-cli --from git+https://github.com/github/spec-kit.git@v1.4.8
+specify check
 ```
 
-### 2.1 Constitución: `/speckit.constitution`
+Lo que ya está en el repositorio (no hay que repetirlo):
+- `specify init --here --force --non-interactive --integration claude --script py`: crea `.specify/` (plantillas, scripts en Python para que funcionen igual en Windows, macOS y Linux) y las skills `/speckit-*` en `.claude/skills/`.
+- La constitución en `.specify/memory/constitution.md` (sección 2.1).
 
-La constitución fija los principios que **todas** las specs y los planes deben cumplir. Prompt sugerido:
+Detalles de esta versión de Spec Kit:
+- **Ramas:** Spec Kit ya no crea ramas (es una extensión opcional que no se instala). Cada persona crea su rama `feat/NNN-nombre` a mano, como indica la sección 8, antes de `/speckit-specify`.
+- **Número de la carpeta:** por defecto `/speckit-specify` numera `specs/` en orden de llegada, que no coincide con el id de la spec si se hacen en otro orden. Hay que indicarle la carpeta en el mensaje, por ejemplo `SPECIFY_FEATURE_DIRECTORY=specs/004-fase-inicio`, para que coincida con la ficha.
+- **Puntero local:** `.specify/feature.json` guarda la spec activa de cada checkout y no se versiona.
+
+### 2.1 Constitución: `/speckit-constitution`
+
+La constitución fija los principios que **todas** las specs y los planes deben cumplir. Ya está ratificada (versión 1.0.0, spec 000) en `.specify/memory/constitution.md`, que añade al prompt original las decisiones de la sección 12 (stack verificado, niveles y frontend). Prompt de origen:
 
 ```text
-/speckit.constitution Crea la constitución del proyecto "Gestor de proyectos de software PMBOK" con estos principios no negociables:
+/speckit-constitution Crea la constitución del proyecto "Gestor de proyectos de software PMBOK" con estos principios no negociables:
 
 1. Marco PMBOK 7.ª edición: el ciclo de vida del proyecto es Inicio → Planificación → Ejecución → Seguimiento y control → Cierre. Cada entregable se asocia a uno o más de los 8 dominios de desempeño. No se avanza de fase sin los entregables obligatorios y una aprobación registrada.
 2. Aislamiento por proyecto y mínimo privilegio: el Superadmin (líder de la PMO) ve todo el portafolio; el Administrador (gerente de proyecto) solo ve y gestiona los proyectos que tiene asignados. Toda acción se autoriza por proyecto y se prueba con tests.
@@ -102,7 +112,7 @@ flowchart LR
 
 ### 3.3 Olas de trabajo
 
-Cada ola agrupa lo que puede ir en paralelo. Una ola empieza cuando se fusiona lo que indica la última columna. Mientras espera, cada persona adelanta `/speckit.specify`, `/speckit.clarify` y `/speckit.plan` de su siguiente spec, que no necesitan el código de las otras.
+Cada ola agrupa lo que puede ir en paralelo. Una ola empieza cuando se fusiona lo que indica la última columna. Mientras espera, cada persona adelanta `/speckit-specify`, `/speckit-clarify` y `/speckit-plan` de su siguiente spec, que no necesitan el código de las otras.
 
 | Ola | Erick | Daniel | Ricardo | Espera a |
 |---|---|---|---|---|
@@ -193,7 +203,7 @@ Si falta tiempo, se sacrifica en este orden (lo primero de la lista cae primero)
 
 ## 4. Detalle de cada spec
 
-Cada bloque incluye un prompt listo para `/speckit.specify`. Como pide Spec Kit, **los prompts describen el qué y el por qué, no la tecnología**; el stack se indica en `/speckit.plan` (sección 5).
+Cada bloque incluye un prompt listo para `/speckit-specify`. Como pide Spec Kit, **los prompts describen el qué y el por qué, no la tecnología**; el stack se indica en `/speckit-plan` (sección 5).
 
 ### 001 · Base de la aplicación
 
@@ -203,7 +213,7 @@ Cada bloque incluye un prompt listo para `/speckit.specify`. Como pide Spec Kit,
 - **Criterios clave:** la aplicación y la base de datos se levantan con un comando; la página de estado confirma la conexión a la base de datos; las herramientas de calidad pasan en local.
 
 ```text
-/speckit.specify Como equipo de desarrollo necesitamos una base del sistema que se levante en local con un solo comando, junto con su base de datos, y que muestre una página de estado que confirme que la aplicación funciona y está conectada a la base de datos. Las herramientas de formato, análisis estático y pruebas deben poder ejecutarse en local desde el primer día para que todas las especificaciones siguientes las usen.
+/speckit-specify Como equipo de desarrollo necesitamos una base del sistema que se levante en local con un solo comando, junto con su base de datos, y que muestre una página de estado que confirme que la aplicación funciona y está conectada a la base de datos. Las herramientas de formato, análisis estático y pruebas deben poder ejecutarse en local desde el primer día para que todas las especificaciones siguientes las usen.
 ```
 
 ### 002 · Usuarios, roles, aislamiento y auditoría
@@ -213,7 +223,7 @@ Cada bloque incluye un prompt listo para `/speckit.specify`. Como pide Spec Kit,
 - **Criterios clave:** un gerente que intenta acceder a un proyecto ajeno recibe acceso denegado (test); cada alta, baja o cambio de rol queda en la auditoría.
 
 ```text
-/speckit.specify Necesitamos gestionar el acceso al sistema con dos roles. El Superadmin (líder de la PMO) administra usuarios: los crea, desactiva y asigna el rol de Administrador (gerente de proyecto). Los usuarios inician sesión con correo y contraseña y pueden recuperar la contraseña. Un gerente solo puede ver y gestionar los proyectos que tiene asignados y nunca los de otros gerentes; el Superadmin puede consultar todos. Toda acción relevante del sistema (inicios de sesión, cambios de usuarios y roles y, en el futuro, cambios en proyectos) debe quedar en una bitácora de auditoría con quién, qué, cuándo y los valores anterior y nuevo, consultable y filtrable por el Superadmin.
+/speckit-specify Necesitamos gestionar el acceso al sistema con dos roles. El Superadmin (líder de la PMO) administra usuarios: los crea, desactiva y asigna el rol de Administrador (gerente de proyecto). Los usuarios inician sesión con correo y contraseña y pueden recuperar la contraseña. Un gerente solo puede ver y gestionar los proyectos que tiene asignados y nunca los de otros gerentes; el Superadmin puede consultar todos. Toda acción relevante del sistema (inicios de sesión, cambios de usuarios y roles y, en el futuro, cambios en proyectos) debe quedar en una bitácora de auditoría con quién, qué, cuándo y los valores anterior y nuevo, consultable y filtrable por el Superadmin.
 ```
 
 ### 003 · Portafolio de proyectos y motor de fases
@@ -223,7 +233,7 @@ Cada bloque incluye un prompt listo para `/speckit.specify`. Como pide Spec Kit,
 - **Criterios clave:** no se puede avanzar de fase con entregables obligatorios pendientes; la aprobación guarda la fecha, el responsable y un comentario; no se puede saltar ni retroceder de fase sin un registro.
 
 ```text
-/speckit.specify El Superadmin necesita registrar los proyectos de software de la organización y asignar a cada uno un gerente responsable, y consultar el portafolio completo con filtros por fase, gerente y estado. Cada proyecto recorre en orden las fases Inicio, Planificación, Ejecución, Seguimiento y control y Cierre. Cada fase tiene entregables obligatorios configurables por el Superadmin. El gerente solo puede solicitar el paso a la siguiente fase cuando todos los entregables obligatorios de la fase actual están completos; el paso queda registrado con fecha, responsable y comentario de aprobación. La interfaz debe mostrar en todo momento en qué fase está el proyecto y qué falta para avanzar.
+/speckit-specify El Superadmin necesita registrar los proyectos de software de la organización y asignar a cada uno un gerente responsable, y consultar el portafolio completo con filtros por fase, gerente y estado. Cada proyecto recorre en orden las fases Inicio, Planificación, Ejecución, Seguimiento y control y Cierre. Cada fase tiene entregables obligatorios configurables por el Superadmin. El gerente solo puede solicitar el paso a la siguiente fase cuando todos los entregables obligatorios de la fase actual están completos; el paso queda registrado con fecha, responsable y comentario de aprobación. La interfaz debe mostrar en todo momento en qué fase está el proyecto y qué falta para avanzar.
 ```
 
 ### 004 · Fase de Inicio
@@ -233,7 +243,7 @@ Cada bloque incluye un prompt listo para `/speckit.specify`. Como pide Spec Kit,
 - **Criterios clave:** con el acta aprobada y al menos un interesado registrado, la fase cumple sus entregables obligatorios; los cambios en el acta se auditan.
 
 ```text
-/speckit.specify En la fase de Inicio, el gerente de proyecto debe elaborar el acta de constitución del proyecto (objetivo, justificación de negocio, alcance de alto nivel, presupuesto y fechas preliminares, sponsor, supuestos y restricciones) y registrar a los interesados con su rol, nivel de poder e interés y estrategia de involucramiento, viéndolos en una matriz de poder e interés. El sponsor debe aprobar el acta y esa aprobación queda registrada. Con el acta aprobada y al menos un interesado registrado, la fase de Inicio se considera completa y el proyecto puede solicitar el paso a Planificación.
+/speckit-specify En la fase de Inicio, el gerente de proyecto debe elaborar el acta de constitución del proyecto (objetivo, justificación de negocio, alcance de alto nivel, presupuesto y fechas preliminares, sponsor, supuestos y restricciones) y registrar a los interesados con su rol, nivel de poder e interés y estrategia de involucramiento, viéndolos en una matriz de poder e interés. El sponsor debe aprobar el acta y esa aprobación queda registrada. Con el acta aprobada y al menos un interesado registrado, la fase de Inicio se considera completa y el proyecto puede solicitar el paso a Planificación.
 ```
 
 ### 005 · CMI básico
@@ -243,7 +253,7 @@ Cada bloque incluye un prompt listo para `/speckit.specify`. Como pide Spec Kit,
 - **Criterios clave:** cada rol ve solo su CMI; los datos coinciden con los registros; el semáforo usa umbrales por defecto.
 
 ```text
-/speckit.specify Cada gerente necesita un cuadro de mando integral por proyecto que muestre de un vistazo la fase actual, el tiempo que lleva en ella, los entregables completos y pendientes y un semáforo de salud. El Superadmin necesita un cuadro de mando del portafolio con un resumen gerencial de todos los proyectos: distribución por fase y por gerente, proyectos con alertas y acceso al cuadro de mando de cada proyecto. Cada usuario solo ve los cuadros de mando que le corresponden según su rol.
+/speckit-specify Cada gerente necesita un cuadro de mando integral por proyecto que muestre de un vistazo la fase actual, el tiempo que lleva en ella, los entregables completos y pendientes y un semáforo de salud. El Superadmin necesita un cuadro de mando del portafolio con un resumen gerencial de todos los proyectos: distribución por fase y por gerente, proyectos con alertas y acceso al cuadro de mando de cada proyecto. Cada usuario solo ve los cuadros de mando que le corresponden según su rol.
 ```
 
 ### 006 · Fase de Planificación y líneas base
@@ -253,7 +263,7 @@ Cada bloque incluye un prompt listo para `/speckit.specify`. Como pide Spec Kit,
 - **Criterios clave:** después de aprobadas, las líneas base no se pueden editar directamente (solo mediante cambios, en la spec 008); el registro de riesgos calcula la severidad (probabilidad × impacto).
 
 ```text
-/speckit.specify En la fase de Planificación el gerente debe elegir el enfoque de desarrollo (predictivo, ágil o híbrido) y, según el enfoque, descomponer el alcance en una estructura de desglose del trabajo o en un backlog priorizado. Debe construir el cronograma con actividades, dependencias e hitos, estimar el presupuesto por partidas, definir la matriz RACI del equipo, registrar los riesgos con probabilidad, impacto, severidad calculada, respuesta y responsable, definir el plan de comunicaciones y los criterios de calidad y aceptación. Al aprobar la planificación se congelan las líneas base de alcance, cronograma y costo, que solo podrán cambiar más adelante mediante solicitudes de cambio aprobadas. La vista del cronograma como diagrama de Gantt se añade al final, si da tiempo.
+/speckit-specify En la fase de Planificación el gerente debe elegir el enfoque de desarrollo (predictivo, ágil o híbrido) y, según el enfoque, descomponer el alcance en una estructura de desglose del trabajo o en un backlog priorizado. Debe construir el cronograma con actividades, dependencias e hitos, estimar el presupuesto por partidas, definir la matriz RACI del equipo, registrar los riesgos con probabilidad, impacto, severidad calculada, respuesta y responsable, definir el plan de comunicaciones y los criterios de calidad y aceptación. Al aprobar la planificación se congelan las líneas base de alcance, cronograma y costo, que solo podrán cambiar más adelante mediante solicitudes de cambio aprobadas. La vista del cronograma como diagrama de Gantt se añade al final, si da tiempo.
 ```
 
 ### 007 · Fase de Ejecución
@@ -263,7 +273,7 @@ Cada bloque incluye un prompt listo para `/speckit.specify`. Como pide Spec Kit,
 - **Criterios clave:** el avance real y el costo real (AC) quedan disponibles para el cálculo de valor ganado; un entregable rechazado vuelve a trabajo con un motivo.
 
 ```text
-/speckit.specify En la fase de Ejecución el gerente y su equipo gestionan las tareas derivadas de la planificación en un tablero Kanban con responsable, estado, porcentaje de avance y fechas. Se registran las horas trabajadas y los costos reales por tarea, y los incidentes con su prioridad, responsable y resolución. Los entregables terminados se presentan al cliente, que los acepta o rechaza con un motivo; un entregable rechazado vuelve a trabajo. El avance y los costos reales deben quedar disponibles para medir el desempeño frente a las líneas base.
+/speckit-specify En la fase de Ejecución el gerente y su equipo gestionan las tareas derivadas de la planificación en un tablero Kanban con responsable, estado, porcentaje de avance y fechas. Se registran las horas trabajadas y los costos reales por tarea, y los incidentes con su prioridad, responsable y resolución. Los entregables terminados se presentan al cliente, que los acepta o rechaza con un motivo; un entregable rechazado vuelve a trabajo. El avance y los costos reales deben quedar disponibles para medir el desempeño frente a las líneas base.
 ```
 
 ### 008 · Seguimiento, control y cambios
@@ -273,7 +283,7 @@ Cada bloque incluye un prompt listo para `/speckit.specify`. Como pide Spec Kit,
 - **Criterios clave:** el cálculo de EVM se valida con tests sobre casos numéricos conocidos; una solicitud de cambio aprobada crea una nueva versión de la línea base y conserva el historial.
 
 ```text
-/speckit.specify Durante el seguimiento y control el gerente necesita medir el desempeño del proyecto frente a sus líneas base con la técnica de valor ganado (valor planificado, valor ganado, costo real, variaciones, índices de desempeño de costo y cronograma y estimaciones a la conclusión) en una fecha de corte, con semáforos según umbrales. Cualquier cambio en alcance, cronograma o costo debe tramitarse como una solicitud de cambio con descripción, justificación y análisis de impacto; al aprobarse genera una nueva versión de la línea base y se conserva el historial de versiones. El gerente también actualiza el estado de los riesgos y registra lecciones aprendidas a medida que surgen.
+/speckit-specify Durante el seguimiento y control el gerente necesita medir el desempeño del proyecto frente a sus líneas base con la técnica de valor ganado (valor planificado, valor ganado, costo real, variaciones, índices de desempeño de costo y cronograma y estimaciones a la conclusión) en una fecha de corte, con semáforos según umbrales. Cualquier cambio en alcance, cronograma o costo debe tramitarse como una solicitud de cambio con descripción, justificación y análisis de impacto; al aprobarse genera una nueva versión de la línea base y se conserva el historial de versiones. El gerente también actualiza el estado de los riesgos y registra lecciones aprendidas a medida que surgen.
 ```
 
 ### 009 · Fase de Cierre
@@ -283,7 +293,7 @@ Cada bloque incluye un prompt listo para `/speckit.specify`. Como pide Spec Kit,
 - **Criterios clave:** no se puede cerrar con entregables sin aceptar ni con cambios pendientes; un proyecto cerrado no admite ediciones pero sigue consultable y cuenta en el CMI del portafolio.
 
 ```text
-/speckit.specify Para cerrar un proyecto el gerente debe confirmar que todos los entregables fueron aceptados y que no quedan solicitudes de cambio pendientes, generar un informe final que compare el resultado real con las líneas base de alcance, cronograma, costo y calidad, y consolidar las lecciones aprendidas. Tras la aprobación del cierre, el proyecto queda archivado en modo de solo lectura, se puede consultar y sus lecciones aprendidas quedan disponibles para otros proyectos del portafolio.
+/speckit-specify Para cerrar un proyecto el gerente debe confirmar que todos los entregables fueron aceptados y que no quedan solicitudes de cambio pendientes, generar un informe final que compare el resultado real con las líneas base de alcance, cronograma, costo y calidad, y consolidar las lecciones aprendidas. Tras la aprobación del cierre, el proyecto queda archivado en modo de solo lectura, se puede consultar y sus lecciones aprendidas quedan disponibles para otros proyectos del portafolio.
 ```
 
 ### 010 · CMI completo (Balanced Scorecard)
@@ -293,7 +303,7 @@ Cada bloque incluye un prompt listo para `/speckit.specify`. Como pide Spec Kit,
 - **Criterios clave:** los KPIs coinciden con los cálculos de la spec 008; un cambio de umbral se refleja en los semáforos; los archivos exportados contienen los mismos datos que se ven en pantalla.
 
 ```text
-/speckit.specify Los cuadros de mando deben organizarse en las cuatro perspectivas del cuadro de mando integral: financiera (índice de desempeño de costo, desviación del presupuesto, estimación a la conclusión frente al presupuesto), cliente e interesados (entregables aceptados, satisfacción del sponsor, incidentes del cliente), procesos internos (índice de desempeño del cronograma, hitos cumplidos, cambios aprobados y rechazados, riesgos altos abiertos) y aprendizaje y crecimiento (lecciones aprendidas, capacitación, rotación del equipo). Cada indicador tiene una meta y umbrales de semáforo configurables por el Superadmin y muestra su tendencia en el tiempo. El cuadro del portafolio incluye un ranking de salud de los proyectos y el presupuesto total frente al ejecutado. Ambos cuadros se pueden exportar a PDF y, al final si da tiempo, a Excel.
+/speckit-specify Los cuadros de mando deben organizarse en las cuatro perspectivas del cuadro de mando integral: financiera (índice de desempeño de costo, desviación del presupuesto, estimación a la conclusión frente al presupuesto), cliente e interesados (entregables aceptados, satisfacción del sponsor, incidentes del cliente), procesos internos (índice de desempeño del cronograma, hitos cumplidos, cambios aprobados y rechazados, riesgos altos abiertos) y aprendizaje y crecimiento (lecciones aprendidas, capacitación, rotación del equipo). Cada indicador tiene una meta y umbrales de semáforo configurables por el Superadmin y muestra su tendencia en el tiempo. El cuadro del portafolio incluye un ranking de salud de los proyectos y el presupuesto total frente al ejecutado. Ambos cuadros se pueden exportar a PDF y, al final si da tiempo, a Excel.
 ```
 
 ### 011 · Observabilidad: métricas, Prometheus y Grafana en local y en CI
@@ -304,7 +314,7 @@ Cada bloque incluye un prompt listo para `/speckit.specify`. Como pide Spec Kit,
 - **Criterios clave:** el panel muestra latencia p95, tasa de errores, peticiones por segundo y memoria; el comentario del PR incluye esas cuatro métricas y la captura del panel.
 
 ```text
-/speckit.specify Como equipo necesitamos ver el comportamiento en ejecución de la aplicación en local y en cada Pull Request. La aplicación expone métricas de latencia, errores, peticiones y memoria, y un panel de monitoreo versionado en el repositorio las muestra. En cada PR se levanta un entorno temporal, se ejecuta una prueba de carga corta y se recogen la latencia p95, la tasa de errores, las peticiones por segundo y el consumo de memoria. El comentario automático del PR se amplía con esas métricas y con una captura del panel de monitoreo.
+/speckit-specify Como equipo necesitamos ver el comportamiento en ejecución de la aplicación en local y en cada Pull Request. La aplicación expone métricas de latencia, errores, peticiones y memoria, y un panel de monitoreo versionado en el repositorio las muestra. En cada PR se levanta un entorno temporal, se ejecuta una prueba de carga corta y se recogen la latencia p95, la tasa de errores, las peticiones por segundo y el consumo de memoria. El comentario automático del PR se amplía con esas métricas y con una captura del panel de monitoreo.
 ```
 
 ### 012 · Auditoría de UX y accesibilidad WCAG 2.2 AA (Nivel 3)
@@ -315,7 +325,7 @@ Cada bloque incluye un prompt listo para `/speckit.specify`. Como pide Spec Kit,
 - **Criterios clave:** sin errores críticos en la revisión automática de accesibilidad; navegación completa por teclado con foco visible.
 
 ```text
-/speckit.specify Antes de la entrega final necesitamos garantizar que toda la aplicación es fácil de usar y accesible: evaluarla con las heurísticas de Nielsen y con WCAG 2.2 nivel AA y corregir lo encontrado (contraste, navegación por teclado, etiquetas, foco visible, mensajes de error y estados vacíos) en todas las vistas.
+/speckit-specify Antes de la entrega final necesitamos garantizar que toda la aplicación es fácil de usar y accesible: evaluarla con las heurísticas de Nielsen y con WCAG 2.2 nivel AA y corregir lo encontrado (contraste, navegación por teclado, etiquetas, foco visible, mensajes de error y estados vacíos) en todas las vistas.
 ```
 
 ### 013 · Integración final, datos de demostración y documentación de entrega
@@ -325,7 +335,7 @@ Cada bloque incluye un prompt listo para `/speckit.specify`. Como pide Spec Kit,
 - **Criterios clave:** la demo se levanta con un comando y muestra todos los estados; el guion de la sección 11 se recorre sin errores; el README remite a `docs/`.
 
 ```text
-/speckit.specify Antes de la entrega final necesitamos datos de demostración realistas con un Superadmin, tres gerentes, aprobadores, miembros y cinco proyectos en distintas fases y estados de salud, usuarios de prueba documentados, una forma de reiniciar los datos de la demo, una prueba que recorra el ciclo de vida completo de un proyecto de principio a fin, una guía breve de uso para cada rol y la documentación de instalación que remita a la arquitectura ya documentada.
+/speckit-specify Antes de la entrega final necesitamos datos de demostración realistas con un Superadmin, tres gerentes, aprobadores, miembros y cinco proyectos en distintas fases y estados de salud, usuarios de prueba documentados, una forma de reiniciar los datos de la demo, una prueba que recorra el ciclo de vida completo de un proyecto de principio a fin, una guía breve de uso para cada rol y la documentación de instalación que remita a la arquitectura ya documentada.
 ```
 
 ### 014 · Despliegue al entorno objetivo (Nivel 3)
@@ -335,7 +345,7 @@ Cada bloque incluye un prompt listo para `/speckit.specify`. Como pide Spec Kit,
 - **Criterios clave:** un merge a `main` deja la versión nueva en marcha en el host; un push a otra rama no despliega.
 
 ```text
-/speckit.specify Como equipo necesitamos que cada integración en la rama principal se despliegue sola en el servidor de producción: se construye la imagen de la aplicación, el servidor descarga las imágenes nuevas, reinicia los servicios y actualiza los paneles y las reglas de alerta. Ninguna otra rama debe desplegar.
+/speckit-specify Como equipo necesitamos que cada integración en la rama principal se despliegue sola en el servidor de producción: se construye la imagen de la aplicación, el servidor descarga las imágenes nuevas, reinicia los servicios y actualiza los paneles y las reglas de alerta. Ninguna otra rama debe desplegar.
 ```
 
 ### 015 · Infraestructura local con Docker Compose
@@ -346,7 +356,7 @@ Cada bloque incluye un prompt listo para `/speckit.specify`. Como pide Spec Kit,
 - **Criterios clave:** un solo comando levanta todo; Grafana arranca con Prometheus como fuente de datos sin pasos manuales; SonarQube responde en su puerto.
 
 ```text
-/speckit.specify Como equipo necesitamos que toda la infraestructura de calidad y observabilidad (el servidor de análisis de calidad, el recolector de métricas, el panel de monitoreo y un simulador de los servicios externos de correo y alertas) se levante en local con el mismo comando que la aplicación, ya configurada desde el repositorio y sin pasos manuales, para usarla en el desarrollo y en la demo sin depender de internet.
+/speckit-specify Como equipo necesitamos que toda la infraestructura de calidad y observabilidad (el servidor de análisis de calidad, el recolector de métricas, el panel de monitoreo y un simulador de los servicios externos de correo y alertas) se levante en local con el mismo comando que la aplicación, ya configurada desde el repositorio y sin pasos manuales, para usarla en el desarrollo y en la demo sin depender de internet.
 ```
 
 ### 016 · Workflow de CI: análisis estático, tests y SonarQube
@@ -357,7 +367,7 @@ Cada bloque incluye un prompt listo para `/speckit.specify`. Como pide Spec Kit,
 - **Criterios clave:** el workflow corre en un PR de prueba; falla cuando falla un test, el análisis estático o el Quality Gate; el resultado se ve con `gh run list`.
 
 ```text
-/speckit.specify Como equipo necesitamos que cada Pull Request hacia la rama principal, y cada integración en ella, ejecuten de forma automática el análisis estático del código, la suite de tests con informe de cobertura y un análisis de calidad con un umbral (quality gate) que bloquee la integración si no se cumple. En los Pull Request, al terminar, se publica un comentario automático con el resumen de los tests, el porcentaje de cobertura y el estado del quality gate, con el informe completo adjunto a la ejecución.
+/speckit-specify Como equipo necesitamos que cada Pull Request hacia la rama principal, y cada integración en ella, ejecuten de forma automática el análisis estático del código, la suite de tests con informe de cobertura y un análisis de calidad con un umbral (quality gate) que bloquee la integración si no se cumple. En los Pull Request, al terminar, se publica un comentario automático con el resumen de los tests, el porcentaje de cobertura y el estado del quality gate, con el informe completo adjunto a la ejecución.
 ```
 
 ### 017 · Base visual: layout, navegación, tema y componentes
@@ -368,7 +378,7 @@ Cada bloque incluye un prompt listo para `/speckit.specify`. Como pide Spec Kit,
 - **Criterios clave:** una página de muestra, solo en local, enseña todos los componentes; el inicio de sesión y las páginas de error usan el layout; la interfaz funciona sin internet.
 
 ```text
-/speckit.specify Como equipo necesitamos una base visual común para toda la aplicación: una estructura de página con cabecera y navegación según el rol, un tema de colores y tipografía único, y componentes reutilizables (botones, campos de formulario con sus errores, tablas, tarjetas, indicadores de estado tipo semáforo, mensajes de éxito y error, estados vacíos y diálogos de confirmación), además de la pantalla de inicio de sesión y las páginas de error. Todo en español y funcionando sin conexión a internet.
+/speckit-specify Como equipo necesitamos una base visual común para toda la aplicación: una estructura de página con cabecera y navegación según el rol, un tema de colores y tipografía único, y componentes reutilizables (botones, campos de formulario con sus errores, tablas, tarjetas, indicadores de estado tipo semáforo, mensajes de éxito y error, estados vacíos y diálogos de confirmación), además de la pantalla de inicio de sesión y las páginas de error. Todo en español y funcionando sin conexión a internet.
 ```
 
 ### 018 · Pantallas del recorrido de la demo
@@ -379,7 +389,7 @@ Cada bloque incluye un prompt listo para `/speckit.specify`. Como pide Spec Kit,
 - **Criterios clave:** cada pantalla del guion usa el layout y los componentes de 017; cada lista del recorrido tiene estado vacío; los errores de validación se muestran por campo en español.
 
 ```text
-/speckit.specify Las pantallas que recorre la demostración (portafolio, detalle del proyecto con su fase, Inicio, Planificación, tablero de Ejecución, valor ganado y cambios, Cierre y cuadro de mando del proyecto) deben verse cuidadas y coherentes, guiar al usuario por las fases, mostrar estados vacíos con la siguiente acción posible y mensajes de error claros en español cuando algo falla.
+/speckit-specify Las pantallas que recorre la demostración (portafolio, detalle del proyecto con su fase, Inicio, Planificación, tablero de Ejecución, valor ganado y cambios, Cierre y cuadro de mando del proyecto) deben verse cuidadas y coherentes, guiar al usuario por las fases, mostrar estados vacíos con la siguiente acción posible y mensajes de error claros en español cuando algo falla.
 ```
 
 ### 019 · Alertas con Prometheus y Alertmanager
@@ -389,26 +399,26 @@ Cada bloque incluye un prompt listo para `/speckit.specify`. Como pide Spec Kit,
 - **Criterios clave:** forzar errores en local dispara la alerta y llega al receptor; las reglas se validan en CI.
 
 ```text
-/speckit.specify Como equipo necesitamos que el sistema de monitoreo genere una alerta cuando la tasa de errores o la latencia de la aplicación superan un umbral definido, y que esa alerta llegue a un destinatario, para enterarnos de los problemas sin estar mirando el panel.
+/speckit-specify Como equipo necesitamos que el sistema de monitoreo genere una alerta cuando la tasa de errores o la latencia de la aplicación superan un umbral definido, y que esa alerta llegue a un destinatario, para enterarnos de los problemas sin estar mirando el panel.
 ```
 
 ---
 
-## 5. Prompt base para `/speckit.plan`
+## 5. Prompt base para `/speckit-plan`
 
 Se reutiliza en cada spec añadiendo al final las decisiones técnicas propias de esa spec. Las versiones están verificadas en las fuentes oficiales (sección 12.1):
 
 ```text
-/speckit.plan Stack: Laravel 13 (última versión estable) sobre PHP 8.4 con PHP-FPM, con arquitectura MVC: Controllers delgados, Policies para la autorización por proyecto, Form Requests para la validación y Services para la lógica de negocio. Vistas Blade con Tailwind CSS compilado con Vite, los componentes de la base visual (spec 017), Chart.js para los cuadros de mando y SortableJS para el Kanban. Base de datos MongoDB 8.0 con el paquete oficial mongodb/laravel-mongodb 5.x (5.12 o superior) y la extensión mongodb 2.x de PHP: documenta en data-model.md qué se embebe y qué se referencia, y los índices. Tests con Pest (cobertura con PCOV) escritos antes de la implementación, con cobertura ≥ 80 % en Services y Policies. Entorno local con Docker Compose. CI en GitHub Actions con Pint, Larastan, Pest con cobertura, SonarQube Community efímero con Quality Gate bloqueante y comentario automático en el PR. Interfaz en español. Todo gratuito y sin depender de internet en la demo.
+/speckit-plan Stack: Laravel 13 (última versión estable) sobre PHP 8.4 con PHP-FPM, con arquitectura MVC: Controllers delgados, Policies para la autorización por proyecto, Form Requests para la validación y Services para la lógica de negocio. Vistas Blade con Tailwind CSS compilado con Vite, los componentes de la base visual (spec 017), Chart.js para los cuadros de mando y SortableJS para el Kanban. Base de datos MongoDB 8.0 con el paquete oficial mongodb/laravel-mongodb 5.x (5.12 o superior) y la extensión mongodb 2.x de PHP: documenta en data-model.md qué se embebe y qué se referencia, y los índices. Tests con Pest (cobertura con PCOV) escritos antes de la implementación, con cobertura ≥ 80 % en Services y Policies. Entorno local con Docker Compose. CI en GitHub Actions con Pint, Larastan, Pest con cobertura, SonarQube Community efímero con Quality Gate bloqueante y comentario automático en el PR. Interfaz en español. Todo gratuito y sin depender de internet en la demo.
 ```
 
 ## 6. Apoyo de las skills instaladas
 
 | Momento | Skill | Uso |
 |---|---|---|
-| `/speckit.specify` y `/speckit.clarify` (004 a 010) | `pmbok-project-management` | Validar entregables, terminología y dominios de la 7.ª edición. |
-| `/speckit.plan` (001, 003, 008, 011) | `senior-architect` | Decisiones de arquitectura, modelo de datos en MongoDB y ADRs. |
-| `/speckit.implement` (vistas de todas las specs, en especial 017, 018 y 012) | `modern-web-guidance` | Formularios, diálogos, tablas, accesibilidad y rendimiento web. |
+| `/speckit-specify` y `/speckit-clarify` (004 a 010) | `pmbok-project-management` | Validar entregables, terminología y dominios de la 7.ª edición. |
+| `/speckit-plan` (001, 003, 008, 011) | `senior-architect` | Decisiones de arquitectura, modelo de datos en MongoDB y ADRs. |
+| `/speckit-implement` (vistas de todas las specs, en especial 017, 018 y 012) | `modern-web-guidance` | Formularios, diálogos, tablas, accesibilidad y rendimiento web. |
 
 ---
 
@@ -419,7 +429,7 @@ Las fichas concretan cada spec de la sección 4 contra la arquitectura de `docs/
 - los componentes se nombran con su id del JSON;
 - los requisitos (`P§n`, `R-NNN`, `DE-xx`) se citan como en `docs/decisiones-arquitectonicas.md`.
 
-No hay un `requisitos.md`: los requisitos están en `prompt.md` y en la sección 4 de este plan. Cada spec se refina después con `/speckit.specify` y `/speckit.clarify`, como indica la sección 1.
+No hay un `requisitos.md`: los requisitos están en `prompt.md` y en la sección 4 de este plan. Cada spec se refina después con `/speckit-specify` y `/speckit-clarify`, como indica la sección 1.
 
 **Estimación** (esfuerzo, no fechas):
 
@@ -444,14 +454,14 @@ Ricardo ya hizo toda la arquitectura, así que su carga en las specs es ligera:
 - **Nivel:** 1.
 - **Objetivo:** dejar Spec Kit listo para que Erick y Daniel arranquen sus specs desde el principio.
 - **Alcance:**
-  - **Entra:** `specify init`, la constitución de la sección 2.1 y la comprobación de `/speckit.*` con la versión instalada.
+  - **Entra:** `specify init`, la constitución de la sección 2.1 y la comprobación de `/speckit-*` con la versión instalada.
   - **No entra:** ninguna funcionalidad.
 - **Cubre:** `R§1`, `R§2`, `C-1` a `C-8`.
 - **Componentes:** ninguno.
 - **Aceptación:**
   - existe `.specify/memory/constitution.md` con los 8 principios;
   - `specify check` pasa;
-  - un `/speckit.specify` de prueba crea la carpeta de la spec.
+  - un `/speckit-specify` de prueba crea la carpeta de la spec.
 - **Dependencias:** ninguna.
 
 #### 001 · Base de la aplicación (S · Erick)
@@ -747,7 +757,7 @@ Daniel tiene más Nivel 1 y Erick más Nivel 2 y 3: si se aplica P1 (sección 3.
 - 011 (Erick) desbloquea 019 (Daniel).
 - 009 y 016 (Daniel) y 011 y 018 (Erick) desbloquean 013 (Ricardo).
 
-Mientras una dependencia no se fusiona, quien espera avanza en `/speckit.specify`, `/speckit.clarify` y `/speckit.plan`, que no necesitan el código de la otra spec.
+Mientras una dependencia no se fusiona, quien espera avanza en `/speckit-specify`, `/speckit-clarify` y `/speckit-plan`, que no necesitan el código de la otra spec.
 
 ### 7.4 Issues
 

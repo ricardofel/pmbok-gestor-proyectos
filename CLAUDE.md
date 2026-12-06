@@ -7,6 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Proyecto académico (UTPL, Arquitectura de Software): gestor de proyectos de software según el PMBOK 7, con Laravel (MVC), MongoDB, Blade y Tailwind, CI con SonarQube, y Prometheus y Grafana, desarrollado con SDD y Spec Kit. Equipo: Ricardo Espinosa, Erick Rodas y Daniel Campoverde.
 
 - **Hecho:** la arquitectura completa en `docs/`. Comprende las decisiones (`decisiones-arquitectonicas.md`), la especificación (`arquitectura.json`), los 35 diagramas UML 4+1 en draw.io con sus PNG y los generadores en Python que los producen (`docs/herramientas/`).
+- **Hecho (spec 000):** Spec Kit 1.4.8 inicializado para Claude Code y la constitución ratificada en `.specify/memory/constitution.md`.
 - **Pendiente:** el código de la aplicación. Aún no hay código Laravel, sistema de build ni tests. Las specs y su reparto están en `plan.md`. Actualiza este archivo cuando llegue el código.
 
 ## Diagramas: el JSON manda (skill drawio-uml)
@@ -41,6 +42,8 @@ Todos los entregables de gestión de proyectos siguen la **7.ª edición del PMB
 ## Skills del proyecto
 
 Las skills viven en `.claude/skills/` y se instalaron con el CLI `skills`; `skills-lock.json` fija el repositorio de origen, el commit y el hash de cada una. No edites a mano las carpetas de skills: reinstala o actualiza con el CLI.
+
+Las skills `speckit-*` son de Spec Kit 1.4.8 y no las gestiona el CLI `skills`: las instala y actualiza `specify` (`specify init --here --force --integration claude --script py`, ver `plan.md` sección 2). La constitución del proyecto está en `.specify/memory/constitution.md`. Al crear una spec con `/speckit-specify`, indica la carpeta (`SPECIFY_FEATURE_DIRECTORY=specs/NNN-nombre`) para que coincida con el id de la ficha, y crea antes la rama `feat/NNN-nombre`.
 
 ```bash
 # Instalar una skill para Claude Code en este proyecto
