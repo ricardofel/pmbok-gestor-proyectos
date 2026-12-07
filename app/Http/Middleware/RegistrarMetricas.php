@@ -58,7 +58,9 @@ final class RegistrarMetricas
                 $ruta?->uri(),
                 $respuesta->getStatusCode(),
                 $segundos,
-                memory_get_peak_usage(true),
+                // La memoria que usó la petición. Con true daría la reservada al sistema, que
+                // va en bloques de 2 MiB y sale igual en todas las rutas (research R2).
+                memory_get_peak_usage(),
             );
         } catch (Throwable $error) {
             Log::warning('metricas: no se pudo registrar la petición', ['error' => $error->getMessage()]);

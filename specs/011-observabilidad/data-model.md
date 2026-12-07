@@ -9,7 +9,7 @@ Espacio de nombres: `pmbok` (`config('metricas.espacio')`). Tipo: histograma (Pr
 | Métrica | Etiquetas | Unidad | Cubos |
 |---|---|---|---|
 | `pmbok_http_duracion_segundos` | `metodo`, `ruta`, `codigo` | segundos | 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10 |
-| `pmbok_http_memoria_pico_bytes` | `ruta` | bytes | 2, 4, 6, 8, 12, 16, 24, 32, 64, 128 MiB (en bytes) |
+| `pmbok_http_memoria_pico_bytes` | `ruta` | bytes | 0,5, 1, 1,5, 2, 2,5, 3, 4, 6, 8, 16, 32, 64, 128 MiB (en bytes) |
 
 Valores de las etiquetas (conjuntos cerrados, FR-006 y R13):
 
@@ -46,7 +46,7 @@ Reglas:
 | Gerente | `gerente.carga@pmbok.test` | `GestionDeUsuarios::darDeAlta` con rol `Administrador` |
 | Proyectos | 5, «Proyecto de carga 1» a «Proyecto de carga 5» | `Portafolio::registrar` |
 
-Es idempotente: si el usuario de la carga existe, no hace nada. Con `APP_ENV=production` se niega a ejecutarse.
+Es idempotente: si el usuario de la carga existe, no hace nada. Solo corre en los entornos de `config('metricas.carga.entornos')` (`local`, `testing` y `ci`); en cualquier otro, `production` incluido, se niega, porque su contraseña es conocida.
 
 ## Archivos de la cadena de CI
 

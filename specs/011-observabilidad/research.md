@@ -12,10 +12,10 @@ Decisiones técnicas de la fase 0. Las versiones se comprobaron el 2026-12-07 en
 
 - **Decisión**: un middleware global, el primero de la pila (`$middleware->prepend(...)`), mide con `hrtime()` el tiempo de `$next($request)` y registra dos histogramas:
   - `pmbok_http_duracion_segundos`, con las etiquetas `metodo`, `ruta` y `codigo`;
-  - `pmbok_http_memoria_pico_bytes` (`memory_get_peak_usage(true)` al terminar la petición), con la etiqueta `ruta`.
+  - `pmbok_http_memoria_pico_bytes` (`memory_get_peak_usage()` al terminar la petición), con la etiqueta `ruta`.
   - `ruta` es el patrón de la ruta de Laravel (`/proyectos/{proyecto}`), `sin-ruta` si no hubo coincidencia (404) y nunca la dirección concreta. `metodo` solo admite los métodos HTTP estándar; cualquier otro se registra como `OTRO`.
-- **Por qué**: las cuatro métricas de RQ-08 salen de ahí. El recuento de peticiones y de errores sale del `_count` del histograma de duración, la latencia p95 de sus cubos y la memoria de su propio histograma; no hace falta un contador aparte. Siendo el primero de la pila, el middleware cubre los demás middlewares, el enrutado, el controlador y la vista; queda fuera el arranque del framework (unos milisegundos, constante). Las excepciones ya llegan como respuesta 500, porque la pipeline de Laravel las convierte antes de volver al middleware. `memory_get_peak_usage(true)` es la memoria que el proceso reservó del sistema durante la petición; PHP-FPM la reinicia en cada petición.
-- **Cubos**: duración `0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10` s; memoria `2, 4, 6, 8, 12, 16, 24, 32, 64, 128` MiB.
+- **Por qué**: las cuatro métricas de RQ-08 salen de ahí. El recuento de peticiones y de errores sale del `_count` del histograma de duración, la latencia p95 de sus cubos y la memoria de su propio histograma; no hace falta un contador aparte. Siendo el primero de la pila, el middleware cubre los demás middlewares, el enrutado, el controlador y la vista; queda fuera el arranque del framework (unos milisegundos, constante). Las excepciones ya llegan como respuesta 500, porque la pipeline de Laravel las convierte antes de volver al middleware. `memory_get_peak_usage()` es la memoria máxima que usó PHP durante la petición; PHP-FPM la reinicia en cada petición. En la verificación local se descartó `memory_get_peak_usage(true)`, la memoria reservada al sistema: va en bloques de 2 MiB y daba 2 MiB en todas las rutas, sin nada que comparar.
+- **Cubos**: duración `0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10` s; memoria `0.5, 1, 1.5, 2, 2.5, 3, 4, 6, 8, 16, 32, 64, 128` MiB (una petición de la app usa entre 1 y 4 MiB).
 - **Alternativas**: medir desde `LARAVEL_START` o `REQUEST_TIME_FLOAT` (incluye el arranque, pero en las pruebas el valor es el del proceso de Pest y no sirve); la memoria residente de cada proceso de PHP-FPM (series por PID que quedan huérfanas cuando el proceso se recicla); un contador de peticiones aparte (duplica `_count`).
 
 ## R3. Exposición y acceso
@@ -56,7 +56,7 @@ Decisiones técnicas de la fase 0. Las versiones se comprobaron el 2026-12-07 en
   - `GestionDeUsuarios::crearSuperadmin` para el usuario de la carga;
   - `GestionDeUsuarios::darDeAlta` para un gerente;
   - `Portafolio::registrar` para 5 proyectos.
-  - Es idempotente (si el correo existe, no hace nada) y se niega a ejecutarse con `APP_ENV=production`.
+  - Es idempotente (si el correo existe, no hace nada) y solo corre con `APP_ENV` `local`, `testing` o `ci` (`config('metricas.carga.entornos')`): con una contraseña conocida, mejor una lista de entornos permitidos que una de prohibidos.
   - Credenciales con `CARGA_CORREO` y `CARGA_CLAVE` y valores de desarrollo por defecto (`carga@pmbok.test`).
 - **Por qué**: la carga necesita una sesión y proyectos que ver (FR-012). Los datos de demostración de la 013 aún no están en `main`; cuando lleguen, el guion puede usarlos. El límite de intentos de la 002 solo cuenta los intentos fallidos y un acceso correcto lo limpia, así que 10 inicios de sesión correctos no lo disparan.
 

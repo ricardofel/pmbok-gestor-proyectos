@@ -23,7 +23,7 @@
 pmbok_http_duracion_segundos_bucket{metodo="GET",ruta="/proyectos/{proyecto}",codigo="200",le="0.1"} 41
 ...
 pmbok_http_duracion_segundos_count{metodo="GET",ruta="/proyectos/{proyecto}",codigo="200"} 57
-# HELP pmbok_http_memoria_pico_bytes Memoria máxima reservada por el proceso durante cada petición
+# HELP pmbok_http_memoria_pico_bytes Memoria máxima usada por PHP durante cada petición
 # TYPE pmbok_http_memoria_pico_bytes histogram
 pmbok_http_memoria_pico_bytes_bucket{ruta="/proyectos/{proyecto}",le="4194304"} 57
 ...

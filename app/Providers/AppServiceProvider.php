@@ -20,7 +20,8 @@ class AppServiceProvider extends ServiceProvider
         // middleware que registra y el controlador de /metrics.
         $this->app->singleton(Metricas::class, function (): Metricas {
             $tipo = (string) config('metricas.almacen');
-            if ($tipo === 'apcu' && ! Metricas::apcuDisponible()) {
+            // En la consola APCu nunca está activo; el aviso solo importa en las peticiones web.
+            if ($tipo === 'apcu' && ! Metricas::apcuDisponible() && ! $this->app->runningInConsole()) {
                 Log::warning('metricas: APCu no está activo; los contadores solo duran cada petición.');
             }
 

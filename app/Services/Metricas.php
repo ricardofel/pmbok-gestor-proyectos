@@ -14,7 +14,7 @@ use Prometheus\Storage\InMemory;
  * Métricas de Prometheus de la aplicación (spec 011, componente exportador-metricas, ADR-009).
  *
  * Dos histogramas por petición: la duración (método, patrón de ruta y código) y la memoria
- * máxima reservada (patrón de ruta). Las etiquetas solo toman valores de conjuntos cerrados
+ * máxima usada (patrón de ruta). Las etiquetas solo toman valores de conjuntos cerrados
  * (research R13): nunca un identificador ni una dirección concreta.
  */
 final class Metricas
@@ -59,7 +59,7 @@ final class Metricas
             ->getOrRegisterHistogram(
                 $this->espacio,
                 'http_memoria_pico_bytes',
-                'Memoria máxima reservada por el proceso durante cada petición',
+                'Memoria máxima usada por PHP durante cada petición',
                 ['ruta'],
                 $this->cubosMemoria,
             )

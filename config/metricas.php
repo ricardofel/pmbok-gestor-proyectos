@@ -31,8 +31,18 @@ return [
 
     'cubos_duracion' => [0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1.0, 2.5, 5.0, 10.0],
 
+    // En MiB, más finos abajo: una petición de la app usa entre 1 y 4 MiB. APCu guarda los cubos
+    // del primer registro: si se cambian, hay que reiniciar la app (docker compose restart app).
     'cubos_memoria' => array_map(
-        fn (int $megas): float => (float) ($megas * $megabyte),
-        [2, 4, 6, 8, 12, 16, 24, 32, 64, 128],
+        fn (float $megas): float => $megas * $megabyte,
+        [0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 6.0, 8.0, 16.0, 32.0, 64.0, 128.0],
     ),
+
+    // Usuario de la prueba de carga (DatosDeCargaSeeder y docker/k6/carga.js; research R7).
+    // Solo existe en los entornos de 'entornos'; en cualquier otro, el seeder se niega.
+    'carga' => [
+        'correo' => env('CARGA_CORREO', 'carga@pmbok.test'),
+        'clave' => env('CARGA_CLAVE', 'carga-local-2026'),
+        'entornos' => ['local', 'testing', 'ci'],
+    ],
 ];

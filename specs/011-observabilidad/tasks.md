@@ -45,21 +45,21 @@ Formato: `[ID] [P?] [Historia] Descripción`. `[P]`: puede hacerse en paralelo (
   - 503 si falla el almacén.
 - [x] T007 [US1] Middleware `app/Http/Middleware/RegistrarMetricas.php`, el primero de la pila global (`$middleware->prepend(...)` en `bootstrap/app.php`). Mide `$next` con `hrtime`, registra con `Metricas::registrarPeticion` dentro de `try/catch` y no cuenta la ruta `metricas` (research R2 y R4)
 - [x] T008 [US1] `app/Http/Controllers/MetricasController.php` (invocable, IP con `IpUtils::checkIp`, 404 fuera, 503 si falla) y la ruta `GET /metrics` con nombre `metricas` en `routes/web.php`, sin los middlewares de sesión, cookies y CSRF, como `/estado` (research R3)
-- [ ] T009 [P] [US1] Panel `docker/grafana/dashboards/rendimiento.json` (uid `pmbok-rendimiento`, 4 gráficas y sus consultas según contracts/panel-rendimiento.md); borrar `docker/grafana/dashboards/.gitkeep`
-- [ ] T010 [P] [US1] Pruebas del seeder en `tests/Feature/Metricas/DatosDeCargaTest.php` (data-model.md, «Datos de la carga»). Deben fallar.
+- [x] T009 [P] [US1] Panel `docker/grafana/dashboards/rendimiento.json` (uid `pmbok-rendimiento`, 4 gráficas y sus consultas según contracts/panel-rendimiento.md); borrar `docker/grafana/dashboards/.gitkeep`
+- [x] T010 [P] [US1] Pruebas del seeder en `tests/Feature/Metricas/DatosDeCargaTest.php` (data-model.md, «Datos de la carga»). Deben fallar.
   - crea el Superadmin de la carga, el gerente y 5 proyectos con los Services;
   - es idempotente;
   - se niega con `APP_ENV=production`;
   - usa `CARGA_CORREO` y `CARGA_CLAVE`.
-- [ ] T011 [US1] `database/seeders/DatosDeCargaSeeder.php` con `GestionDeUsuarios` y `Portafolio` (research R7)
-- [ ] T012 [P] [US1] Guion `docker/k6/carga.js` (contracts/carga-y-medicion.md, «docker/k6/carga.js»):
+- [x] T011 [US1] `database/seeders/DatosDeCargaSeeder.php` con `GestionDeUsuarios` y `Portafolio` (research R7)
+- [x] T012 [P] [US1] Guion `docker/k6/carga.js` (contracts/carga-y-medicion.md, «docker/k6/carga.js»):
   - escenario `constant-vus`;
   - inicio de sesión con `_token` en la primera iteración;
   - recorrido de 6 páginas;
   - umbral solo en `checks{paso:inicio_sesion}`;
   - `handleSummary` a `/resultados/k6-resumen.json` (research R6).
-- [ ] T013 [US1] `.github/scripts/prueba-carga.sh` (contracts/carga-y-medicion.md): seeder en el contenedor `app` de `PROYECTO_COMPOSE`, `ventana.json` con `inicio` y `fin`, y `docker run grafana/k6:2.4.0` en la red del proyecto con `--user` del equipo
-- [ ] T014 [US1] Verificar en local (quickstart.md, pasos 2 y 3):
+- [x] T013 [US1] `.github/scripts/prueba-carga.sh` (contracts/carga-y-medicion.md): seeder en el contenedor `app` de `PROYECTO_COMPOSE`, `ventana.json` con `inicio` y `fin`, y `docker run grafana/k6:2.4.0` en la red del proyecto con `--user` del equipo
+- [x] T014 [US1] Verificar en local (quickstart.md, pasos 2 y 3):
   - el objetivo `app` aparece UP en Prometheus;
   - 404 desde fuera;
   - la carga termina en menos de 2 min;
