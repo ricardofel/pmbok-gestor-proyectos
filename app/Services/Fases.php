@@ -24,6 +24,18 @@ use Illuminate\Validation\ValidationException;
  */
 final class Fases
 {
+    /**
+     * Entregables obligatorios que marcan solas las pantallas de cada fase (specs 004, 007 y
+     * 009): el gerente no los marca a mano, para que no se salten sus reglas.
+     */
+    public const ENTREGABLES_AUTOMATICOS = [
+        'acta-de-constitucion', 'registro-de-interesados',
+        'plan-del-proyecto', 'matriz-raci', 'registro-de-riesgos', 'lineas-base-aprobadas',
+        'registro-de-horas-y-costos', 'entregables-presentados-al-cliente',
+        'corte-de-valor-ganado', 'solicitudes-de-cambio-resueltas',
+        'conformidad-del-cliente', 'lecciones-aprendidas', 'informe-final',
+    ];
+
     private const CAMBIO_SIMULTANEO = 'El proyecto ha cambiado mientras tanto. Recarga la página y vuelve a intentarlo.';
 
     public function __construct(
