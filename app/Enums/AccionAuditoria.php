@@ -23,6 +23,9 @@ enum AccionAuditoria: string
     case PropuestaAvance = 'propuesta_avance';
     case AprobacionAvance = 'aprobacion_avance';
     case RechazoAvance = 'rechazo_avance';
+    case AprobacionActa = 'aprobacion_acta';
+    case PropuestaLineaBase = 'propuesta_linea_base';
+    case AprobacionLineaBase = 'aprobacion_linea_base';
 
     // Ejecución y Seguimiento (spec 007).
     case AltaTarea = 'alta_tarea';
@@ -56,6 +59,9 @@ enum AccionAuditoria: string
             self::PropuestaAvance => 'Propuesta de avance de fase',
             self::AprobacionAvance => 'Aprobación de avance de fase',
             self::RechazoAvance => 'Rechazo de avance de fase',
+            self::AprobacionActa => 'Aprobación de acta de constitución',
+            self::PropuestaLineaBase => 'Propuesta de línea base',
+            self::AprobacionLineaBase => 'Aprobación de línea base',
             self::AltaTarea => 'Alta de tarea',
             self::MovimientoTarea => 'Movimiento de tarea',
             self::RegistroHoras => 'Registro de horas',
