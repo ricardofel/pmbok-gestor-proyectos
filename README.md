@@ -96,7 +96,7 @@ Todos los usuarios de la demo entran con la misma contraseña, ficticia y válid
 | P4 · Migración del ERP financiero | Seguimiento y control | Rojo (65 días en la fase) |
 | P5 · Intranet de recursos humanos | Cierre | Verde, con todo listo para cerrar |
 
-Cada proyecto llegó a su fase con propuestas y aprobaciones reales de su gerente y su Aprobador, así que el historial y la bitácora están completos. Los artefactos de cada fase (acta, EDT, tareas, valor ganado…) se añadirán a la demo a medida que se fusionen las specs 004 a 009.
+Cada proyecto llegó a su fase con propuestas y aprobaciones reales de su gerente y su Aprobador, así que el historial y la bitácora están completos. Los proyectos de Ejecución, Seguimiento y control y Cierre traen además líneas base aprobadas, tareas con horas, entregables, un riesgo alto, un incidente, un corte de valor ganado (rojo en P4 y verde en P5) y una lección aprendida en P5.
 
 ## Herramientas de calidad
 

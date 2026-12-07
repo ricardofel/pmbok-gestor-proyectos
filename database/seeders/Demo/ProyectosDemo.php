@@ -4,8 +4,18 @@ declare(strict_types=1);
 
 namespace Database\Seeders\Demo;
 
+use App\Enums\EstadoEntregable;
+use App\Enums\EstadoTarea;
 use App\Enums\RolProyecto;
+use App\Models\CorteValorGanado;
+use App\Models\Entregable;
+use App\Models\Incidente;
+use App\Models\LeccionAprendida;
+use App\Models\LineaBase;
 use App\Models\Proyecto;
+use App\Models\RegistroHoras;
+use App\Models\Riesgo;
+use App\Models\Tarea;
 use App\Models\Usuario;
 use App\Services\EquipoDelProyecto;
 use App\Services\Fases;
@@ -78,6 +88,58 @@ final class ProyectosDemo
 
             $this->viajarA(1);
             $this->completar($proyecto, $gerente, $datos['completos']);
+            $this->artefactos($proyecto, $indice, $gerente);
+        }
+    }
+
+    /**
+     * Artefactos de las fases de trabajo (specs 004, 007 y 009) para que las pantallas y el
+     * CMI de la demo tengan datos: líneas base, tareas, horas, entregables, incidentes,
+     * riesgos, valor ganado y lecciones aprendidas, según la fase de cada proyecto.
+     */
+    private function artefactos(Proyecto $proyecto, int $indice, Usuario $gerente): void
+    {
+        if ($indice < 2) {
+            return;
+        }
+
+        LineaBase::factory()->for($proyecto)->alcance()->aprobada()->create();
+        LineaBase::factory()->for($proyecto)->cronograma()->aprobada()->create();
+        LineaBase::factory()->for($proyecto)->costo([12000.0, 8000.0])->aprobada()->create();
+
+        $hecha = Tarea::factory()->for($proyecto)->estado(EstadoTarea::Hecha, 100)->create(['titulo' => 'Análisis de requisitos', 'responsable_id' => $gerente->id]);
+        Tarea::factory()->for($proyecto)->estado(EstadoTarea::EnCurso, 60)->create(['titulo' => 'Desarrollo del módulo principal', 'responsable_id' => $gerente->id]);
+        Tarea::factory()->for($proyecto)->create(['titulo' => 'Pruebas de aceptación']);
+        RegistroHoras::factory()->for($proyecto)->create(['tarea_id' => $hecha->id, 'usuario_id' => $gerente->id, 'horas' => 40.0, 'costo' => 1200.0]);
+
+        $cierre = $indice === 4;
+        $conformidad = [[
+            'fecha' => CarbonImmutable::now('UTC')->toIso8601String(),
+            'usuario_id' => $gerente->id,
+            'aceptado' => true,
+            'comentario' => 'El cliente firmó el acta de aceptación.',
+            'motivo' => null,
+            'adjunto' => null,
+        ]];
+        Entregable::factory()->for($proyecto)->create($cierre
+            ? ['nombre' => 'Documento de requisitos', 'estado' => EstadoEntregable::Aceptado, 'evidencias' => $conformidad]
+            : ['nombre' => 'Documento de requisitos', 'estado' => EstadoEntregable::Presentado]);
+        Entregable::factory()->for($proyecto)->create($cierre
+            ? ['nombre' => 'Primera versión del sistema', 'estado' => EstadoEntregable::Aceptado, 'evidencias' => $conformidad]
+            : ['nombre' => 'Primera versión del sistema']);
+
+        Riesgo::factory()->for($proyecto)->conSeveridad(4, 5)->create(['descripcion' => 'Retraso del proveedor de infraestructura', 'responsable' => $gerente->nombre]);
+        Incidente::factory()->for($proyecto)->create(['descripcion' => 'El cliente no puede acceder al entorno de pruebas', 'responsable' => $gerente->nombre]);
+
+        if ($indice >= 3) {
+            // Seguimiento: CPI 0,87 y SPI 0,83 (rojo); Cierre: CPI 1,02 y SPI 1,00 (verde).
+            CorteValorGanado::factory()->for($proyecto)->create($cierre
+                ? ['bac' => 20000.0, 'pv' => 20000.0, 'ev' => 20000.0, 'ac' => 19600.0]
+                : ['bac' => 20000.0, 'pv' => 12000.0, 'ev' => 10000.0, 'ac' => 11500.0]);
+        }
+
+        if ($cierre) {
+            LeccionAprendida::factory()->for($proyecto)->create(['usuario_id' => $gerente->id, 'descripcion' => 'Validar con el cliente cada entrega parcial evita retrabajo al final.']);
         }
     }
 

@@ -2,7 +2,7 @@
 
 Guía breve del gestor de proyectos PMBOK para cada rol. Para instalarlo y cargar los datos de demostración, mira el [README](README.md). Los correos de ejemplo son los de la demo; la contraseña de todos es `demo-pmbok-2026`.
 
-> Esta guía describe lo que ya está fusionado: acceso y roles (spec 002), portafolio, equipo y fases (003) y cuadro de mando básico (005). Las secciones marcadas como **pendiente** se completan cuando entren las specs de cada fase (004 a 009) y el CMI completo (010).
+> Esta guía describe lo que está fusionado en la entrega: acceso y roles (002), portafolio, equipo y fases (003), las pantallas de cada fase (004, 007 y 009) y los cuadros de mando (005 y 010).
 
 ## Cómo están organizados los permisos
 
@@ -25,7 +25,7 @@ Una persona solo ve los proyectos en los que participa. Si intenta abrir otro, l
 
 1. **Mis proyectos** (menú «Proyectos»): el portafolio muestra solo los suyos. Se filtra por fase y estado.
 2. **Equipo** (ficha del proyecto → «Equipo»): añade al Aprobador (el Sponsor o el cliente que decide los pasos de fase) y a los Miembros. También les cambia el papel o los quita. Para proponer un avance hace falta al menos un Aprobador.
-3. **Entregables de la fase** (ficha → «Entregables obligatorios»): marca cada entregable cuando esté listo. *Pendiente:* con las specs 004 a 009, cada entregable se marcará solo al aprobar su artefacto (por ejemplo, el acta de constitución en Inicio).
+3. **Entregables de la fase** (ficha → «Entregables obligatorios»): los de Inicio a Cierre se completan solos al trabajar en la pantalla de su fase (por ejemplo, el acta aprobada en Inicio); los que añada el Superadmin se marcan a mano.
 4. **Proponer el avance** (ficha → «Proponer el paso a…»): solo se puede con todos los entregables obligatorios completos. Si falta alguno, la aplicación dice cuál. Mientras espera la decisión, el proyecto queda «Esperando aprobación».
 5. **Cuadro de mando del proyecto** (ficha → «Cuadro de mando»):
    - fase y días que lleva en ella;
@@ -34,7 +34,7 @@ Una persona solo ve los proyectos en los que participa. Si intenta abrir otro, l
    - semáforo de salud con su motivo.
 
    Umbrales por defecto: amarillo desde 30 días en la fase y rojo desde 60; amarillo desde 3 días esperando aprobación y rojo desde 7.
-6. *Pendiente (specs 004 a 009):* acta e interesados, EDT, cronograma, presupuesto y riesgos, Kanban de tareas, valor ganado, solicitudes de cambio y cierre.
+6. **Pantallas de cada fase** (botones de la ficha): Inicio (acta e interesados), Planificación (plan, RACI, riesgos y líneas base), Ejecución (Kanban, horas, entregables e incidentes), Seguimiento y control (valor ganado, riesgos y solicitudes de cambio) y Cierre (conformidad, lecciones, informe final y propuesta de cierre). El cuadro de mando muestra las 4 perspectivas y se imprime o guarda en PDF con «Imprimir o guardar en PDF».
 
 ## Aprobador (`aprobador3@example.com`)
 
@@ -44,12 +44,12 @@ Una persona solo ve los proyectos en los que participa. Si intenta abrir otro, l
    - Si se aprueba el Cierre, el proyecto queda archivado y en solo lectura.
    - Si se rechaza, sigue en la misma fase.
    - El historial de decisiones de cada fase está en la ficha.
-3. *Pendiente (specs 004 a 009):* aprobar el acta, las líneas base, la conformidad de los entregables y las solicitudes de cambio.
+3. **Aprobaciones de las fases**: el acta de constitución (Inicio), las líneas base (Planificación), las solicitudes de cambio (Seguimiento y control) y el cierre del proyecto (Cierre), que también se puede rechazar.
 
 ## Miembro (`miembro1@example.com`)
 
 1. **Proyectos** (menú «Proyectos»): ve los proyectos de los que forma parte, con su fase, sus entregables y el historial de decisiones. No puede cambiar nada.
-2. *Pendiente (spec 007):* el tablero Kanban con sus tareas y el registro de horas.
+2. **Pantallas de las fases** (botones de la ficha): consulta el Kanban, los entregables, el valor ganado y el resto de registros, sin poder cambiarlos.
 
 ## Preguntas frecuentes
 
