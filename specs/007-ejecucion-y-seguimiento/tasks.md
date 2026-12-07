@@ -85,7 +85,7 @@
 
 - [x] T026 Pruebas de las dos pantallas: quién las ve (gerente, equipo y Superadmin), 403 para el resto, formularios solo para quien puede usarlos y aviso fuera de fase. Van en `tests/Feature/Ejecucion/PantallasTest.php` (FR-001 y FR-016)
 - [x] T027 Pint, Larastan nivel 6 y Pest con cobertura ≥ 80 %
-- [ ] T028 Revisión de código y correcciones
+- [x] T028 Revisión de código y correcciones
 - [x] T029 `CLAUDE.md` (línea de la 007) y la sección 10 de `plan.md`
 
 ## Dependencies & Execution Order

@@ -63,6 +63,7 @@ class LineaBase extends Model
             ->where('proyecto_id', $proyectoId)
             ->where('tipo', $tipo->value)
             ->where('vigente', true)
+            ->orderByDesc('version')
             ->first();
     }
 

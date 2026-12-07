@@ -116,11 +116,57 @@ it('una solicitud solo se decide una vez, aunque dos Aprobadores decidan a la ve
         ->and(LineaBase::query()->where('tipo', TipoLineaBase::Costo->value)->count())->toBe(2);
 });
 
-it('completa el entregable de la fase cuando no queda ninguna solicitud pendiente (FR-015)', function () {
+it('no deja proponer otro cambio sobre la misma línea base mientras haya uno pendiente (edge case)', function () {
     [$proyecto, $gerente, $aprobador] = proyectoConPresupuesto();
     $cambios = app(ControlDeCambios::class);
     $primera = $cambios->proponer($gerente, $proyecto, propuestaDeCosto());
-    $segunda = $cambios->proponer($gerente, $proyecto, propuestaDeCosto());
+
+    expect(mensajeDeValidacion(fn () => $cambios->proponer($gerente, $proyecto, propuestaDeCosto())))
+        ->toBe('Ya hay una solicitud de cambio pendiente sobre la línea base de costo: hay que decidirla antes de proponer otra.')
+        ->and(SolicitudCambio::query()->count())->toBe(1);
+
+    $cambios->rechazar($aprobador, $proyecto, $primera, 'Mejor en el próximo trimestre.');
+    $cambios->proponer($gerente, $proyecto, propuestaDeCosto());
+
+    expect(SolicitudCambio::query()->count())->toBe(2);
+});
+
+it('si no se puede crear la versión nueva, la solicitud vuelve a quedar propuesta (P-09)', function () {
+    [$proyecto, $gerente, $aprobador, , $version1] = proyectoConPresupuesto();
+    $cambios = app(ControlDeCambios::class);
+    $solicitud = $cambios->proponer($gerente, $proyecto, propuestaDeCosto());
+    LineaBase::creating(fn () => throw new RuntimeException('Sin conexión con la base de datos.'));
+
+    expect(fn () => $cambios->aprobar($aprobador, $proyecto, $solicitud))->toThrow(RuntimeException::class);
+
+    expect($solicitud->fresh()?->only(['estado', 'resuelta_por', 'fecha_resolucion', 'linea_base_id']))
+        ->toBe(['estado' => EstadoSolicitudCambio::Propuesta, 'resuelta_por' => null, 'fecha_resolucion' => null, 'linea_base_id' => null])
+        ->and(LineaBase::vigenteDe($proyecto->id, TipoLineaBase::Costo)?->is($version1))->toBeTrue();
+});
+
+it('al aprobar, la versión nueva es la única vigente y, si hubiera dos, cuenta la más reciente', function () {
+    [$proyecto, $gerente, $aprobador] = proyectoConPresupuesto();
+    $version2 = LineaBase::factory()->for($proyecto)->costo([1100.0])->version(2, true)->create();
+
+    expect(LineaBase::vigenteDe($proyecto->id, TipoLineaBase::Costo)?->is($version2))->toBeTrue();
+
+    $cambios = app(ControlDeCambios::class);
+    $version3 = $cambios->aprobar($aprobador, $proyecto, $cambios->proponer($gerente, $proyecto, propuestaDeCosto()));
+
+    expect(LineaBase::query()->where('vigente', true)->pluck('version')->all())->toBe([3])
+        ->and($version3->version)->toBe(3);
+});
+
+it('completa el entregable de la fase cuando no queda ninguna solicitud pendiente (FR-015)', function () {
+    [$proyecto, $gerente, $aprobador] = proyectoConPresupuesto();
+    LineaBase::factory()->for($proyecto)->cronograma()->aprobada()->create();
+    $cambios = app(ControlDeCambios::class);
+    $primera = $cambios->proponer($gerente, $proyecto, propuestaDeCosto());
+    $segunda = $cambios->proponer($gerente, $proyecto, [
+        ...propuestaDeCosto(),
+        'tipo_linea_base' => TipoLineaBase::Cronograma,
+        'snapshot' => ['actividades' => [['nombre' => 'Informes', 'inicio' => '2026-12-01', 'fin' => '2026-12-20', 'es_hito' => false]]],
+    ]);
 
     $cambios->rechazar($aprobador, $proyecto, $primera, 'Duplicada');
     expect(array_column($proyecto->fresh()?->entregablesPendientes() ?? [], 'clave'))->toContain('solicitudes-de-cambio-resueltas');
@@ -141,6 +187,9 @@ it('el gerente propone y el Aprobador decide desde la pantalla', function () {
         'contenido' => "Desarrollo; 900\nInformes; 300",
     ])->assertRedirect(route('proyectos.seguimiento', $proyecto))->assertSessionHas('exito');
     $solicitud = SolicitudCambio::query()->sole();
+    get(route('proyectos.seguimiento', $proyecto))
+        ->assertSeeText('La línea base de costo tiene una solicitud pendiente')
+        ->assertDontSeeText('Cambiar la línea base de costo');
 
     actingAs($aprobador);
     get(route('proyectos.seguimiento', $proyecto))->assertOk()->assertSee('Ampliar el presupuesto')->assertSee('Aprobar');

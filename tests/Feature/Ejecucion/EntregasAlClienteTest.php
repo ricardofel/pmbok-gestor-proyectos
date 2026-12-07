@@ -65,7 +65,27 @@ it('un rechazo exige motivo, y el rechazado se vuelve a presentar hasta que se a
 
     $final = $entregable->fresh();
     expect($final?->estado)->toBe(EstadoEntregable::Aceptado)
-        ->and(array_column($final->evidencias ?? [], 'aceptado'))->toBe([false, true]);
+        ->and(array_column($final->evidencias ?? [], 'aceptado'))->toBe([false, true])
+        ->and(array_column($final->evidencias ?? [], 'comentario'))->toBe(['', 'Ahora sí.']);
+});
+
+it('dos envíos a la vez no presentan dos veces ni registran dos conformidades (P-09)', function () {
+    [$proyecto, $gerente] = proyectoEnTrabajo();
+    $entregas = app(EntregasAlCliente::class);
+    $entregable = $entregas->crear($gerente, $proyecto, 'Prototipo');
+    $leidoEnOtraPestana = Entregable::query()->findOrFail($entregable->id);
+
+    $entregas->presentar($gerente, $proyecto, $entregable);
+    expect(mensajeDeValidacion(fn () => $entregas->presentar($gerente, $proyecto, $leidoEnOtraPestana)))
+        ->toBe('Solo se presenta un entregable pendiente o rechazado.');
+
+    $leidoEnOtraPestana = Entregable::query()->findOrFail($entregable->id);
+    $entregas->registrarConformidad($gerente, $proyecto, $entregable, true, 'Conforme', null);
+    expect(mensajeDeValidacion(fn () => $entregas->registrarConformidad($gerente, $proyecto, $leidoEnOtraPestana, false, null, 'Tarde')))
+        ->toBe('Primero hay que presentar el entregable al cliente.')
+        ->and($entregable->fresh()?->estado)->toBe(EstadoEntregable::Aceptado)
+        ->and($entregable->fresh()->evidencias ?? [])->toHaveCount(1)
+        ->and(RegistroAuditoria::query()->where('accion', AccionAuditoria::PresentacionEntregable->value)->count())->toBe(1);
 });
 
 it('no presenta otra vez un entregable ya presentado o aceptado', function (EstadoEntregable $estado) {

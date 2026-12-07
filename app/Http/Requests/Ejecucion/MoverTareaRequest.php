@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests\Ejecucion;
 
 use App\Enums\EstadoTarea;
+use App\Services\Tareas;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -25,8 +26,19 @@ final class MoverTareaRequest extends FormRequest
     {
         return [
             'estado' => ['required', Rule::enum(EstadoTarea::class)],
-            'avance' => ['nullable', 'integer', 'between:0,100'],
+            'avance' => [
+                'nullable', 'integer', 'between:0,100',
+                Rule::when($this->input('estado') === EstadoTarea::EnCurso->value, ['max:'.Tareas::AVANCE_MAXIMO_EN_CURSO]),
+            ],
         ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return ['avance.max' => 'Una tarea en curso va del 0 al 99 %: al terminarla, muévela a «hecha».'];
     }
 
     public function estado(): EstadoTarea

@@ -56,6 +56,22 @@ it('al mover una tarea fija su avance según la columna (FR-004)', function (Est
     'en curso sin avance' => [EstadoTarea::EnCurso, null, 60],
 ]);
 
+it('una tarea en curso no llega al 100 %: al volver de «hecha» queda en 99 y desde la pantalla no admite 100', function () {
+    [$proyecto, $gerente] = proyectoEnTrabajo();
+    $tarea = Tarea::factory()->for($proyecto)->estado(EstadoTarea::Hecha, 100)->create();
+
+    app(Tareas::class)->mover($gerente, $proyecto, $tarea, EstadoTarea::EnCurso, null);
+    expect($tarea->fresh()?->only(['estado', 'avance']))->toBe(['estado' => EstadoTarea::EnCurso, 'avance' => 99]);
+
+    actingAs($gerente);
+    from(route('proyectos.ejecucion', $proyecto))
+        ->post(route('proyectos.tareas.mover', [$proyecto, $tarea]), ['estado' => 'en_curso', 'avance' => 100])
+        ->assertSessionHasErrors(['avance' => 'Una tarea en curso va del 0 al 99 %: al terminarla, muévela a «hecha».']);
+    from(route('proyectos.ejecucion', $proyecto))
+        ->post(route('proyectos.tareas.mover', [$proyecto, $tarea]), ['estado' => 'hecha', 'avance' => 100])
+        ->assertSessionHasNoErrors();
+});
+
 it('registra horas a nombre de quien las registra y completa el entregable de la fase (FR-005, FR-015)', function () {
     [$proyecto, $gerente] = proyectoEnTrabajo();
     $tarea = Tarea::factory()->for($proyecto)->create();

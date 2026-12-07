@@ -133,7 +133,10 @@ El gerente registra los incidentes con su prioridad y su responsable, y los resu
   - una actividad que ya terminó cuenta entera, y una que no ha empezado, nada;
   - una en marcha cuenta por los días transcurridos.
 - **Cálculo del EV:** sin tareas, el EV es 0.
-- **Aprobación simultánea:** si dos Aprobadores aprueban la misma solicitud a la vez, solo una aprobación cuenta y nace una sola versión.
+- **Aprobación simultánea:** si dos Aprobadores aprueban la misma solicitud a la vez, solo una aprobación cuenta y nace una sola versión. Lo mismo vale para presentar un entregable, registrar su conformidad o resolver un incidente desde dos pestañas: solo cuenta el primer envío.
+- **Una solicitud pendiente por línea base:** mientras una línea base tenga una solicitud sin decidir, no se propone otra sobre ella. Así, aprobar una segunda solicitud nunca borra sin aviso lo que trajo la primera.
+- **Versión nueva que no llega a crearse:** si falla al crearse, la solicitud vuelve a «propuesta» y la versión anterior sigue vigente.
+- **Avance de una tarea en curso:** va del 0 al 99 %; al 100 % la tarea se mueve a «hecha».
 
 ## Requirements *(mandatory)*
 

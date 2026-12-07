@@ -34,6 +34,20 @@ it('registra un incidente abierto y lo resuelve una sola vez (CU-21, FR-012)', f
         ->and(RegistroAuditoria::query()->whereIn('accion', [AccionAuditoria::AltaIncidente->value, AccionAuditoria::ResolucionIncidente->value])->count())->toBe(2);
 });
 
+it('dos resoluciones a la vez del mismo incidente: solo cuenta la primera (P-09)', function () {
+    [$proyecto, $gerente] = proyectoEnTrabajo();
+    $servicio = app(IncidentesYRiesgos::class);
+    $incidente = Incidente::factory()->for($proyecto)->create();
+    $leidoEnOtraPestana = Incidente::query()->findOrFail($incidente->id);
+
+    $servicio->resolverIncidente($gerente, $proyecto, $incidente, 'Primera');
+
+    expect(mensajeDeValidacion(fn () => $servicio->resolverIncidente($gerente, $proyecto, $leidoEnOtraPestana, 'Segunda')))
+        ->toBe('El incidente ya está resuelto.')
+        ->and($incidente->fresh()?->resolucion)->toBe('Primera')
+        ->and($incidente->fresh()?->fecha_resolucion)->toBeInstanceOf(DateTimeInterface::class);
+});
+
 it('cierra y reabre un riesgo del registro de riesgos (FR-013)', function () {
     [$proyecto, $gerente] = proyectoEnTrabajo(Fase::SeguimientoYControl);
     $riesgo = Riesgo::factory()->for($proyecto)->conSeveridad(4, 5)->create();

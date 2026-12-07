@@ -20,6 +20,11 @@ use Illuminate\Validation\ValidationException;
  */
 final class Tareas
 {
+    /**
+     * Una tarea en curso no está terminada: al 100 % se mueve a «hecha».
+     */
+    public const AVANCE_MAXIMO_EN_CURSO = 99;
+
     public function __construct(
         private readonly FaseDeTrabajo $fase,
         private readonly Auditoria $auditoria,
@@ -97,7 +102,7 @@ final class Tareas
 
     /**
      * «Hecha» fija el avance en 100 y «por hacer» en 0; «en curso» guarda el indicado o
-     * conserva el que tenía (FR-004).
+     * conserva el que tenía, sin llegar a 100: eso es «hecha» (FR-004).
      *
      * @throws AuthorizationException si no es el gerente asignado
      * @throws ValidationException si la fase no lo admite
@@ -112,7 +117,7 @@ final class Tareas
             'avance' => match ($estado) {
                 EstadoTarea::Hecha => 100,
                 EstadoTarea::PorHacer => 0,
-                EstadoTarea::EnCurso => $avance ?? $tarea->avance,
+                EstadoTarea::EnCurso => min($avance ?? $tarea->avance, self::AVANCE_MAXIMO_EN_CURSO),
             },
         ]);
 

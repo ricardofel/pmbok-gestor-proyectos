@@ -76,12 +76,11 @@ final class IncidentesYRiesgos
     public function resolverIncidente(Usuario $gerente, Proyecto $proyecto, Incidente $incidente, string $resolucion): void
     {
         $this->asegurar($gerente, $proyecto);
-
-        if ($incidente->estado === EstadoIncidente::Resuelto) {
-            throw ValidationException::withMessages([FaseDeTrabajo::ERROR => 'El incidente ya está resuelto.']);
-        }
-
-        $incidente->update(['estado' => EstadoIncidente::Resuelto, 'resolucion' => $resolucion, 'fecha_resolucion' => CarbonImmutable::now()]);
+        $this->fase->transitar($incidente, [EstadoIncidente::Abierto], [
+            'estado' => EstadoIncidente::Resuelto->value,
+            'resolucion' => $resolucion,
+            'fecha_resolucion' => $incidente->fromDateTime(CarbonImmutable::now()),
+        ], 'El incidente ya está resuelto.');
 
         $this->auditoria->registrar(AccionAuditoria::ResolucionIncidente, 'incidente', $incidente->id, ['estado' => 'abierto'], [
             'estado' => 'resuelto',

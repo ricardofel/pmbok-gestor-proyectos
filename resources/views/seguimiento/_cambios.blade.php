@@ -1,6 +1,5 @@
 {{-- Solicitudes de cambio (spec 007, CU-25 y CU-26): el gerente propone, un Aprobador decide. --}}
 @php
-    $contenido = app(\App\Services\ContenidoDeLineaBase::class);
     $fechaHora = fn ($fecha): string => $fecha ? $fecha->timezone(config('app.timezone'))->format('d/m/Y H:i') : '—';
     $insignias = ['propuesta' => 'aviso', 'aprobada' => 'exito', 'rechazada' => 'peligro'];
 @endphp
@@ -37,7 +36,7 @@
                     <dt class="font-semibold">Análisis de impacto</dt>
                     <dd>{{ $solicitud->analisis_impacto }}</dd>
                 </dl>
-                <pre class="mt-2 whitespace-pre-wrap rounded-control bg-neutro-50 p-3 text-sm">{{ $contenido->aTexto($solicitud->tipo_linea_base, $solicitud->snapshot_propuesto) }}</pre>
+                <pre class="mt-2 whitespace-pre-wrap rounded-control bg-neutro-50 p-3 text-sm">{{ $contenidoPropuesto[$solicitud->id] }}</pre>
             </details>
 
             @if ($puedeAprobar && $solicitud->estado === \App\Enums\EstadoSolicitudCambio::Propuesta)
@@ -64,6 +63,12 @@
         @endif
 
         @foreach ($contenidoVigente as $tipo => $texto)
+            @if (in_array($tipo, $tiposConPendiente, true))
+                <p class="mb-3 text-sm text-neutro-700">
+                    La línea base de {{ mb_strtolower(\App\Enums\TipoLineaBase::from($tipo)->etiqueta()) }} tiene una solicitud pendiente: se propone otro cambio cuando se decida.
+                </p>
+                @continue
+            @endif
             @php($esEste = old('tipo_linea_base') === $tipo)
             <details class="mb-3 rounded-control border border-neutro-200 p-3" @if ($esEste) open @endif>
                 <summary class="cursor-pointer font-medium">Cambiar la línea base de {{ mb_strtolower(\App\Enums\TipoLineaBase::from($tipo)->etiqueta()) }}</summary>

@@ -54,13 +54,13 @@ final class EntregasAlCliente
     public function presentar(Usuario $gerente, Proyecto $proyecto, Entregable $entregable): void
     {
         $this->asegurar($gerente, $proyecto);
-
-        if (! in_array($entregable->estado, [EstadoEntregable::Pendiente, EstadoEntregable::Rechazado], true)) {
-            throw ValidationException::withMessages([FaseDeTrabajo::ERROR => 'Solo se presenta un entregable pendiente o rechazado.']);
-        }
-
         $antes = $entregable->estado->value;
-        $entregable->update(['estado' => EstadoEntregable::Presentado]);
+        $this->fase->transitar(
+            $entregable,
+            [EstadoEntregable::Pendiente, EstadoEntregable::Rechazado],
+            ['estado' => EstadoEntregable::Presentado->value],
+            'Solo se presenta un entregable pendiente o rechazado.',
+        );
 
         $this->auditoria->registrar(AccionAuditoria::PresentacionEntregable, 'entregable', $entregable->id, ['estado' => $antes], ['estado' => 'presentado'], $gerente);
         $this->fase->completar($gerente, $proyecto, 'entregables-presentados-al-cliente');
@@ -76,9 +76,10 @@ final class EntregasAlCliente
     {
         $this->asegurar($gerente, $proyecto);
         $motivo = $aceptado ? null : trim((string) $motivo);
+        $sinPresentar = 'Primero hay que presentar el entregable al cliente.';
 
         if ($entregable->estado !== EstadoEntregable::Presentado) {
-            throw ValidationException::withMessages([FaseDeTrabajo::ERROR => 'Primero hay que presentar el entregable al cliente.']);
+            throw ValidationException::withMessages([FaseDeTrabajo::ERROR => $sinPresentar]);
         }
 
         if ($motivo === '') {
@@ -89,12 +90,15 @@ final class EntregasAlCliente
             'fecha' => CarbonImmutable::now('UTC')->toIso8601String(),
             'usuario_id' => $gerente->id,
             'aceptado' => $aceptado,
-            'comentario' => $comentario,
+            'comentario' => $comentario ?? '',
             'motivo' => $motivo,
             'adjunto' => null,
         ];
         $estado = $aceptado ? EstadoEntregable::Aceptado : EstadoEntregable::Rechazado;
-        $entregable->update(['estado' => $estado, 'evidencias' => [...$entregable->evidencias, $evidencia]]);
+        $this->fase->transitar($entregable, [EstadoEntregable::Presentado], [
+            'estado' => $estado->value,
+            '$push' => ['evidencias' => $evidencia],
+        ], $sinPresentar);
 
         $this->auditoria->registrar(AccionAuditoria::ConformidadEntregable, 'entregable', $entregable->id, ['estado' => 'presentado'], [
             'estado' => $estado->value,

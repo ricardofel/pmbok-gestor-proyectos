@@ -16,6 +16,7 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
+use Throwable;
 
 /**
  * Solicitudes de cambio sobre las líneas base (spec 007, CU-25 y CU-26): el gerente
@@ -70,9 +71,19 @@ final class ControlDeCambios
         $tipo = $datos['tipo_linea_base'];
         $vigente = LineaBase::vigenteDe($proyecto->id, $tipo);
 
+        $nombre = mb_strtolower($tipo->etiqueta());
+
         if ($vigente === null) {
             throw ValidationException::withMessages([
-                'tipo_linea_base' => 'La línea base de '.mb_strtolower($tipo->etiqueta()).' todavía no está aprobada: no hay nada que cambiar.',
+                FaseDeTrabajo::ERROR => "La línea base de {$nombre} todavía no está aprobada: no hay nada que cambiar.",
+            ]);
+        }
+
+        // Una sola solicitud pendiente por línea base: si hubiera dos sobre la misma versión,
+        // aprobar la segunda borraría sin aviso lo que trajo la primera.
+        if ($proyecto->solicitudesCambio()->where('tipo_linea_base', $tipo->value)->where('estado', EstadoSolicitudCambio::Propuesta->value)->exists()) {
+            throw ValidationException::withMessages([
+                FaseDeTrabajo::ERROR => "Ya hay una solicitud de cambio pendiente sobre la línea base de {$nombre}: hay que decidirla antes de proponer otra.",
             ]);
         }
 
@@ -107,19 +118,16 @@ final class ControlDeCambios
     {
         $this->asegurarDecision($aprobador, $proyecto);
         $this->decidir($aprobador, $solicitud, EstadoSolicitudCambio::Aprobada, null);
-
         $tipo = $solicitud->tipo_linea_base;
         $anterior = LineaBase::vigenteDe($proyecto->id, $tipo);
-        $nueva = $proyecto->lineasBase()->create([
-            'tipo' => $tipo,
-            'version' => 1 + (int) $proyecto->lineasBase()->where('tipo', $tipo->value)->max('version'),
-            'vigente' => true,
-            'fecha_aprobacion' => CarbonImmutable::now(),
-            'solicitud_cambio_id' => $solicitud->id,
-            'snapshot' => $solicitud->snapshot_propuesto,
-        ]);
-        $anterior?->update(['vigente' => false]);
-        $solicitud->update(['linea_base_id' => $nueva->id]);
+
+        try {
+            $nueva = $this->versionSiguiente($proyecto, $solicitud);
+        } catch (Throwable $error) {
+            $this->deshacerAprobacion($solicitud);
+
+            throw $error;
+        }
 
         $this->auditoria->registrar(
             AccionAuditoria::AprobacionCambio,
@@ -159,24 +167,52 @@ final class ControlDeCambios
     }
 
     /**
-     * Pasa la solicitud de «propuesta» a la decisión solo si nadie la decidió antes: sin
-     * transacciones (P-09), la actualización condicional evita una doble decisión.
+     * Pasa la solicitud de «propuesta» a la decisión solo si nadie la decidió antes (P-09).
      *
      * @throws ValidationException si ya estaba decidida
      */
     private function decidir(Usuario $aprobador, SolicitudCambio $solicitud, EstadoSolicitudCambio $estado, ?string $motivo): void
     {
-        $decididas = SolicitudCambio::query()
+        $this->fase->transitar($solicitud, [EstadoSolicitudCambio::Propuesta], [
+            'estado' => $estado->value,
+            'resuelta_por' => $aprobador->id,
+            'motivo_rechazo' => $motivo,
+            'fecha_resolucion' => $solicitud->fromDateTime(CarbonImmutable::now()),
+        ], 'Esta solicitud ya se decidió.');
+    }
+
+    /**
+     * Crea la versión siguiente como la vigente, la enlaza con la solicitud y quita la
+     * vigencia a las demás del mismo tipo. Mientras tanto, `LineaBase::vigenteDe` da la más reciente.
+     */
+    private function versionSiguiente(Proyecto $proyecto, SolicitudCambio $solicitud): LineaBase
+    {
+        $tipo = $solicitud->tipo_linea_base;
+        $nueva = $proyecto->lineasBase()->create([
+            'tipo' => $tipo,
+            'version' => 1 + (int) $proyecto->lineasBase()->where('tipo', $tipo->value)->max('version'),
+            'vigente' => true,
+            'fecha_aprobacion' => CarbonImmutable::now(),
+            'solicitud_cambio_id' => $solicitud->id,
+            'snapshot' => $solicitud->snapshot_propuesto,
+        ]);
+        $solicitud->update(['linea_base_id' => $nueva->id]);
+        $proyecto->lineasBase()->where('tipo', $tipo->value)->where('vigente', true)->whereKeyNot($nueva->getKey())->update(['vigente' => false]);
+
+        return $nueva;
+    }
+
+    /**
+     * Si la versión nueva no llegó a crearse, la solicitud vuelve a «propuesta» para que se
+     * pueda decidir otra vez; solo si nadie la enlazó con una versión entretanto.
+     */
+    private function deshacerAprobacion(SolicitudCambio $solicitud): void
+    {
+        SolicitudCambio::query()
             ->whereKey($solicitud->getKey())
-            ->where('estado', EstadoSolicitudCambio::Propuesta->value)
-            ->update(['estado' => $estado->value, 'resuelta_por' => $aprobador->id, 'motivo_rechazo' => $motivo]);
-
-        if ($decididas === 0) {
-            throw ValidationException::withMessages([FaseDeTrabajo::ERROR => 'Esta solicitud ya se decidió.']);
-        }
-
-        $solicitud->refresh();
-        $solicitud->update(['fecha_resolucion' => CarbonImmutable::now()]);
+            ->where('estado', EstadoSolicitudCambio::Aprobada->value)
+            ->whereNull('linea_base_id')
+            ->update(['estado' => EstadoSolicitudCambio::Propuesta->value, 'resuelta_por' => null, 'fecha_resolucion' => null]);
     }
 
     private function completarSiNoQuedan(Usuario $autor, Proyecto $proyecto): void

@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Enums\EstadoSolicitudCambio;
 use App\Enums\TipoLineaBase;
 use App\Models\LineaBase;
 use App\Models\Proyecto;
+use App\Models\SolicitudCambio;
 use App\Models\Usuario;
 use App\Services\ContenidoDeLineaBase;
 use App\Services\ControlDeCambios;
@@ -49,6 +51,13 @@ final class SeguimientoController extends Controller
             'versiones' => $versiones,
             'nombres' => Usuario::query()->whereIn('id', $personas)->pluck('nombre', 'id')->all(),
             'contenidoVigente' => $this->contenidoVigente($versiones),
+            'contenidoPropuesto' => $solicitudes->mapWithKeys(fn (SolicitudCambio $solicitud): array => [
+                $solicitud->id => $this->contenido->aTexto($solicitud->tipo_linea_base, $solicitud->snapshot_propuesto),
+            ])->all(),
+            'tiposConPendiente' => $solicitudes
+                ->filter(fn (SolicitudCambio $solicitud): bool => $solicitud->estado === EstadoSolicitudCambio::Propuesta)
+                ->map(fn (SolicitudCambio $solicitud): string => $solicitud->tipo_linea_base->value)
+                ->unique()->values()->all(),
             'formatos' => collect(TipoLineaBase::cases())->mapWithKeys(fn (TipoLineaBase $tipo): array => [$tipo->value => $this->contenido->formato($tipo)])->all(),
             'riesgos' => $this->riesgos->riesgos($proyecto),
         ]);

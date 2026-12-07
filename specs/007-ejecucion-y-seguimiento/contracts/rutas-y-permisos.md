@@ -42,7 +42,7 @@ Después de cada acción se vuelve a la pantalla de la que viene con un mensaje 
 ## Validación
 
 - Textos de una línea: hasta 200 caracteres.
-- Textos largos (justificación, análisis, resolución, comentario y motivo): hasta 2000.
+- Textos largos (descripción del incidente, justificación, análisis, resolución, comentario y motivo): hasta 2000.
 - `contenido`: hasta 10 000.
 
 | Campo | Regla |
