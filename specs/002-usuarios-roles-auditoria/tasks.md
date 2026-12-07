@@ -21,18 +21,18 @@ description: "Tareas de la spec 002: usuarios, roles, aislamiento y auditoría"
 
 ## Fase 1: Preparación
 
-- [ ] T001 Crear los enumerados `app/Enums/Rol.php`, `app/Enums/RolProyecto.php` y `app/Enums/AccionAuditoria.php` con sus etiquetas en español (data-model.md `Usuario.rol`, `Membresia.rol`, `RegistroAuditoria.accion`)
-- [ ] T002 [P] Crear las traducciones `lang/es/auth.php`, `lang/es/passwords.php` y `lang/es/validation.php` con los nombres de los campos (research R10)
-- [ ] T003 [P] Crear el trait `tests/Concerns/VaciaLaBaseDeDatos.php` y usarlo en `tests/Pest.php` para `Feature`, con la protección de `pmbok_test` (research R7)
+- [x] T001 Crear los enumerados `app/Enums/Rol.php`, `app/Enums/RolProyecto.php` y `app/Enums/AccionAuditoria.php` con sus etiquetas en español (data-model.md `Usuario.rol`, `Membresia.rol`, `RegistroAuditoria.accion`)
+- [x] T002 [P] Crear las traducciones `lang/es/auth.php`, `lang/es/passwords.php` y `lang/es/validation.php` con los nombres de los campos (research R10)
+- [x] T003 [P] Crear el trait `tests/Concerns/VaciaLaBaseDeDatos.php` y usarlo en `tests/Pest.php` para `Feature`, con la protección de `pmbok_test` (research R7)
 
 ## Fase 2: Base común (bloquea las historias)
 
-- [ ] T004 Sustituir `app/Models/User.php` por `app/Models/Usuario.php` (colección `usuarios`, campos de data-model.md `Usuario.*`, mutador del correo, `getEmailForPasswordReset` y `routeNotificationForMail`) y `database/factories/UserFactory.php` por `UsuarioFactory.php` con los estados `superadmin`, `gerente` e `inactivo`; apuntar `config/auth.php` a `Usuario` con `expire` 60 y `throttle` 60 (research R2, R3)
-- [ ] T005 [P] Crear `app/Models/Proyecto.php` y `app/Models/Membresia.php` con sus factorías (data-model.md `Proyecto.*`, `Membresia.*`)
-- [ ] T006 [P] Crear `app/Models/RegistroAuditoria.php` inmutable, sin `updated_at` (data-model.md `RegistroAuditoria.*`)
-- [ ] T007 Crear las migraciones de índices de `database/migrations/` (research R6) y añadir `php artisan migrate --force` a `docker/app/entrypoint.d/20-preparar-laravel.sh`
-- [ ] T008 Prueba de `Auditoria` en `tests/Feature/Auditoria/ServicioAuditoriaTest.php`: autor con sesión y «Sistema», valores, inmutabilidad (debe fallar)
-- [ ] T009 Implementar `app/Services/Auditoria.php` (`registrar`) hasta que T008 pase
+- [x] T004 Sustituir `app/Models/User.php` por `app/Models/Usuario.php` (colección `usuarios`, campos de data-model.md `Usuario.*`, mutador del correo, `getEmailForPasswordReset` y `routeNotificationForMail`) y `database/factories/UserFactory.php` por `UsuarioFactory.php` con los estados `superadmin`, `gerente` e `inactivo`; apuntar `config/auth.php` a `Usuario` con `expire` 60 y `throttle` 60 (research R2, R3)
+- [x] T005 [P] Crear `app/Models/Proyecto.php` y `app/Models/Membresia.php` con sus factorías (data-model.md `Proyecto.*`, `Membresia.*`)
+- [x] T006 [P] Crear `app/Models/RegistroAuditoria.php` inmutable, sin `updated_at` (data-model.md `RegistroAuditoria.*`)
+- [x] T007 Crear las migraciones de índices de `database/migrations/` (research R6) y añadir `php artisan migrate --force` a `docker/app/entrypoint.d/20-preparar-laravel.sh`
+- [x] T008 Prueba de `Auditoria` en `tests/Feature/Auditoria/ServicioAuditoriaTest.php`: autor con sesión y «Sistema», valores, inmutabilidad (debe fallar)
+- [x] T009 Implementar `app/Services/Auditoria.php` (`registrar`) hasta que T008 pase
 - [ ] T010 Layouts mínimos `resources/views/layouts/app.blade.php` e `invitado.blade.php`, `resources/views/errors/403.blade.php` y `resources/views/partials/paginacion.blade.php` (research R10)
 
 **Punto de control**: modelos, índices, auditoría y pantallas base listos.
@@ -47,17 +47,17 @@ description: "Tareas de la spec 002: usuarios, roles, aislamiento y auditoría"
 
 ### Pruebas (antes del código)
 
-- [ ] T011 [P] [US1] `tests/Feature/Auth/IniciarSesionTest.php`: entrada correcta con registro `inicio_sesion` y sesión renovada; mismo error para correo inexistente, contraseña incorrecta y usuario inactivo; correo con mayúsculas y espacios; bloqueo tras 5 fallos; páginas internas redirigen a `sesion.crear`; `guest` redirige a `inicio`
-- [ ] T012 [P] [US1] `tests/Feature/Auth/CerrarSesionTest.php`: cierre con registro `cierre_sesion` y sesión invalidada; usuario desactivado con sesión abierta pierde la sesión (FR-006)
-- [ ] T013 [P] [US1] `tests/Feature/InicioTest.php`: muestra el nombre y los accesos según el rol; `/` redirige a `inicio` (sustituye la prueba de 001 que esperaba `/estado`)
+- [x] T011 [P] [US1] `tests/Feature/Auth/IniciarSesionTest.php`: entrada correcta con registro `inicio_sesion` y sesión renovada; mismo error para correo inexistente, contraseña incorrecta y usuario inactivo; correo con mayúsculas y espacios; bloqueo tras 5 fallos; páginas internas redirigen a `sesion.crear`; `guest` redirige a `inicio`
+- [x] T012 [P] [US1] `tests/Feature/Auth/CerrarSesionTest.php`: cierre con registro `cierre_sesion` y sesión invalidada; usuario desactivado con sesión abierta pierde la sesión (FR-006)
+- [x] T013 [P] [US1] `tests/Feature/InicioTest.php`: muestra el nombre y los accesos según el rol; `/` redirige a `inicio` (sustituye la prueba de 001 que esperaba `/estado`)
 
 ### Implementación
 
-- [ ] T014 [US1] `app/Http/Requests/Auth/IniciarSesionRequest.php` con la limitación de intentos y `app/Http/Controllers/Auth/SesionController.php` (research R1)
-- [ ] T015 [US1] `app/Http/Middleware/AsegurarUsuarioActivo.php` con alias `activo`, redirecciones de `auth` y `guest` en `bootstrap/app.php` (research R12)
-- [ ] T016 [US1] `app/Listeners/RegistrarSesionEnBitacora.php` para `Login`, `Logout` y `PasswordReset` (research R5)
-- [ ] T017 [US1] `app/Http/Controllers/InicioController.php`, vistas `auth/iniciar-sesion.blade.php` e `inicio.blade.php` y rutas de `routes/web.php` (contrato)
-- [ ] T018 [P] [US1] Comando `app/Console/Commands/CrearSuperadmin.php` con su prueba `tests/Feature/Usuarios/CrearSuperadminTest.php` escrita antes (research R9)
+- [x] T014 [US1] `app/Http/Requests/Auth/IniciarSesionRequest.php` con la limitación de intentos y `app/Http/Controllers/Auth/SesionController.php` (research R1)
+- [x] T015 [US1] `app/Http/Middleware/AsegurarUsuarioActivo.php` con alias `activo`, redirecciones de `auth` y `guest` en `bootstrap/app.php` (research R12)
+- [x] T016 [US1] `app/Listeners/RegistrarSesionEnBitacora.php` para `Login`, `Logout` y `PasswordReset` (research R5)
+- [x] T017 [US1] `app/Http/Controllers/InicioController.php`, vistas `auth/iniciar-sesion.blade.php` e `inicio.blade.php` y rutas de `routes/web.php` (contrato)
+- [x] T018 [P] [US1] Comando `app/Console/Commands/CrearSuperadmin.php` con su prueba `tests/Feature/Usuarios/CrearSuperadminTest.php` escrita antes (research R9)
 
 **Punto de control**: se entra, se sale y el primer Superadmin se crea desde la consola.
 
@@ -114,12 +114,12 @@ description: "Tareas de la spec 002: usuarios, roles, aislamiento y auditoría"
 
 ### Pruebas (antes del código)
 
-- [ ] T030 [P] [US4] `tests/Feature/Auth/RecuperarContrasenaTest.php`: envío al usuario activo; misma respuesta y sin envío para correo inexistente o inactivo; un envío por minuto; restablecimiento correcto con registro `restablecimiento_contrasena` y entrada con la nueva; enlace caducado a los 61 minutos; enlace usado dos veces; contraseña corta o sin confirmar
+- [x] T030 [P] [US4] `tests/Feature/Auth/RecuperarContrasenaTest.php`: envío al usuario activo; misma respuesta y sin envío para correo inexistente o inactivo; un envío por minuto; restablecimiento correcto con registro `restablecimiento_contrasena` y entrada con la nueva; enlace caducado a los 61 minutos; enlace usado dos veces; contraseña corta o sin confirmar
 
 ### Implementación
 
-- [ ] T031 [US4] `app/Http/Requests/Auth/EnviarEnlaceRequest.php`, `RestablecerContrasenaRequest.php` y los controladores `RecuperacionContrasenaController` y `RestablecimientoContrasenaController`
-- [ ] T032 [US4] Vistas `auth/recuperar-contrasena.blade.php` y `auth/restablecer-contrasena.blade.php` y rutas `contrasena.*`
+- [x] T031 [US4] `app/Http/Requests/Auth/EnviarEnlaceRequest.php`, `RestablecerContrasenaRequest.php` y los controladores `RecuperacionContrasenaController` y `RestablecimientoContrasenaController`
+- [x] T032 [US4] Vistas `auth/recuperar-contrasena.blade.php` y `auth/restablecer-contrasena.blade.php` y rutas `contrasena.*`
 
 ---
 
