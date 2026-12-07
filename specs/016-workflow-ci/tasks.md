@@ -40,7 +40,14 @@ Formato: `[ID] [P?] [Historia] Descripción`. `[P]`: puede hacerse en paralelo (
 
 - [x] T016 Revisar el YAML final con actionlint y la guía rápida de punta a punta.
 - [x] T017 Limpiar los contenedores, la red y el volumen de la verificación local.
-- [ ] T018 Anotar lo pendiente en GitHub (run en `gh run list`, comentario, check en rojo, push a `main`) y lo que depende de la 015 y de Ricardo.
+- [x] T018 Anotar lo pendiente en GitHub (run en `gh run list`, comentario, check en rojo, push a `main`) y lo que depende de la 015 y de Ricardo.
+
+## Verificación en GitHub (2026-12-07)
+
+- **Ejecución en `gh run list` y comentario automático en PR:** verificado en el PR #32 (ejecución `47905500236`, 220 tests, 98.9 % de cobertura, Quality Gate `OK` y comentario automático publicado) y en ejecuciones posteriores como el PR #38 (`47934516295`).
+- **Push a `main`:** verificado tras fusionar PRs hacia `main` (por ejemplo, ejecución `47933416322` al fusionar el PR #35), ejecutando la cadena completa sin publicar comentario.
+- **Dependencia de la 015:** SonarQube en Compose quedó cubierto al fusionarse el PR #33.
+- **Pendiente de Ricardo / demo (`plan.md` §9.3 y §11.1):** activar la protección de rama en `main` exigiendo el check `CI / Análisis estático, tests y SonarQube`, y preparar el PR de demostración con un test roto para mostrar el check en rojo.
 
 ## Dependencias
 
