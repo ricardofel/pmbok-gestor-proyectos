@@ -66,6 +66,8 @@ La constitución fija los principios que **todas** las specs y los planes deben 
 
 El trabajo se ordena por **niveles** y por **dependencias**, no por fechas. Los niveles son **orden de trabajo, no descarte**: se implementa todo lo que está en la arquitectura de `docs/`. Si falta tiempo, se sacrifica de abajo hacia arriba (sección 3.6).
 
+> **Recorte del 2026-12-07:** la sección 3.7 manda sobre las olas (3.3), la factibilidad (3.5), lo que cae primero (3.6), las fichas (7.2) y el reparto (7.3).
+
 ### 3.1 Niveles
 
 | Nivel | Qué entra | Specs |
@@ -198,6 +200,60 @@ Si falta tiempo, se sacrifica en este orden (lo primero de la lista cae primero)
 6. **Dentro del Nivel 1**, lo que la propuesta P2 deja al final.
 
 **No caen nunca:** el recorrido principal, 015 y 016.
+
+### 3.7 Recorte del 2026-12-07 (manda sobre 3.3, 3.5, 3.6, 7.2 y 7.3)
+
+**Por qué.** Hay que terminar hoy, y la cadena de fases (004 → 006 → 007 → 008 → 009) va en serie: no se puede repartir entre dos personas. Para que quepa se aplican las propuestas P1, P2 y P3 de la sección 3.5 y se quitan las specs que no salen en la demo ni en los criterios de aceptación de `prompt.md` §8. Lo propone Erick. Cambia el reparto de Daniel y de Ricardo: lo confirman al revisar el PR de este cambio.
+
+**Lo hecho no cambia.** Siguen igual `main` (001, 002, 003, 005, 015 y 016), la 011 (PR #34), la 017 y la arquitectura de `docs/`: el recorte no toca `docs/arquitectura.json` ni los diagramas.
+
+**Specs que quedan**
+
+| Spec | Une | Entra | No entra | Quién | Depende de |
+|---|---|---|---|---|---|
+| **020 · Modelo de datos de las fases** (nueva, S) | P1 | Los modelos, enumerados e índices de las clases de Inicio a Cierre, tal como los reparte ADR-002: embebidos en `proyectos` (acta, interesados, plan con la RACI, informe final) y colecciones propias (`lineas_base`, `tareas`, `registros_horas`, `incidentes`, `entregables`, `solicitudes_cambio`, `riesgos`, `lecciones`, `cortes_evm`). Con sus fábricas para las pruebas. Sin pantallas. | Reglas de negocio y pantallas, que son de cada fase. | Erick | 003 |
+| **004 · Inicio y Planificación** (M) | 004 y 006 | Acta de constitución con aprobación del sponsor; interesados con poder e interés; enfoque de desarrollo; EDT o backlog como lista; cronograma con hitos como tabla; presupuesto por partidas; matriz RACI como tabla; riesgos con probabilidad, impacto y severidad; plan de comunicaciones y criterios de calidad como texto; propuesta y aprobación de las líneas base. Marca los entregables obligatorios de las dos fases. | La vista Gantt (ya era Nivel 3). | Daniel | 020 y 017 |
+| **007 · Ejecución y Seguimiento** (M) | 007 y 008 | Tareas con responsable, estado y avance en un Kanban con botones; horas y costos reales; incidentes; entregables con la conformidad del cliente; valor ganado (PV, EV, AC, CPI, SPI, EAC) con semáforos frente a la línea base; solicitudes de cambio con aprobación que crean una versión nueva de la línea base y quedan en la bitácora; seguimiento de riesgos como cambio de estado. | Arrastrar tarjetas en el Kanban. | Erick | 020 y 017 |
+| **009 · Cierre** (S) | - | Aceptación formal de los entregables; informe final frente a la línea base (alcance, plazo, costo y calidad); lecciones aprendidas; archivo en solo lectura. | - | Daniel | 020; el informe usa el valor ganado de 007 |
+| **010 · CMI completo** (M, reducida) | - | Las 4 perspectivas con los indicadores que salen de las specs anteriores (CPI, SPI, EAC frente a BAC, entregables aceptados, incidentes abiertos, riesgos altos abiertos, solicitudes de cambio, lecciones aprendidas, rotación del equipo y los de la 005); metas y umbrales configurables por el Superadmin (CU-06); ranking de salud; presupuesto total frente al ejecutado; exportación a PDF (CU-32). La tendencia sale de los cortes de valor ganado. | El registro manual de la satisfacción del sponsor y la capacitación (así no cambia la arquitectura), la medición diaria y el Excel. | Erick | 007 (y 004 y 009 para sus indicadores) |
+| **013 · Datos de demostración y entrega** (M) | 013 | 1 Superadmin, 3 gerentes y 5 proyectos en distintas fases y estados de salud; README; guía breve por rol. | La guía larga. | Ricardo | 004, 007 y 009 |
+
+Las specs 004 y 007 unen dos fichas cada una, pero solo con la versión de la demo (P2), así que siguen siendo pequeñas (constitución, principio VIII). Cada una hace sus pantallas con los componentes de la 017.
+
+**Se quitan**
+
+| Spec | Qué pasa |
+|---|---|
+| 012 Auditoría WCAG 2.2 AA | La base visual de la 017 ya cubre teclado, foco y contraste. Si sobra tiempo al final, una pasada automática corta. |
+| 014 Despliegue al entorno objetivo | Era Nivel 3 (sección 3.6). |
+| 018 Pantallas de la demo | Cada spec de fase hace sus pantallas. |
+| 019 Alertas | Era lo siguiente en caer (sección 3.6). |
+
+**Ciclo de Spec Kit ligero (P3).** `specify → plan → tasks → implement`, sin `clarify` ni `analyze`. No cambia lo que exige la constitución: pruebas antes que el código, cobertura de al menos un 80 % y el Quality Gate de SonarQube en verde. Si se recortan pruebas, el PR no se puede fusionar.
+
+**Orden y reparto para hoy**
+
+| Paso | Erick | Daniel | Ricardo |
+|---|---|---|---|
+| 1 | 020 Modelo de datos (~1 h) y fusionar la 011 (#34) | Terminar y fusionar la 017 (~1 h) | Revisar los PR |
+| 2 | 007 Ejecución y Seguimiento (~3 h) | 004 Inicio y Planificación (~2,5 h) | Revisar los PR |
+| 3 | 010 CMI completo reducida (~2 h) | 009 Cierre (~1 h) | 013 Datos de demostración y entrega (~1,5 h) |
+
+Ramas: `feat/020-modelo-de-datos`, `feat/004-inicio-y-planificacion`, `feat/007-ejecucion-y-seguimiento`, `feat/009-fase-cierre`, `feat/010-cmi-completo` y `feat/013-integracion-y-demo` (ya existe).
+
+**Si algo se retrasa, cae en este orden:** el PDF de la 010, el ranking de salud, la configuración de umbrales (queda el CMI de la 005) y la guía por rol de la 013.
+
+**Lo que se pierde frente a `prompt.md`:** la revisión WCAG 2.2 AA (§8), el despliegue a producción con alertas (§7), la vista Gantt, la exportación a Excel y arrastrar tarjetas en el Kanban. Se dice en la defensa como alcance pendiente.
+
+**Coordinación**
+- **013 (PR #26):** las tareas que esperaban a la 018 pasan a esperar a 004, 007 y 009.
+- **Issues:**
+  - #16 (012), #18 (014), #22 (018) y #23 (019) se cierran como fuera de alcance.
+  - #8 y #10 pasan a la nueva 004, y #11 y #12 a la nueva 007.
+  - Se abre uno para la 020.
+
+  Se hace al fusionar este cambio.
+- **010:** la spec de la rama `feat/010-cmi-completo` (dos PR y registro manual) se rehace con este alcance.
 
 ---
 
@@ -449,6 +505,8 @@ Ricardo ya hizo toda la arquitectura, así que su carga en las specs es ligera:
 - La documentación de `docs/` (README e INDICE) y la organización del repositorio.
 
 ### 7.2 Fichas
+
+> Las fichas de 004, 006, 007, 008, 009, 010, 012, 013, 014, 018 y 019 quedan modificadas por el recorte del 2026-12-07 (sección 3.7).
 
 #### 000 · Constitución y preparación de Spec Kit (S · Ricardo)
 - **Nivel:** 1.
@@ -734,6 +792,8 @@ Ricardo ya hizo toda la arquitectura, así que su carga en las specs es ligera:
 - **Dependencias:** 011, 015.
 
 ### 7.3 Reparto
+
+> El reparto vigente es el de la sección 3.7 (recorte del 2026-12-07). Esta tabla queda como referencia del reparto original.
 
 El reparto aprovecha las olas de la sección 3.3: Daniel hace la infraestructura, el CI y la base visual mientras espera a que Erick termine 003, y después recorre las fases; Erick hace la plataforma, la observabilidad, los cuadros de mando y el pulido de la demo.
 
