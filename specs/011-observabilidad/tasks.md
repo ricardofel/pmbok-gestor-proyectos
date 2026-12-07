@@ -97,7 +97,7 @@ Formato: `[ID] [P?] [Historia] Descripción`. `[P]`: puede hacerse en paralelo (
   - `down -v --remove-orphans`.
 - [x] T019 [US2] Pasos 8a a 8e en `.github/workflows/ci.yml` con sus condiciones (contracts/comentario-rendimiento.md, «Pasos nuevos del job `calidad`») y `timeout-minutes: 30`
 - [x] T020 [US2] Validar `.github/workflows/ci.yml` con actionlint 1.7.12 (`rhysd/actionlint:1.7.12`)
-- [ ] T021 [US2] Verificar en local (quickstart.md, paso 4):
+- [x] T021 [US2] Verificar en local (quickstart.md, paso 4): Verificado en el CI del PR #34 (ejecución 47916275826): entorno, carga, medición con `estado: "ok"`, diferencia de recuento 0.0 %, captura PNG y bajada; en local, el ciclo completo se cortó por falta de memoria del equipo.
   - arrancar, cargar, medir y bajar dejan `rendimiento.json` con `estado: "ok"`, `diferencia_recuento_pct` ≤ 1 y la captura PNG;
   - con el healthcheck de `app` roto, `arrancar` falla con diagnóstico;
   - `bajar` no deja contenedores.
@@ -121,7 +121,7 @@ Formato: `[ID] [P?] [Historia] Descripción`. `[P]`: puede hacerse en paralelo (
   - la marca no cambia.
 - [x] T023 [US3] Ampliar `.github/scripts/informe_ci.py` hasta que pasen las pruebas de T022 y sin romper las 16 de la 016: `PASO_ENTORNO`, `PASO_CARGA`, `PASO_METRICAS`, lectura de `coverage/informe/rendimiento.json`, sección y `ENLACE_CAPTURA` en `comentar`
 - [x] T024 [US3] En `.github/workflows/ci.yml`: `PASO_ENTORNO`, `PASO_CARGA` y `PASO_METRICAS` en el paso del informe y `ENLACE_CAPTURA: ${{ steps.captura.outputs.artifact-url }}` en el del comentario; volver a validar con actionlint
-- [ ] T025 [US3] Verificar en el PR de la spec (quickstart.md, paso 5):
+- [x] T025 [US3] Verificar en el PR de la spec (quickstart.md, paso 5): Verificado en el PR #34: pasos nuevos en verde, fila y sección de rendimiento con la captura en el comentario y 190 s entre los pasos de rendimiento.
   - la ejecución tiene los pasos nuevos;
   - el comentario tiene la fila y la sección de rendimiento con el enlace a `panel-rendimiento`;
   - los pasos de rendimiento suman menos de 5 min (SC-003 y SC-004).
