@@ -1,0 +1,52 @@
+# Entorno local (diagrama «Entorno local con Docker Compose» de docs/arquitectura.json).
+# Spec 001: app y mongodb. La spec 015 añade sonarqube, prometheus, grafana y mailpit.
+# Arranque: docker compose up -d   ·   Página de estado: http://localhost:${APP_PORT:-8000}
+name: pmbok-gestor-proyectos
+
+services:
+    app:
+        build:
+            context: ./docker/app
+            args:
+                USER_ID: ${USER_ID:-1000}
+                GROUP_ID: ${GROUP_ID:-1000}
+        image: pmbok-gestor-proyectos/app:dev
+        ports:
+            - "${APP_PORT:-8000}:8080"
+        environment:
+            # Desarrollo: OPcache activo, pero revisa los cambios del código montado en cada petición.
+            PHP_OPCACHE_ENABLE: "1"
+            PHP_OPCACHE_VALIDATE_TIMESTAMPS: "1"
+            PHP_OPCACHE_REVALIDATE_FREQ: "0"
+        volumes:
+            - ./:/var/www/html
+            # vendor/ vive en un volumen de Docker: leerlo desde una carpeta de Windows o macOS
+            # hace que cada petición tarde unos 2 s (spec 001, research R3).
+            - app-vendor:/var/www/html/vendor
+        healthcheck:
+            # El primer arranque instala las dependencias de Composer: le da margen antes de
+            # marcar el contenedor como no sano. La prueba es la de la imagen base.
+            start_period: 5m
+        depends_on:
+            mongodb:
+                condition: service_healthy
+        restart: unless-stopped
+
+    mongodb:
+        image: mongo:8.0.38
+        ports:
+            # Solo accesible desde este equipo: sin autenticación en local (research R4 de la spec 001).
+            - "127.0.0.1:${MONGODB_PORT:-27017}:27017"
+        volumes:
+            - mongodb-datos:/data/db
+        healthcheck:
+            test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+            interval: 5s
+            timeout: 5s
+            retries: 20
+            start_period: 10s
+        restart: unless-stopped
+
+volumes:
+    app-vendor:
+    mongodb-datos:
