@@ -944,8 +944,8 @@ Para explicar con honestidad al profesor qué está hecho. **Diseñado** indica 
 | CU-25 Proponer solicitud de cambio | 008 | 1 | casos de uso | sí (007) | sí |
 | CU-26 Aprobar solicitud de cambio | 008 | 1 | casos de uso y secuencia BCE | sí (007): al aprobar nace la versión siguiente de la línea base | sí |
 | CU-27 Registrar lecciones aprendidas | 008 | 1 | casos de uso | no | no |
-| CU-28 Cerrar proyecto | 009 | 1 | casos de uso y secuencia BCE | no | sí |
-| CU-29 Generar informe final | 009 | 1 | casos de uso | no | sí |
+| CU-28 Cerrar proyecto | 009 | 1 | casos de uso y secuencia BCE | sí (009) | sí |
+| CU-29 Generar informe final | 009 | 1 | casos de uso | sí (009) | sí |
 | CU-30 Consultar CMI de proyecto | 005, 010 | 1 | casos de uso y secuencia BCE | sí (005 y 010): fase, días, entregables y salud; las 4 perspectivas con CPI, SPI, EAC, VAC, entregables, incidentes, cambios, riesgos y lecciones | sí |
 | CU-31 Consultar CMI de portafolio | 005, 010 | 1 | casos de uso | sí (005 y 010): por fase, por gerente, por salud, alertas, ranking de salud y presupuesto total frente al ejecutado | sí |
 | CU-32 Exportar cuadro de mando | 010 | 2 | casos de uso | sí (010): PDF con la impresión del navegador; sin Excel | no |
