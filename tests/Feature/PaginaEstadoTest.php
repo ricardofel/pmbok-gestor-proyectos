@@ -50,8 +50,19 @@ it('no muestra la cadena de conexión, el servidor ni detalles internos', functi
     'base de datos caída' => true,
 ]);
 
-it('pide que no se guarde en caché, porque comprueba en cada petición', function () {
+it('pide que no se guarde en caché, porque comprueba en cada petición', function (bool $caida) {
+    if ($caida) {
+        simularMongoDbCaido();
+    }
+
     expect(get('/estado')->headers->get('Cache-Control'))->toContain('no-store');
+})->with([
+    'base de datos disponible' => false,
+    'base de datos caída' => true,
+]);
+
+it('no abre sesión ni fija cookies, para que las comprobaciones automáticas no acumulen sesiones', function () {
+    get('/estado')->assertOk()->assertHeaderMissing('Set-Cookie');
 });
 
 it('muestra la hora de la comprobación', function () {

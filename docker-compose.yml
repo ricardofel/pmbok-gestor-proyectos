@@ -12,7 +12,8 @@ services:
                 GROUP_ID: ${GROUP_ID:-1000}
         image: pmbok-gestor-proyectos/app:dev
         ports:
-            - "${APP_PORT:-8000}:8080"
+            # Solo accesible desde este equipo: con APP_DEBUG=true, un error mostraría trazas a la red.
+            - "127.0.0.1:${APP_PORT:-8000}:8080"
         environment:
             # Desarrollo: OPcache activo, pero revisa los cambios del código montado en cada petición.
             PHP_OPCACHE_ENABLE: "1"

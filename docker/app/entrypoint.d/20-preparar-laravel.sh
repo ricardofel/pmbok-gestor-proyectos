@@ -12,6 +12,13 @@ if [ ! -f artisan ]; then
     exit 0
 fi
 
+if [ ! -w . ] || [ ! -w storage ]; then
+    echo "preparar-laravel: el usuario del contenedor (UID $(id -u)) no puede escribir en el código montado." >&2
+    echo "preparar-laravel: en Linux, copia .env.example a .env, pon tu UID y GID en USER_ID y GROUP_ID" >&2
+    echo "preparar-laravel: (id -u, id -g) y vuelve a arrancar con: docker compose up -d --build" >&2
+    exit 1
+fi
+
 if [ ! -f .env ]; then
     cp .env.example .env
     echo "preparar-laravel: .env creado a partir de .env.example."
@@ -19,7 +26,10 @@ fi
 
 if [ ! -f vendor/autoload.php ] || [ composer.lock -nt vendor/composer/installed.json ]; then
     echo "preparar-laravel: instalando las dependencias de Composer..."
-    composer install --no-interaction --no-progress --prefer-dist
+    if ! composer install --no-interaction --no-progress --prefer-dist; then
+        echo "preparar-laravel: no se pudieron instalar las dependencias. El primer arranque necesita internet." >&2
+        exit 1
+    fi
 fi
 
 if ! grep -q '^APP_KEY=base64:' .env; then
