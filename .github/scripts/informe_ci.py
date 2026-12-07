@@ -59,6 +59,9 @@ TEXTO_QG = {
 NOMBRE_METRICA = {
     "coverage": "Cobertura",
     "new_coverage": "Cobertura del código nuevo",
+    "new_violations": "Incidencias nuevas",
+    "new_duplicated_lines_density": "Líneas duplicadas en código nuevo (%)",
+    "new_security_hotspots_reviewed": "Puntos críticos revisados en código nuevo (%)",
     "software_quality_reliability_rating": "Fiabilidad (calificación)",
     "software_quality_security_rating": "Seguridad (calificación)",
     "software_quality_maintainability_rating": "Mantenibilidad (calificación)",

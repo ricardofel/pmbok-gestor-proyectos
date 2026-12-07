@@ -98,6 +98,21 @@ api_post "$ADMIN" /api/qualitygates/select \
     --data-urlencode "gateName=${GATE}" --data-urlencode "projectKey=${SONAR_PROYECTO}" >/dev/null \
     || fallar "no se pudo asignar el Quality Gate al proyecto"
 
+# «UP» solo dice que la web responde: el análisis también necesita Elasticsearch y el Compute
+# Engine. En local, un análisis lanzado con Elasticsearch aún inestable falló una vez.
+esperar_salud() {
+    local limite=$((SECONDS + SONAR_ESPERA_S)) salud=""
+    while [ "$SECONDS" -lt "$limite" ]; do
+        salud="$(curl --silent --max-time 5 --user "$ADMIN" "${SONAR_HOST_URL}/api/system/health" || true)"
+        if printf '%s' "$salud" | grep -q '"health":"GREEN"'; then
+            return 0
+        fi
+        sleep "$INTERVALO_S"
+    done
+    fallar "SonarQube no llegó a salud GREEN en ${SONAR_ESPERA_S} s. Último estado: ${salud:-sin respuesta}"
+}
+esperar_salud
+
 if [ -n "${GITHUB_ENV:-}" ]; then
     echo "SONAR_TOKEN=${TOKEN}" >>"$GITHUB_ENV"
 else

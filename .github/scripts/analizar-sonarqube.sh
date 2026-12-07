@@ -4,7 +4,8 @@
 # Quality Gate no se aprueba o si se supera SONAR_ESPERA_QG_S (ADR-008).
 #
 # El código se monta en el contenedor en la misma ruta que tiene fuera (RUTA_EN_CONTENEDOR, por
-# defecto el directorio actual) para que las rutas absolutas del Clover de PCOV coincidan.
+# defecto el directorio actual) para que las rutas absolutas del Clover de PCOV coincidan. La imagen
+# ya escribe su directorio de trabajo en /tmp, así que no necesita permisos sobre el código.
 #
 # Variables: SONAR_HOST_URL (por defecto http://localhost:9000), SONAR_TOKEN (obligatoria),
 #            DOCKER_NETWORK (por defecto host), RUTA_EN_CONTENEDOR, SONAR_ESPERA_QG_S (300).
@@ -35,6 +36,5 @@ MSYS_NO_PATHCONV=1 docker run --rm \
     --env SONAR_TOKEN \
     "$IMAGEN_ESCANER" \
     -Dsonar.projectBaseDir="$RUTA_EN_CONTENEDOR" \
-    -Dsonar.working.directory=/tmp/scannerwork \
     -Dsonar.qualitygate.wait=true \
     -Dsonar.qualitygate.timeout="$SONAR_ESPERA_QG_S"
