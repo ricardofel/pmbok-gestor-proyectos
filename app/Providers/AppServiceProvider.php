@@ -23,5 +23,6 @@ class AppServiceProvider extends ServiceProvider
     {
         // Entregables obligatorios de cada fase (spec 003, CU-05).
         Gate::define('configurar-fases', fn (Usuario $usuario): bool => $usuario->esSuperadmin());
+        Gate::define('ver-cmi-portafolio', fn (Usuario $usuario): bool => $usuario->esSuperadmin());
     }
 }

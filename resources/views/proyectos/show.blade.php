@@ -5,6 +5,9 @@
 @section('contenido')
     <div class="acciones">
         <h1>{{ $proyecto->nombre }}</h1>
+        @can('verCmi', $proyecto)
+            <a class="boton boton--secundario" href="{{ route('proyectos.cmi', $proyecto) }}">Cuadro de mando</a>
+        @endcan
         @can('administrar', $proyecto)
             <a class="boton boton--secundario" href="{{ route('proyectos.edit', $proyecto) }}">Editar nombre y gerente</a>
         @endcan

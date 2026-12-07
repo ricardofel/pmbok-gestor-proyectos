@@ -848,7 +848,7 @@ El repositorio es público, y con el plan gratuito de GitHub la protección de r
 
 ## 10. Estado de implementación
 
-Para explicar con honestidad al profesor qué está hecho. **Diseñado** indica dónde está en `docs/`; **Implementado** se actualiza en cada PR (sección 8); **En la demo** indica si sale en el guion de la sección 11. Con la spec 001 está la base: Laravel 13 y MongoDB en Docker Compose, la página de estado y las herramientas de calidad en local. Con la spec 002, el acceso: sesión, recuperación de contraseña, gestión de usuarios, aislamiento por proyecto (Policies) y bitácora de auditoría. Con la spec 003, el portafolio, el equipo de cada proyecto y el motor de fases con aprobación.
+Para explicar con honestidad al profesor qué está hecho. **Diseñado** indica dónde está en `docs/`; **Implementado** se actualiza en cada PR (sección 8); **En la demo** indica si sale en el guion de la sección 11. Con la spec 001 está la base: Laravel 13 y MongoDB en Docker Compose, la página de estado y las herramientas de calidad en local. Con la spec 002, el acceso: sesión, recuperación de contraseña, gestión de usuarios, aislamiento por proyecto (Policies) y bitácora de auditoría. Con la spec 003, el portafolio, el equipo de cada proyecto y el motor de fases con aprobación. Con la spec 005, el CMI básico de proyecto y de portafolio.
 
 **Casos de uso**
 
@@ -886,8 +886,8 @@ Para explicar con honestidad al profesor qué está hecho. **Diseñado** indica 
 | CU-27 Registrar lecciones aprendidas | 008 | 1 | casos de uso | no | no |
 | CU-28 Cerrar proyecto | 009 | 1 | casos de uso y secuencia BCE | no | sí |
 | CU-29 Generar informe final | 009 | 1 | casos de uso | no | sí |
-| CU-30 Consultar CMI de proyecto | 005, 010 | 1 | casos de uso y secuencia BCE | no | sí |
-| CU-31 Consultar CMI de portafolio | 005, 010 | 1 | casos de uso | no | sí |
+| CU-30 Consultar CMI de proyecto | 005, 010 | 1 | casos de uso y secuencia BCE | parcial (005): fase, días en la fase, entregables y semáforo de salud; las 4 perspectivas son de la 010 | sí |
+| CU-31 Consultar CMI de portafolio | 005, 010 | 1 | casos de uso | parcial (005): por fase, por gerente, por salud y alertas; ranking y presupuesto son de la 010 | sí |
 | CU-32 Exportar cuadro de mando | 010 | 2 | casos de uso | no | no |
 | CU-33 Verificar Pull Request | 016, 011 | 2 | casos de uso y secuencia BCE | no | sí |
 | CU-34 Evaluar Quality Gate | 016 | 2 | casos de uso | no | sí |
@@ -901,7 +901,7 @@ Para explicar con honestidad al profesor qué está hecho. **Diseñado** indica 
 | Componente | Spec | Nivel | Diseñado | Implementado | En la demo |
 |---|---|---|---|---|---|
 | Vistas Blade (`vistas-blade`) | 017, 018 | 1 | componentes y despliegue | página de estado (001); acceso, usuarios y bitácora con layouts mínimos (002) | sí |
-| Gráficas del CMI (`graficas-cmi`) | 005 | 1 | componentes y despliegue | no | sí |
+| Gráficas del CMI (`graficas-cmi`) | 005 | 1 | componentes y despliegue | parcial (005): barras en HTML y CSS con la cifra en texto; Chart.js cuando la 017 traiga Vite | sí |
 | Tablero Kanban (`tablero-kanban`) | 007 | 1 | componentes y despliegue | no | sí |
 | Diagrama de Gantt (`diagrama-gantt`) | 006 (Nivel 3) | 3 | componentes y despliegue | no | no |
 | Controladores (`controladores`) | 001 | 1 | componentes y despliegue | `EstadoController` (001); sesión, contraseña, inicio, usuarios, bitácora y ficha mínima de proyecto (002) | sí |
@@ -910,7 +910,7 @@ Para explicar con honestidad al profesor qué está hecho. **Diseñado** indica 
 | Policies y Gates (`policies`) | 002 | 1 | componentes y despliegue | sí (002): `ProyectoPolicy` (matriz de ADR-003), `UsuarioPolicy` y `RegistroAuditoriaPolicy` | sí |
 | Servicio de fases (`svc-fases`) | 003 | 1 | componentes y despliegue | sí (003): `App\Services\Fases` (proponer, aprobar, rechazar, marcar entregables) | sí |
 | Servicio de EVM (`svc-evm`) | 008 | 1 | componentes y despliegue | no | sí |
-| Servicio de indicadores (`svc-indicadores`) | 005 | 1 | componentes y despliegue | no | sí |
+| Servicio de indicadores (`svc-indicadores`) | 005 | 1 | componentes y despliegue | sí (005): `App\Services\Indicadores` con umbrales en `config/indicadores.php` | sí |
 | Servicio de líneas base y cambios (`svc-lineas-base`) | 006 | 1 | componentes y despliegue | no | sí |
 | Servicio de auditoría (`svc-auditoria`) | 002 | 1 | componentes y despliegue | sí (002): `Auditoria::registrar` y `consultar` | sí |
 | Servicio de exportación (`svc-exportacion`) | 010 | 2 | componentes y despliegue | no | no |

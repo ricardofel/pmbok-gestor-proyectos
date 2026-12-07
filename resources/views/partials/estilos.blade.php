@@ -39,4 +39,18 @@
     .filtros .campo { margin: 0; }
     .paginacion { display: flex; gap: 1rem; align-items: center; margin-top: 1rem; }
     .inactivo { color: #6b7280; }
+    .semaforo { font-weight: 600; white-space: nowrap; }
+    .semaforo--verde { color: #166534; }
+    .semaforo--amarillo { color: #854d0e; }
+    .semaforo--rojo { color: #991b1b; }
+    .barra { display: inline-block; width: 10rem; max-width: 50%; height: 0.75rem; margin-right: 0.5rem; vertical-align: middle; background: #e5e7eb; border-radius: 999px; overflow: hidden; }
+    .barra > span { display: block; height: 100%; background: #2563eb; }
+    .barra > .barra--verde { background: #16a34a; }
+    .barra > .barra--amarillo { background: #ca8a04; }
+    .barra > .barra--rojo { background: #dc2626; }
+    .cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 1rem; margin: 0 0 1.5rem; }
+    .cifras div { background: #fff; border: 1px solid #d1d5db; border-radius: 0.75rem; padding: 1rem; }
+    .cifras dt { color: #4b5563; }
+    .cifras dd { margin: 0; font-size: 1.75rem; font-weight: 700; }
+    .rejilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem; }
 </style>
