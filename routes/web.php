@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\RecuperacionContrasenaController;
 use App\Http\Controllers\Auth\RestablecimientoContrasenaController;
 use App\Http\Controllers\Auth\SesionController;
 use App\Http\Controllers\AvanceDeFaseController;
+use App\Http\Controllers\CierreDelProyectoController;
 use App\Http\Controllers\CmiController;
 use App\Http\Controllers\EstadoController;
 use App\Http\Controllers\InicioController;
@@ -62,6 +63,15 @@ Route::middleware(['auth', 'activo'])->group(function (): void {
     Route::post('/proyectos/{proyecto}/miembros', [MembresiaController::class, 'store'])->name('proyectos.miembros.store')->can('update', 'proyecto');
     Route::put('/proyectos/{proyecto}/miembros/{membresia}', [MembresiaController::class, 'update'])->name('proyectos.miembros.update')->can('update', 'proyecto');
     Route::delete('/proyectos/{proyecto}/miembros/{membresia}', [MembresiaController::class, 'destroy'])->name('proyectos.miembros.destroy')->can('update', 'proyecto');
+
+    // Spec 009: Fase de Cierre (conformidad, lecciones, informe final y archivo).
+    Route::get('/proyectos/{proyecto}/cierre', [CierreDelProyectoController::class, 'show'])->name('proyectos.cierre.show')->can('view', 'proyecto');
+    Route::post('/proyectos/{proyecto}/cierre/conformidad', [CierreDelProyectoController::class, 'confirmarConformidad'])->name('proyectos.cierre.conformidad')->can('update', 'proyecto');
+    Route::post('/proyectos/{proyecto}/cierre/lecciones', [CierreDelProyectoController::class, 'registrarLeccion'])->name('proyectos.cierre.lecciones.store')->can('update', 'proyecto');
+    Route::delete('/proyectos/{proyecto}/cierre/lecciones/{leccion}', [CierreDelProyectoController::class, 'quitarLeccion'])->name('proyectos.cierre.lecciones.destroy')->can('update', 'proyecto');
+    Route::put('/proyectos/{proyecto}/cierre/informe', [CierreDelProyectoController::class, 'guardarInforme'])->name('proyectos.cierre.informe.guardar')->can('update', 'proyecto');
+    Route::post('/proyectos/{proyecto}/cierre/proponer', [CierreDelProyectoController::class, 'proponerCierre'])->name('proyectos.cierre.proponer')->can('update', 'proyecto');
+    Route::post('/proyectos/{proyecto}/cierre/aprobar', [CierreDelProyectoController::class, 'aprobarCierre'])->name('proyectos.cierre.aprobar')->can('aprobar', 'proyecto');
 
     // Spec 005: cuadro de mando del portafolio (CU-31).
     Route::get('/cmi', [CmiController::class, 'portafolio'])->name('cmi.portafolio')->can('ver-cmi-portafolio');
