@@ -1,6 +1,9 @@
 # Entorno local (diagrama «Entorno local con Docker Compose» de docs/arquitectura.json).
-# Spec 001: app y mongodb. La spec 015 añade sonarqube, prometheus, grafana y mailpit.
-# Arranque: docker compose up -d   ·   Página de estado: http://localhost:${APP_PORT:-8000}
+# Spec 001: app y mongodb. Spec 015: sonarqube, prometheus, grafana y mailpit.
+# La spec 019 añadirá alertmanager con su perfil.
+# Arranque: docker compose up -d   ·   Esperar a que todo esté sano: docker compose up -d --wait
+# Direcciones (solo desde este equipo): app :8000 · SonarQube :9000 · Grafana :3000 ·
+# Prometheus :9090 · Mailpit :8025 (SMTP :1025). Puertos configurables en .env (README).
 name: pmbok-gestor-proyectos
 
 services:
@@ -48,6 +51,110 @@ services:
             start_period: 10s
         restart: unless-stopped
 
+    # Análisis de calidad (nodo sonar-local). Community, la misma edición que en CI (ADR-008).
+    # Tarda de 1 a 3 minutos en estar sano. Credenciales iniciales: admin / admin.
+    sonarqube:
+        image: sonarqube:26.12.0.136340-community
+        ports:
+            - "127.0.0.1:${SONARQUBE_PORT:-9000}:9000"
+        environment:
+            # Docker Desktop con WSL2 trae vm.max_map_count=262144 y el Elasticsearch interno
+            # pide 524288: en un nodo de desarrollo se omiten esas comprobaciones (research R3).
+            SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: "true"
+            SONAR_TELEMETRY_ENABLE: "false"
+        volumes:
+            - sonarqube-datos:/opt/sonarqube/data
+            - sonarqube-extensiones:/opt/sonarqube/extensions
+            - sonarqube-registros:/opt/sonarqube/logs
+        healthcheck:
+            test: ["CMD-SHELL", "curl -fsS http://localhost:9000/api/system/status | grep -q '\"status\":\"UP\"'"]
+            interval: 10s
+            timeout: 5s
+            retries: 30
+            start_period: 5m
+        restart: unless-stopped
+
+    # Recolección de métricas por pull (nodo prom-local). Objetivos en docker/prometheus/prometheus.yml.
+    prometheus:
+        image: prom/prometheus:v3.16.0
+        command:
+            - --config.file=/etc/prometheus/prometheus.yml
+            - --storage.tsdb.path=/prometheus
+            - --storage.tsdb.retention.time=15d
+            # Permite recargar la configuración sin reiniciar: POST /-/reload.
+            - --web.enable-lifecycle
+        ports:
+            - "127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"
+        volumes:
+            - ./docker/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+            - prometheus-datos:/prometheus
+        healthcheck:
+            test: ["CMD", "wget", "-qO-", "http://localhost:9090/-/ready"]
+            interval: 10s
+            timeout: 5s
+            retries: 10
+            start_period: 30s
+        restart: unless-stopped
+
+    # Paneles (nodo graf-local). Fuente de datos y carpeta de paneles aprovisionadas desde
+    # docker/grafana/. Credenciales iniciales: GRAFANA_ADMIN_USER / GRAFANA_ADMIN_PASSWORD.
+    grafana:
+        image: grafana/grafana:13.3.2
+        ports:
+            - "127.0.0.1:${GRAFANA_PORT:-3000}:3000"
+        environment:
+            GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+            GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+            # Arranque sin internet: sin complementos preinstalados, sin comprobar
+            # actualizaciones, sin estadísticas ni noticias (research R5).
+            GF_PLUGINS_PREINSTALL_DISABLED: "true"
+            GF_ANALYTICS_REPORTING_ENABLED: "false"
+            GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+            GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+            GF_NEWS_NEWS_FEED_ENABLED: "false"
+        volumes:
+            - ./docker/grafana/provisioning:/etc/grafana/provisioning:ro
+            - ./docker/grafana/dashboards:/var/lib/grafana/dashboards:ro
+            - grafana-datos:/var/lib/grafana
+        healthcheck:
+            test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/health"]
+            interval: 10s
+            timeout: 5s
+            retries: 10
+            start_period: 60s
+        depends_on:
+            prometheus:
+                condition: service_healthy
+        restart: unless-stopped
+
+    # Simulador de correo y de receptor de alertas (decisión D3). La app envía por SMTP a
+    # mailpit:1025; la bandeja está en http://localhost:8025.
+    mailpit:
+        image: axllent/mailpit:v1.34.1
+        ports:
+            - "127.0.0.1:${MAILPIT_WEB_PORT:-8025}:8025"
+            - "127.0.0.1:${MAILPIT_SMTP_PORT:-1025}:1025"
+        environment:
+            MP_DATABASE: /data/mailpit.db
+            MP_MAX_MESSAGES: "500"
+            MP_SMTP_AUTH_ACCEPT_ANY: "true"
+            MP_SMTP_AUTH_ALLOW_INSECURE: "true"
+        volumes:
+            - mailpit-datos:/data
+        healthcheck:
+            test: ["CMD", "/mailpit", "readyz"]
+            interval: 10s
+            timeout: 5s
+            retries: 10
+            start_period: 10s
+        restart: unless-stopped
+
 volumes:
     app-vendor:
     mongodb-datos:
+    sonarqube-datos:
+    sonarqube-extensiones:
+    sonarqube-registros:
+    prometheus-datos:
+    grafana-datos:
+    mailpit-datos:

@@ -64,7 +64,7 @@ Decisiones técnicas de la spec 015. Las etiquetas de imagen se comprobaron el 2
 
   | Servicio | Prueba | Arranque |
   |---|---|---|
-  | `sonarqube` | `wget -qO- http://localhost:9000/api/system/status` contiene `"UP"` | `start_period: 5m` |
+  | `sonarqube` | `curl -fsS http://localhost:9000/api/system/status` (la imagen, Ubuntu, no trae `wget`) contiene `"UP"` | `start_period: 5m` |
   | `prometheus` | `wget -qO- http://localhost:9090/-/ready` | 30 s |
   | `grafana` | `wget -qO- http://localhost:3000/api/health` | 60 s |
   | `mailpit` | `/mailpit readyz` | 10 s |
