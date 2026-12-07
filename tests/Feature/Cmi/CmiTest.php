@@ -236,3 +236,76 @@ describe('pantallas', function () {
         get(route('inicio'))->assertDontSee(route('cmi.portafolio'), false);
     });
 });
+
+describe('casos límite (revisión de código)', function () {
+    it('cuenta días completos: 29 días y 23 horas siguen en verde y 30 exactos pasan a amarillo (R4, SC-003)', function () {
+        $proyecto = proyectoConDias(Fase::Inicio, 0);
+        $fases = $proyecto->fases;
+        $fases[0]['fecha_inicio'] = CarbonImmutable::now('UTC')->subDays(30)->addHour()->toIso8601String();
+        $proyecto->update(['fases' => $fases]);
+
+        $casi = app(Indicadores::class)->deProyecto($proyecto->refresh());
+        $justo = app(Indicadores::class)->deProyecto(proyectoConDias(Fase::Inicio, 30));
+
+        expect([$casi['dias_en_fase'], $casi['salud']])->toBe([29, Semaforo::Verde])
+            ->and([$justo['dias_en_fase'], $justo['salud']])->toBe([30, Semaforo::Amarillo]);
+    });
+
+    it('con dos indicadores del mismo color, el motivo es el de días en la fase (R3)', function () {
+        $cmi = app(Indicadores::class)->deProyecto(proyectoConDias(Fase::Ejecucion, 35, ['Entregable' => true], diasEsperando: 4));
+
+        expect($cmi['salud'])->toBe(Semaforo::Amarillo)
+            ->and($cmi['motivo'])->toBe('Lleva 35 días en Ejecución (amarillo desde 30).');
+    });
+
+    it('ordena las alertas del mismo color por días en la fase, de más a menos', function () {
+        proyectoConDias(Fase::Inicio, 31, atributos: ['nombre' => 'Menos días']);
+        proyectoConDias(Fase::Inicio, 50, atributos: ['nombre' => 'Más días']);
+
+        $nombres = array_map(fn (array $alerta): string => $alerta['proyecto']->nombre, app(Indicadores::class)->dePortafolio()['alertas']);
+
+        expect($nombres)->toBe(['Más días', 'Menos días']);
+    });
+
+    it('agrupa como «Sin asignar» los proyectos cuyo gerente ya no existe, y ordena los nombres con tildes', function () {
+        $alvaro = Usuario::factory()->gerente()->create(['nombre' => 'Álvaro Gerente']);
+        proyectoConDias(Fase::Inicio, 1, atributos: ['gerente_id' => $alvaro->id]);
+        proyectoConDias(Fase::Inicio, 1, atributos: ['gerente_id' => Usuario::factory()->gerente()->create(['nombre' => 'Beatriz Gerente'])->id]);
+        $huerfano = proyectoConDias(Fase::Inicio, 1);
+        $huerfano->gerente?->delete();
+
+        $gerentes = array_column(app(Indicadores::class)->dePortafolio()['por_gerente'], 'gerente');
+
+        expect($gerentes)->toBe(['Álvaro Gerente', 'Beatriz Gerente', 'Sin asignar']);
+    });
+
+    it('cuenta 0 días de espera si falta la fecha de la propuesta', function () {
+        $proyecto = Proyecto::factory()->create(['estado' => EstadoProyecto::PendienteAprobacion]);
+
+        expect(app(Indicadores::class)->deProyecto($proyecto)['dias_esperando'])->toBe(0);
+    });
+
+    it('falla con un mensaje claro si falta un umbral, en vez de poner todo en rojo', function () {
+        config(['indicadores.dias_en_fase' => []]);
+
+        expect(fn () => app(Indicadores::class)->deProyecto(proyectoConDias(Fase::Inicio, 1)))
+            ->toThrow(LogicException::class, 'Falta el umbral «indicadores.dias_en_fase.amarillo»');
+    });
+
+    it('muestra en la pantalla las cifras exactas de cada fila', function () {
+        $ana = Usuario::factory()->gerente()->create(['nombre' => 'Ana Gerente']);
+        foreach ([1, 2, 3] as $i) {
+            proyectoConDias(Fase::Planificacion, 1, atributos: ['nombre' => "Plan {$i}", 'gerente_id' => $ana->id]);
+        }
+        proyectoConDias(Fase::Inicio, 1, atributos: ['nombre' => 'Uno en Inicio', 'gerente_id' => $ana->id]);
+        proyectoConDias(Fase::Inicio, 45, atributos: ['nombre' => 'Otro en Inicio']);
+        iniciarComoSuperadmin();
+
+        $html = preg_replace('/\s+/', ' ', (string) get(route('cmi.portafolio'))->getContent());
+
+        expect($html)->toMatch('#<th scope="row">Inicio</th> <td> <span class="barra"[^>]*>.*?</span></span> 2 </td>#')
+            ->toMatch('#<th scope="row">Planificación</th> <td> <span class="barra"[^>]*>.*?</span></span> 3 </td>#')
+            ->toMatch('#<th scope="row">Ejecución</th> <td> <span class="barra"[^>]*>.*?</span></span> 0 </td>#')
+            ->toMatch('#<th scope="row">Ana Gerente</th> <td> <span class="barra"[^>]*>.*?</span></span> 4 </td> <td>0</td>#');
+    });
+});

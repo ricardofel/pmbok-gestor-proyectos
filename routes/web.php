@@ -62,10 +62,10 @@ Route::middleware(['auth', 'activo'])->group(function (): void {
     Route::put('/proyectos/{proyecto}/miembros/{membresia}', [MembresiaController::class, 'update'])->name('proyectos.miembros.update')->can('update', 'proyecto');
     Route::delete('/proyectos/{proyecto}/miembros/{membresia}', [MembresiaController::class, 'destroy'])->name('proyectos.miembros.destroy')->can('update', 'proyecto');
 
-    // Entregables obligatorios de cada fase: solo el Superadmin.
     // Spec 005: cuadro de mando del portafolio (CU-31).
     Route::get('/cmi', [CmiController::class, 'portafolio'])->name('cmi.portafolio')->can('ver-cmi-portafolio');
 
+    // Entregables obligatorios de cada fase: solo el Superadmin.
     Route::get('/configuracion/fases', [PlantillaFaseController::class, 'index'])->name('configuracion.fases')->can('configurar-fases');
     Route::post('/configuracion/fases/{fase}/entregables', [PlantillaFaseController::class, 'store'])->name('configuracion.fases.entregables.store')->can('configurar-fases');
     Route::delete('/configuracion/fases/{fase}/entregables/{clave}', [PlantillaFaseController::class, 'destroy'])->name('configuracion.fases.entregables.destroy')->can('configurar-fases');

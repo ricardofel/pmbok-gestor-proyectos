@@ -10,6 +10,8 @@ use App\Enums\Semaforo;
 use App\Models\Proyecto;
 use App\Models\Usuario;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Str;
+use LogicException;
 
 /**
  * Indicadores del CMI básico (spec 005, CU-30 y CU-31): se calculan al vuelo a partir
@@ -118,8 +120,8 @@ final class Indicadores
      */
     private function indicador(string $clave, string $nombre, int $valor): array
     {
-        $amarillo = (int) config("indicadores.{$clave}.amarillo");
-        $rojo = (int) config("indicadores.{$clave}.rojo");
+        $amarillo = $this->umbral("indicadores.{$clave}.amarillo");
+        $rojo = $this->umbral("indicadores.{$clave}.rojo");
 
         return [
             'clave' => $clave,
@@ -129,6 +131,22 @@ final class Indicadores
             'rojo' => $rojo,
             'semaforo' => $this->semaforo($valor, $amarillo, $rojo),
         ];
+    }
+
+    /**
+     * Un umbral que falte daría 0 y pondría todo en rojo: mejor fallar claro (spec 010).
+     *
+     * @throws LogicException si el umbral no está configurado como número entero
+     */
+    private function umbral(string $clave): int
+    {
+        $valor = config($clave);
+
+        if (! is_int($valor)) {
+            throw new LogicException("Falta el umbral «{$clave}» en config/indicadores.php.");
+        }
+
+        return $valor;
     }
 
     /**
@@ -226,9 +244,17 @@ final class Indicadores
         }
 
         $filas = array_values($filas);
-        usort($filas, fn (array $a, array $b): int => strcmp($a['gerente'], $b['gerente']));
+        usort($filas, fn (array $a, array $b): int => strcmp($this->paraOrdenar($a['gerente']), $this->paraOrdenar($b['gerente'])));
 
         return $filas;
+    }
+
+    /**
+     * Clave de orden alfabético sin tildes ni mayúsculas («Álvaro» antes que «Beatriz»).
+     */
+    private function paraOrdenar(string $texto): string
+    {
+        return Str::lower(Str::ascii($texto));
     }
 
     /**

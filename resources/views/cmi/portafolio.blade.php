@@ -53,6 +53,7 @@
 
         <section aria-labelledby="por-gerente">
             <h2 id="por-gerente">Proyectos por gerente</h2>
+            <p class="ayuda">Incluye los archivados; solo los que siguen abiertos pueden estar en alerta.</p>
             @php($maximo = max([1, ...array_column($cmi['por_gerente'], 'proyectos')]))
             <table>
                 <thead>

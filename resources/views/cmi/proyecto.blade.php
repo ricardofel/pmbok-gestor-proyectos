@@ -14,7 +14,7 @@
         <div>
             <dt>Fase actual</dt>
             <dd>{{ $proyecto->fase_actual->etiqueta() }}</dd>
-            <p>Fase {{ $proyecto->fase_actual->posicion() + 1 }} de 5</p>
+            <p>Fase {{ $proyecto->fase_actual->posicion() + 1 }} de {{ count(\App\Enums\Fase::cases()) }}</p>
         </div>
         <div>
             <dt>Estado</dt>
