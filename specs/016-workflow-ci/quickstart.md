@@ -2,7 +2,7 @@
 
 ## En local (sin GitHub)
 
-Requisitos: Docker. Los comandos son para Git Bash o una shell POSIX, desde la raíz del repositorio. Usan nombres propios (`pmbok016-*`) y no publican puertos, así que no chocan con el entorno de `docker compose`.
+Requisitos: Docker y Python 3. En Windows, desde Git Bash, antepón `MSYS_NO_PATHCONV=1` a los `docker run` con rutas de contenedor. Los comandos son para Git Bash o una shell POSIX, desde la raíz del repositorio. Usan nombres propios (`pmbok016-*`) y no publican puertos, así que no chocan con el entorno de `docker compose`.
 
 ```bash
 # 1. Validar el YAML
@@ -20,26 +20,26 @@ docker build -t pmbok016/app:ci docker/app
 docker run --rm --network pmbok016-red -v "$PWD:/var/www/html" -v pmbok016-vendor:/var/www/html/vendor \
   -e MONGODB_URI=mongodb://pmbok016-mongo:27017 --entrypoint sh pmbok016/app:ci -c '
     composer install --no-interaction --no-progress --prefer-dist &&
+    { [ -f .env ] || cp .env.example .env; } && php artisan key:generate --no-interaction &&
     vendor/bin/pint --test &&
-    vendor/bin/phpstan analyse --no-progress &&
+    php -d memory_limit=1G vendor/bin/phpstan analyse --no-progress &&
     vendor/bin/pest --coverage --coverage-clover=coverage/clover.xml --log-junit=coverage/junit.xml'
 
 # 5. SonarQube efímero en la misma red, sin publicar el :9000
 docker run -d --name pmbok016-sonar --network pmbok016-red -e SONAR_ES_BOOTSTRAP_CHECKS_DISABLE=true \
   sonarqube:26.12.0.136340-community
-docker run --rm --network pmbok016-red -v "$PWD:/repo" -w /repo -e SONAR_HOST_URL=http://pmbok016-sonar:9000 \
-  -e GITHUB_ENV=/tmp/env --entrypoint bash sonarsource/sonar-scanner-cli:12.5.0.4351_8.5.0 \
-  -c '.github/scripts/preparar-sonarqube.sh && cat /tmp/env'   # anota SONAR_TOKEN
+# La imagen de SonarQube trae bash y curl (no wget): sirve para ejecutar la preparación.
+docker run --rm --network pmbok016-red -v "$PWD:/repo" -w /repo -e SONAR_HOST_URL=http://pmbok016-sonar:9000   --entrypoint bash sonarqube:26.12.0.136340-community .github/scripts/preparar-sonarqube.sh   # imprime SONAR_TOKEN=...
 # El análisis monta el código en /var/www/html, la ruta del Clover de la imagen de la app:
-SONAR_HOST_URL=http://pmbok016-sonar:9000 SONAR_TOKEN=<token> DOCKER_NETWORK=pmbok016-red \
-  RUTA_EN_CONTENEDOR=/var/www/html .github/scripts/analizar-sonarqube.sh
+SONAR_HOST_URL=http://pmbok016-sonar:9000 SONAR_TOKEN=<token> DOCKER_NETWORK=pmbok016-red   RUTA_EN_CONTENEDOR=/var/www/html .github/scripts/analizar-sonarqube.sh
 
-# 6. Informe
-SONAR_HOST_URL=... SONAR_TOKEN=... python .github/scripts/informe_ci.py generar
+# 6. Informe (en la misma red, porque el :9000 no está publicado)
+docker run --rm --network pmbok016-red -v "$PWD:/repo" -w /repo -e SONAR_HOST_URL=http://pmbok016-sonar:9000   -e SONAR_TOKEN=<token> -e PASO_COMPOSER=success -e PASO_PINT=success -e PASO_LARASTAN=success   -e PASO_PEST=success -e PASO_SONAR_PREPARAR=success -e PASO_SONAR=success   python:3.12-slim python3 .github/scripts/informe_ci.py generar
 cat coverage/informe/resumen.md
 
 # 7. Limpieza
 docker rm -f pmbok016-mongo pmbok016-sonar; docker network rm pmbok016-red; docker volume rm pmbok016-vendor
+rm -rf coverage .env   # .env lo crea el paso 4 si no existía
 ```
 
 Resultados esperados:
