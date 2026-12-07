@@ -4,7 +4,7 @@ Decisiones técnicas de la spec 001. Las versiones se comprobaron el 2026-12-07 
 
 ## R1. Servidor web delante de PHP-FPM y puerto de la aplicación (`P-07`)
 
-- **Decisión**: Nginx y PHP-FPM en el **mismo contenedor** `app`, con la imagen base `serversideup/php:8.4-fpm-nginx-trixie-v5.2.4` (PHP 8.4.28, Composer 2.11, Debian trixie). Nginx escucha en el puerto **8080** del contenedor; Compose lo publica en el **8000** del equipo, configurable con `APP_PORT`.
+- **Decisión**: Nginx y PHP-FPM en el **mismo contenedor** `app`, con la imagen base `serversideup/php:8.4-fpm-nginx-trixie-v5.2.4` (PHP 8.4.28, Composer 2.11, Debian trixie). Nginx escucha en el puerto **8080** del contenedor; Compose lo publica en el **8000** del equipo, configurable con `APP_PORT`, y solo en `127.0.0.1`: en desarrollo `APP_DEBUG=true`, y un error mostraría trazas a cualquiera de la red local.
 - **Por qué**:
   - `docs/arquitectura.json` tiene un solo nodo `app` por entorno (local, CI y producción). Un contenedor Nginx aparte sería un nodo nuevo que `C-7` obliga a justificar y que cambiaría los diagramas.
   - La ficha pide PHP-FPM, así que se descartan el servidor de desarrollo de PHP (`php artisan serve`, un solo proceso) y FrankenPHP u Octane (no son PHP-FPM).
