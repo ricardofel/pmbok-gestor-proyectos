@@ -848,25 +848,25 @@ El repositorio es público, y con el plan gratuito de GitHub la protección de r
 
 ## 10. Estado de implementación
 
-Para explicar con honestidad al profesor qué está hecho. **Diseñado** indica dónde está en `docs/`; **Implementado** se actualiza en cada PR (sección 8); **En la demo** indica si sale en el guion de la sección 11. Hoy no hay código de la aplicación, así que nada está implementado.
+Para explicar con honestidad al profesor qué está hecho. **Diseñado** indica dónde está en `docs/`; **Implementado** se actualiza en cada PR (sección 8); **En la demo** indica si sale en el guion de la sección 11. Con la spec 001 está la base: Laravel 13 y MongoDB en Docker Compose, la página de estado y las herramientas de calidad en local. Con la spec 002, el acceso: sesión, recuperación de contraseña, gestión de usuarios, aislamiento por proyecto (Policies) y bitácora de auditoría. Con la spec 003, el portafolio, el equipo de cada proyecto y el motor de fases con aprobación. Con la spec 005, el CMI básico de proyecto y de portafolio.
 
 **Casos de uso**
 
 | Caso de uso | Spec | Nivel | Diseñado | Implementado | En la demo |
 |---|---|---|---|---|---|
-| CU-01 Iniciar sesión | 002, 017 | 1 | casos de uso y secuencia BCE | no | sí |
-| CU-02 Recuperar contraseña | 002 | 1 | casos de uso | no | no |
-| CU-03 Gestionar usuarios | 002 | 1 | casos de uso | no | no |
-| CU-04 Consultar bitácora de auditoría | 002 | 1 | casos de uso | no | no |
-| CU-05 Configurar catálogos y plantillas | 003 | 1 | casos de uso | no | no |
+| CU-01 Iniciar sesión | 002, 017 | 1 | casos de uso y secuencia BCE | sí (002), con estilo provisional hasta 017 | sí |
+| CU-02 Recuperar contraseña | 002 | 1 | casos de uso | sí (002); el correo va al registro hasta 015 | no |
+| CU-03 Gestionar usuarios | 002 | 1 | casos de uso | sí (002) | no |
+| CU-04 Consultar bitácora de auditoría | 002 | 1 | casos de uso | sí (002) | no |
+| CU-05 Configurar catálogos y plantillas | 003 | 1 | casos de uso | sí (003): entregables obligatorios por fase | no |
 | CU-06 Configurar indicadores y umbrales | 010 | 2 | casos de uso | no | no |
-| CU-07 Registrar proyecto | 003 | 1 | casos de uso | no | sí |
-| CU-08 Asignar gerente | 003 | 1 | casos de uso | no | sí |
-| CU-09 Consultar portafolio | 003 | 1 | casos de uso | no | sí |
-| CU-39 Gestionar miembros del proyecto | 003 | 1 | casos de uso | no | no |
-| CU-10 Proponer avance de fase | 003 | 1 | casos de uso y secuencia BCE | no | sí |
-| CU-11 Verificar entregables obligatorios | 003 | 1 | casos de uso | no | sí |
-| CU-12 Aprobar avance de fase | 003 | 1 | casos de uso | no | sí |
+| CU-07 Registrar proyecto | 003 | 1 | casos de uso | sí (003) | sí |
+| CU-08 Asignar gerente | 003 | 1 | casos de uso | sí (003) | sí |
+| CU-09 Consultar portafolio | 003 | 1 | casos de uso | sí (003): filtros por fase, gerente y estado | sí |
+| CU-39 Gestionar miembros del proyecto | 003 | 1 | casos de uso | sí (003) | no |
+| CU-10 Proponer avance de fase | 003 | 1 | casos de uso y secuencia BCE | sí (003) | sí |
+| CU-11 Verificar entregables obligatorios | 003 | 1 | casos de uso | sí (003); el gerente los marca a mano hasta que 004 a 009 los conecten | sí |
+| CU-12 Aprobar avance de fase | 003 | 1 | casos de uso | sí (003) | sí |
 | CU-13 Elaborar acta de constitución | 004 | 1 | casos de uso y secuencia BCE | no | sí |
 | CU-14 Registrar interesados | 004 | 1 | casos de uso | no | sí |
 | CU-15 Aprobar acta de constitución | 004 | 1 | casos de uso | no | sí |
@@ -886,8 +886,8 @@ Para explicar con honestidad al profesor qué está hecho. **Diseñado** indica 
 | CU-27 Registrar lecciones aprendidas | 008 | 1 | casos de uso | no | no |
 | CU-28 Cerrar proyecto | 009 | 1 | casos de uso y secuencia BCE | no | sí |
 | CU-29 Generar informe final | 009 | 1 | casos de uso | no | sí |
-| CU-30 Consultar CMI de proyecto | 005, 010 | 1 | casos de uso y secuencia BCE | no | sí |
-| CU-31 Consultar CMI de portafolio | 005, 010 | 1 | casos de uso | no | sí |
+| CU-30 Consultar CMI de proyecto | 005, 010 | 1 | casos de uso y secuencia BCE | parcial (005): fase, días en la fase, entregables y semáforo de salud; las 4 perspectivas son de la 010 | sí |
+| CU-31 Consultar CMI de portafolio | 005, 010 | 1 | casos de uso | parcial (005): por fase, por gerente, por salud y alertas; ranking y presupuesto son de la 010 | sí |
 | CU-32 Exportar cuadro de mando | 010 | 2 | casos de uso | no | no |
 | CU-33 Verificar Pull Request | 016, 011 | 2 | casos de uso y secuencia BCE | no | sí |
 | CU-34 Evaluar Quality Gate | 016 | 2 | casos de uso | no | sí |
@@ -900,28 +900,28 @@ Para explicar con honestidad al profesor qué está hecho. **Diseñado** indica 
 
 | Componente | Spec | Nivel | Diseñado | Implementado | En la demo |
 |---|---|---|---|---|---|
-| Vistas Blade (`vistas-blade`) | 017, 018 | 1 | componentes y despliegue | no | sí |
-| Gráficas del CMI (`graficas-cmi`) | 005 | 1 | componentes y despliegue | no | sí |
+| Vistas Blade (`vistas-blade`) | 017, 018 | 1 | componentes y despliegue | página de estado (001); acceso, usuarios y bitácora con layouts mínimos (002) | sí |
+| Gráficas del CMI (`graficas-cmi`) | 005 | 1 | componentes y despliegue | parcial (005): barras en HTML y CSS con la cifra en texto; Chart.js cuando la 017 traiga Vite | sí |
 | Tablero Kanban (`tablero-kanban`) | 007 | 1 | componentes y despliegue | no | sí |
 | Diagrama de Gantt (`diagrama-gantt`) | 006 (Nivel 3) | 3 | componentes y despliegue | no | no |
-| Controladores (`controladores`) | 001 | 1 | componentes y despliegue | no | sí |
-| Form Requests (`form-requests`) | 002 | 1 | componentes y despliegue | no | sí |
-| Autenticación (`autenticacion`) | 002 | 1 | componentes y despliegue | no | sí |
-| Policies y Gates (`policies`) | 002 | 1 | componentes y despliegue | no | sí |
-| Servicio de fases (`svc-fases`) | 003 | 1 | componentes y despliegue | no | sí |
+| Controladores (`controladores`) | 001 | 1 | componentes y despliegue | `EstadoController` (001); sesión, contraseña, inicio, usuarios, bitácora y ficha mínima de proyecto (002) | sí |
+| Form Requests (`form-requests`) | 002 | 1 | componentes y despliegue | sí (002): acceso, usuarios y filtros de la bitácora | sí |
+| Autenticación (`autenticacion`) | 002 | 1 | componentes y despliegue | sí (002): sesión con límite de intentos, recuperación de contraseña y comando del primer Superadmin | sí |
+| Policies y Gates (`policies`) | 002 | 1 | componentes y despliegue | sí (002): `ProyectoPolicy` (matriz de ADR-003), `UsuarioPolicy` y `RegistroAuditoriaPolicy` | sí |
+| Servicio de fases (`svc-fases`) | 003 | 1 | componentes y despliegue | sí (003): `App\Services\Fases` (proponer, aprobar, rechazar, marcar entregables) | sí |
 | Servicio de EVM (`svc-evm`) | 008 | 1 | componentes y despliegue | no | sí |
-| Servicio de indicadores (`svc-indicadores`) | 005 | 1 | componentes y despliegue | no | sí |
+| Servicio de indicadores (`svc-indicadores`) | 005 | 1 | componentes y despliegue | sí (005): `App\Services\Indicadores` con umbrales en `config/indicadores.php` | sí |
 | Servicio de líneas base y cambios (`svc-lineas-base`) | 006 | 1 | componentes y despliegue | no | sí |
-| Servicio de auditoría (`svc-auditoria`) | 002 | 1 | componentes y despliegue | no | sí |
+| Servicio de auditoría (`svc-auditoria`) | 002 | 1 | componentes y despliegue | sí (002): `Auditoria::registrar` y `consultar` | sí |
 | Servicio de exportación (`svc-exportacion`) | 010 | 2 | componentes y despliegue | no | no |
 | Generador de PDF (`generador-pdf`) | 010 | 2 | componentes y despliegue | no | no |
 | Generador de Excel (`generador-excel`) | 010 (Nivel 3) | 3 | componentes y despliegue | no | no |
 | Exportador de métricas (`exportador-metricas`) | 011 | 2 | componentes y despliegue | no | sí |
-| Modelos (`modelos`) | 001 | 1 | componentes y despliegue | no | sí |
-| MongoDB (`mongodb`) | 001 | 1 | componentes y despliegue | no | sí |
+| Modelos (`modelos`) | 001 | 1 | componentes y despliegue | `Usuario`, `Membresia` y `RegistroAuditoria` (002); `Proyecto` con sus fases embebidas y `PlantillaFase` (003); los demás llegan con cada spec | sí |
+| MongoDB (`mongodb`) | 001 | 1 | componentes y despliegue | sí (001): MongoDB 8.0 en Compose, conexión por defecto y base de pruebas | sí |
 | GitHub Actions (`gha`) | 016 | 2 | componentes y despliegue | no | sí |
-| Análisis estático (`analisis-estatico`) | 016 | 2 | componentes y despliegue | no | sí |
-| Pruebas automatizadas (`pruebas`) | 016 | 2 | componentes y despliegue | no | sí |
+| Análisis estático (`analisis-estatico`) | 016 | 2 | componentes y despliegue | en local (001); en CI, no (016) | sí |
+| Pruebas automatizadas (`pruebas`) | 016 | 2 | componentes y despliegue | en local (001); en CI, no (016) | sí |
 | Prueba de carga (`prueba-carga`) | 011 | 2 | componentes y despliegue | no | sí |
 | SonarQube (`sonarqube-c`) | 015, 016 | 2 | componentes y despliegue | no | sí |
 | Prometheus (`prometheus-c`) | 015, 011 | 2 | componentes y despliegue | no | sí |
