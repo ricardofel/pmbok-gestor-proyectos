@@ -21,18 +21,18 @@
 **Goal**: el gerente asignado y el Superadmin ven fase, días, entregables y salud.
 **Independent Test**: escenarios 1 a 5 de la historia 1 de spec.md.
 
-- [x] T006 [P] [US1] Pruebas del servicio (semáforo en los umbrales, CMI de proyecto en curso, esperando y archivado, umbrales desde la configuración) en `tests/Feature/Cmi/IndicadoresTest.php`
+- [x] T006 [P] [US1] Pruebas del servicio (semáforo en los umbrales, CMI de proyecto en curso, esperando y archivado, umbrales desde la configuración) en `tests/Feature/Cmi/CmiTest.php` (bloque «servicio de indicadores»)
 - [x] T007 [P] [US1] Pruebas de la pantalla y del 403 en `tests/Feature/Cmi/CmiTest.php`
 - [x] T008 [US1] `semaforo()` y `deProyecto()` en `app/Services/Indicadores.php` (data-model.md, «Indicador» y «CMI de proyecto»)
 - [x] T009 [US1] `CmiController::proyecto` en `app/Http/Controllers/CmiController.php` y la ruta `proyectos.cmi` en `routes/web.php`
-- [x] T010 [US1] Vistas `resources/views/cmi/proyecto.blade.php`, `cmi/_semaforo.blade.php` y `cmi/_indicador.blade.php`, y el enlace desde `proyectos/show.blade.php`
+- [x] T010 [US1] Vistas `resources/views/cmi/proyecto.blade.php` y `cmi/_semaforo.blade.php`, y el enlace desde `proyectos/show.blade.php`
 
 ## Phase 4: User Story 2 - CMI de portafolio (P1)
 
 **Goal**: el Superadmin ve totales, distribuciones y alertas con enlace.
 **Independent Test**: escenarios 1 a 3 de la historia 2 de spec.md.
 
-- [x] T011 [P] [US2] Pruebas de `dePortafolio()` en `tests/Feature/Cmi/IndicadoresTest.php` y de la pantalla y el 403 en `tests/Feature/Cmi/CmiTest.php`
+- [x] T011 [P] [US2] Pruebas de `dePortafolio()` y de la pantalla y el 403 en `tests/Feature/Cmi/CmiTest.php`
 - [x] T012 [US2] `dePortafolio()` en `app/Services/Indicadores.php` (data-model.md, «CMI de portafolio»)
 - [x] T013 [US2] `CmiController::portafolio` y la ruta `cmi.portafolio`
 - [x] T014 [US2] Vistas `resources/views/cmi/portafolio.blade.php` y `cmi/_barras.blade.php`, el enlace del menú en `layouts/app.blade.php` y los estilos de barras y semáforo en `partials/estilos.blade.php`
