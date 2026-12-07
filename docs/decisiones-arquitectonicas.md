@@ -329,8 +329,8 @@ Las decisiones marcadas **«impuesta por el docente»** no las tomó el equipo, 
 - (+) Las cuatro métricas salen de un histograma de duración de peticiones y de contadores por código de respuesta.
 - (−) Con PHP-FPM cada petición vive en un proceso distinto. El cliente PHP de Prometheus necesita un almacenamiento compartido: se propone el adaptador **APCu**, que no añade servicios (S-12). Redis añadiría un contenedor que `C-7` obliga a justificar.
 - (−) **Ajuste sobre `DE-05`:** la decisión decía «app + MongoDB» en el entorno efímero, pero `P§7.4` exige además prueba de carga, Prometheus y un panel de Grafana en cada PR. Prevalece el enunciado: el entorno efímero de CI levanta **app, MongoDB, Prometheus, Grafana y k6**, además de SonarQube.
-- (−) El panel de Grafana efímero tampoco existe después del job; `P§7.5` admite «enlace **o captura**», así que en CI se publica una **captura**. Cómo se genera: **PENDIENTE P-21**.
-- **Alertas (`DE-13`):** Prometheus evalúa las reglas de alerta y **Alertmanager** las enruta. Es un contenedor más, que se justifica (`C-7`) porque `P§7` y `R-011` exigen alertas en producción. **Fuera de los 3 días.** A quién llegan y con qué umbrales: **PENDIENTE P-13**.
+- (−) El panel de Grafana efímero tampoco existe después del job; `P§7.5` admite «enlace **o captura**», así que en CI se publica una **captura**. La genera el **renderizador de imágenes de Grafana**, un contenedor efímero más en el runner al que Grafana llama por HTTP (`DE-16`).
+- **Alertas (`DE-13`):** Prometheus evalúa las reglas de alerta y **Alertmanager** las enruta. Es un contenedor más, que se justifica (`C-7`) porque `P§7` y `R-011` exigen alertas en producción. En local se levanta también, con un perfil de Docker Compose, y envía las alertas a **Mailpit**, que simula el receptor (`DE-15`, `DE-18`). En producción, fuera de los 3 días. Los umbrales y el destino en producción: **PENDIENTE P-13**.
 
 ### ADR-010: Un mismo Docker Compose para local, CI y entorno objetivo de producción
 
@@ -350,7 +350,7 @@ Las decisiones marcadas **«impuesta por el docente»** no las tomó el equipo, 
 - (−) MongoDB en un solo nodo; los respaldos quedan fuera de alcance.
 - **Despliegue (`DE-14`):** un **runner autohospedado** de GitHub Actions instalado en el host objetivo ejecuta `docker compose pull` y `docker compose up`, solo para la rama principal. El runner abre la conexión hacia GitHub (HTTPS saliente), así que el host no necesita puertos de entrada para desplegar. **Fuera de los 3 días.**
 - (−) El runner autohospedado ejecuta código del repositorio en el host de producción. Por eso solo debe aceptar trabajos de la rama principal, nunca de PR de forks.
-- (−) `docker compose pull` necesita un registro desde el que descargar la imagen construida de la app: **PENDIENTE P-25**.
+- (−) `docker compose pull` necesita un registro desde el que descargar la imagen construida de la app: es el **registro de contenedores de GitHub** (`ghcr.io`), gratuito para imágenes públicas (`DE-17`).
 
 ### ADR-011: Desarrollo guiado por especificaciones (SDD) con GitHub Spec Kit
 
@@ -390,7 +390,7 @@ Las decisiones marcadas **«impuesta por el docente»** no las tomó el equipo, 
 | grafana | Grafana | sistema | `P§6`, `P§7` |
 | alertmanager | Alertmanager | sistema (fuera de los 3 días) | `P§7`, `R-011`, `DE-13` |
 
-El **cliente** no es actor: no tiene acceso al sistema y el gerente registra su conformidad (`DE-02`). El **servicio de correo** de recuperación de contraseña sigue pendiente (P-06) y no se dibuja.
+El **cliente** no es actor: no tiene acceso al sistema y el gerente registra su conformidad (`DE-02`). El **servicio de correo** de recuperación de contraseña lo simula **Mailpit** en local (`DE-15`); se dibuja como componente y como contenedor, no como actor.
 
 ### e.2 Casos de uso
 
@@ -475,7 +475,7 @@ Nombres en infinitivo. «inc» = include; «ext» = extend.
 | CU-35 | Medir rendimiento en entorno efímero | Prometheus, Grafana | - | `P§7.4`, `R-011` |
 | CU-36 | Publicar comentario de resultados | GitHub Actions | - | `P§7.5` |
 | CU-37 | Desplegar a producción | GitHub Actions | - (runner autohospedado, solo rama principal; fuera de los 3 días) | `P§7`, `DE-14` |
-| CU-38 | Emitir alerta de monitoreo | Prometheus, Alertmanager | - (fuera de los 3 días; el destinatario sigue pendiente, P-13) | `P§7`, `R-011`, `DE-13` |
+| CU-38 | Emitir alerta de monitoreo | Prometheus, Alertmanager | - (en local con su perfil de Compose y destino Mailpit, `DE-15` y `DE-18`; en producción, fuera de los 3 días; umbrales pendientes, P-13) | `P§7`, `R-011`, `DE-13` |
 
 ### e.3 Entidades del dominio (vista lógica)
 
@@ -627,7 +627,9 @@ Roles: **A** actor, **B** boundary (vista Blade o el PR), **C** control (Control
 | Calidad y observabilidad | SonarQube | externo | Community, efímero en CI | ADR-008 |
 | Calidad y observabilidad | Prometheus | externo | Recolección pull | ADR-009 |
 | Calidad y observabilidad | Grafana | externo | Panel versionado | ADR-009 |
-| Calidad y observabilidad | Alertmanager | externo | Enrutado de alertas · fuera de los 3 días | `DE-13` |
+| Calidad y observabilidad | Alertmanager | externo | Enrutado de alertas | `DE-13`, `DE-18` |
+| Calidad y observabilidad | Renderizador de imágenes de Grafana | externo | Captura del panel en CI | `DE-16` |
+| Calidad y observabilidad | Mailpit | externo | Simula el correo y el receptor de alertas | `DE-15` |
 
 **Dependencias** (de → a «interfaz»):
 - Vistas Blade → Gráficas del CMI, Tablero Kanban, Diagrama de Gantt.
@@ -646,6 +648,9 @@ Roles: **A** actor, **B** boundary (vista Blade o el PR), **C** control (Control
 - Prometheus → Alertmanager «alertas».
 - GitHub Actions → Análisis estático, Pruebas automatizadas, SonarQube, Prueba de carga «trigger».
 - Prueba de carga → Controladores «HTTP».
+- Grafana → Renderizador de imágenes de Grafana «HTTP».
+- Alertmanager → Mailpit «SMTP».
+- Autenticación → Mailpit «SMTP» (correo de recuperación de contraseña).
 
 ### e.6 Infraestructura (vista física)
 
@@ -662,8 +667,10 @@ Puertos por defecto (S-02). El puerto y el servidor web de la app no están deci
 | sonarqube :9000 | container | Docker Engine (local) | SonarQube |
 | prometheus | container | Docker Engine (local) | Prometheus |
 | grafana :3000 | container | Docker Engine (local) | Grafana |
+| alertmanager | container | Docker Engine (local), con su perfil de Compose | Alertmanager (`DE-18`) |
+| mailpit | container | Docker Engine (local) | Mailpit (`DE-15`) |
 
-Enlaces: app → mongodb «TCP :27017»; prometheus → app «HTTP (pull)»; grafana → prometheus «HTTP :9090».
+Enlaces: app → mongodb «TCP :27017»; prometheus → app «HTTP (pull)»; grafana → prometheus «HTTP :9090»; prometheus → alertmanager «HTTP :9093»; alertmanager → mailpit «SMTP :1025»; app → mailpit «SMTP :1025».
 
 **Entorno de CI - por cada PR** (`P§7`, ADR-008, ADR-009)
 
@@ -677,8 +684,9 @@ Enlaces: app → mongodb «TCP :27017»; prometheus → app «HTTP (pull)»; gra
 | prometheus (efímero) | container | Runner | Prometheus |
 | grafana (efímero) :3000 | container | Runner | Grafana |
 | k6 | container | Runner | Prueba de carga |
+| renderizador de Grafana (efímero) | container | Runner | Renderizador de imágenes de Grafana (`DE-16`) |
 
-Enlaces: Runner → GitHub «HTTPS (API)»; k6 → app «HTTP»; app → mongodb «TCP :27017»; prometheus → app «HTTP (pull)»; grafana → prometheus «HTTP :9090».
+Enlaces: Runner → GitHub «HTTPS (API)»; k6 → app «HTTP»; app → mongodb «TCP :27017»; prometheus → app «HTTP (pull)»; grafana → prometheus «HTTP :9090»; grafana → renderizador «HTTP :8081».
 
 **Entorno objetivo de producción** (`P§7`, ADR-010) - *fuera de los 3 días*
 
@@ -701,7 +709,7 @@ Enlaces:
 - Runner autohospedado → GitHub «HTTPS (saliente)».
 - Runner autohospedado → Docker Engine (producción) «socket de Docker (compose pull / up)».
 
-El registro de imágenes no se dibuja (**P-25**).
+El registro de imágenes es el de GitHub (`ghcr.io`, `DE-17`), parte del sistema externo GitHub: no se dibuja aparte.
 
 ### e.7 Procesos con responsables (vista de procesos)
 
@@ -738,32 +746,34 @@ Nota sobre PR-06: el flujo de despliegue solo se dispara al integrar en la rama 
 | DE-12 | P-20 | El job consulta la API de SonarQube antes de apagarlo, publica el estado del Quality Gate en el comentario y adjunta el informe como artefacto con su enlace. Alternativa: SonarQube persistente en el host objetivo con runner autohospedado | Se registra como **supuesto S-14**, pendiente de que el docente acepte que el enlace apunte al artefacto (`P§7.5`, `R-001`: «enlace al detalle») |
 | DE-13 | P-13 (parcial) | Las alertas las genera Prometheus y las enruta Alertmanager. CU-38 y el componente se dibujan marcados fuera de los 3 días | **Resuelve solo el mecanismo.** P-13 preguntaba también el destino de las alertas y los umbrales, que siguen abiertos (P-13 reducido) |
 | DE-14 | P-22 | Un runner autohospedado en el host objetivo ejecuta `docker compose pull` y `up`, solo desde la rama principal. Se dibuja en la vista física y como proceso, fuera de los 3 días | **Resuelto**, pero `pull` supone un registro de imágenes no decidido (**P-25** nuevo) |
+| DE-15 | P-06; P-13 (parcial) | *(2026-12-06)* **Mailpit**, en un contenedor local, simula los sistemas externos: recibe el correo de recuperación de contraseña y las alertas de Alertmanager. Así la demo no depende de internet ni de servicios reales | **Compatible:** `P§7` pide alertas y `R-002` la recuperación de contraseña, sin fijar el canal. P-13 queda reducido a los umbrales y al destino en producción |
+| DE-16 | P-21 | *(2026-12-06)* La captura del panel en CI la genera el **renderizador de imágenes de Grafana**, en un contenedor efímero del runner; se adjunta como artefacto y se enlaza en el comentario del PR | **Compatible** con `P§7.5` («enlace o captura del panel») |
+| DE-17 | P-25 | *(2026-12-06)* La imagen de la app se publica en el **registro de contenedores de GitHub** (`ghcr.io`), gratuito para imágenes públicas | **Compatible** con `DE-05` (sin servicios adicionales: es parte de GitHub) |
+| DE-18 | S-13 | *(2026-12-06)* Alertmanager se levanta también en local, con un perfil de Docker Compose, para demostrar las alertas (CU-38). En producción sigue fuera de los 3 días | **Modifica S-13**, que lo limitaba al entorno objetivo |
+| DE-19 | P-07 (parcial) | *(2026-12-06)* Versiones verificadas en sus fuentes oficiales: Laravel 13 sobre PHP 8.4 con PHP-FPM; MongoDB 8.0 con `mongodb/laravel-mongodb` 5.12 o superior y la extensión `mongodb` 2.x; Pest (requiere PHP 8.4) | **Compatible** con `P§6` («Laravel, última versión estable») y RS-04. P-07 queda reducido al servidor web, el puerto y la ruta de métricas |
 
 ### f.2 PENDIENTES abiertos
 
 | Id | Pregunta | Afecta a | ¿Bloquea un diagrama? |
 |---|---|---|---|
 | P-04 | ¿El gerente tiene un listado «mis proyectos» con filtros, además del CMI? | CU-09 | No |
-| P-06 | ¿Qué servicio de correo se usa para recuperar la contraseña? | CU-02, despliegue | No: el servicio no se dibuja |
-| P-07 | Servidor web y runtime PHP del contenedor de la app, su puerto, la ruta del endpoint de métricas y la versión de Laravel | Despliegue | No: los enlaces se rotulan sin puerto |
+| P-07 | Servidor web delante de PHP-FPM, su puerto y la ruta del endpoint de métricas (las versiones ya están en `DE-19`) | Despliegue | No: los enlaces se rotulan sin puerto |
 | P-09 | Transacciones multidocumento (MongoDB en replica set) o escritura sin transacción para aprobar cambios y avanzar de fase | ADR-002, despliegue | No |
 | P-10 | Fórmula de EAC y forma de calcular PV y EV | CorteValorGanado | No |
-| P-13 | A quién llegan las alertas de Alertmanager (correo, canal…) y umbrales de tasa de errores y latencia | CU-38 | No: el receptor no se dibuja |
+| P-13 | Umbrales de tasa de errores y latencia, y a quién llegan las alertas en producción (en local llegan a Mailpit, `DE-15`) | CU-38 | No |
 | P-14 | Escalas de poder/interés y probabilidad/impacto; catálogos de estados de tareas, riesgos e incidentes | Clases | No |
 | P-15 | ¿Se permite retroceder de fase con registro (`R-003` «ni retroceder sin un registro»)? | Estados de Proyecto | No: se dibuja sin retroceso |
 | P-18 | Origen de los datos de satisfacción del sponsor, capacitación y rotación | Indicador | No |
 | P-19 | Dónde se guardan los adjuntos de las evidencias de conformidad (volumen del contenedor o GridFS de MongoDB) | Despliegue, EvidenciaConformidad | No: no se dibuja almacenamiento de archivos |
-| P-21 | Cómo se genera la captura del panel de Grafana en CI (plugin de renderizado de imágenes de Grafana u otra herramienta) | ADR-009 | No |
 | P-23 | ¿Aprobadores y Miembros ven el CMI del proyecto? | CU-30, Policies | No: se dibuja solo con Gerente y Superadmin |
 | P-24 | ¿Los miembros registran sus propias horas o solo el gerente? | CU-20 | No: se dibuja con el gerente |
-| P-25 | ¿En qué registro se publica la imagen de la app para que el runner autohospedado haga `docker compose pull` (GitHub Container Registry, un registro local en el host…), o se construye la imagen en el propio host? | ADR-010, PR-06, despliegue | No: el registro no se dibuja |
 
 ### f.3 SUPUESTOS (se confirman o se corrigen)
 
 | Id | Supuesto |
 |---|---|
 | S-01 | Los nombres de componentes y participantes BCE son lógicos y en español; se sustituyen por los nombres reales de las clases cuando exista código |
-| S-02 | Puertos por defecto: MongoDB 27017, Prometheus 9090, Grafana 3000, SonarQube 9000, Alertmanager 9093. Los de MongoDB, Prometheus y Alertmanager van en los enlaces; los de Grafana y SonarQube, que no reciben enlaces en los diagramas, van en el nombre del nodo en `arquitectura.json` |
+| S-02 | Puertos por defecto: MongoDB 27017, Prometheus 9090, Grafana 3000, SonarQube 9000, Alertmanager 9093, Mailpit 1025 (SMTP) y renderizador de imágenes de Grafana 8081. Los de MongoDB, Prometheus y Alertmanager van en los enlaces; los de Grafana y SonarQube, que no reciben enlaces en los diagramas, van en el nombre del nodo en `arquitectura.json` |
 | S-03 | Los tipos de atributo son tentativos (MongoDB no impone esquema) |
 | S-04 | «Entregable» se separa en **EntregableObligatorio** (requisito para avanzar de fase, `R-003`) y **Entregable** (producto que acepta el cliente, `R-007`) |
 | S-05 | La rama de error de ESC-05 (sin línea base aprobada no hay EVM) se deduce de `R-008` («frente a sus líneas base») |
@@ -774,5 +784,5 @@ Nota sobre PR-06: el flujo de despliegue solo se dispara al integrar en la rama 
 | S-10 | Un usuario puede no tener rol global (sponsor o miembro): solo accede a los proyectos donde tiene membresía |
 | S-11 | *(Confirmado como DE-11.)* Quedan **fuera** de los 3 días el Diagrama de Gantt (cronograma como tabla), la exportación a Excel, el despliegue al entorno objetivo y las alertas de producción |
 | S-12 | El cliente PHP de Prometheus usa el adaptador de almacenamiento APCu (sin servicio extra) |
-| S-13 | Alertmanager solo se levanta en el entorno objetivo (por ejemplo, con un perfil de Docker Compose), porque las alertas son de producción (`P§7`). En local y en CI no hace falta |
+| S-13 | *(Modificado por DE-18: también en local, con su perfil.)* Alertmanager solo se levanta en el entorno objetivo (por ejemplo, con un perfil de Docker Compose), porque las alertas son de producción (`P§7`). En local y en CI no hace falta |
 | S-14 | El «enlace» al Quality Gate del comentario del PR apunta al informe adjunto como artefacto del job (`DE-12`). Pendiente de confirmar con el docente |

@@ -374,7 +374,9 @@
     {"id": "sonarqube-c", "nombre": "SonarQube", "capa": "Calidad y observabilidad", "tipo": "externo", "detalle": "Community, efímero en CI"},
     {"id": "prometheus-c", "nombre": "Prometheus", "capa": "Calidad y observabilidad", "tipo": "externo", "detalle": "Recolección pull"},
     {"id": "grafana-c", "nombre": "Grafana", "capa": "Calidad y observabilidad", "tipo": "externo", "detalle": "Panel versionado"},
-    {"id": "alertmanager-c", "nombre": "Alertmanager", "capa": "Calidad y observabilidad", "tipo": "externo", "detalle": "Enrutado de alertas · fuera de los 3 días"}
+    {"id": "alertmanager-c", "nombre": "Alertmanager", "capa": "Calidad y observabilidad", "tipo": "externo", "detalle": "Enrutado de alertas"},
+    {"id": "renderizador-grafana", "nombre": "Renderizador de imágenes de Grafana", "capa": "Calidad y observabilidad", "tipo": "externo", "detalle": "Captura del panel en CI"},
+    {"id": "mailpit-c", "nombre": "Mailpit", "capa": "Calidad y observabilidad", "tipo": "externo", "detalle": "Simula el correo y el receptor de alertas"}
   ],
   "dependencias": [
     {"de": "vistas-blade", "a": "graficas-cmi"},
@@ -410,7 +412,10 @@
     {"de": "gha", "a": "pruebas", "interfaz": "«trigger»"},
     {"de": "gha", "a": "sonarqube-c", "interfaz": "«trigger»"},
     {"de": "gha", "a": "prueba-carga", "interfaz": "«trigger»"},
-    {"de": "prueba-carga", "a": "controladores", "interfaz": "HTTP"}
+    {"de": "prueba-carga", "a": "controladores", "interfaz": "HTTP"},
+    {"de": "grafana-c", "a": "renderizador-grafana", "interfaz": "HTTP"},
+    {"de": "alertmanager-c", "a": "mailpit-c", "interfaz": "SMTP"},
+    {"de": "autenticacion", "a": "mailpit-c", "interfaz": "SMTP"}
   ],
   "despliegue": {
     "nodos": [
@@ -422,6 +427,8 @@
       {"id": "sonar-local", "nombre": "sonarqube :9000", "estereotipo": "container", "en": "docker-local", "componentes": ["sonarqube-c"]},
       {"id": "prom-local", "nombre": "prometheus", "estereotipo": "container", "en": "docker-local", "componentes": ["prometheus-c"]},
       {"id": "graf-local", "nombre": "grafana :3000", "estereotipo": "container", "en": "docker-local", "componentes": ["grafana-c"]},
+      {"id": "alert-local", "nombre": "alertmanager", "estereotipo": "container", "en": "docker-local", "componentes": ["alertmanager-c"]},
+      {"id": "mail-local", "nombre": "mailpit", "estereotipo": "container", "en": "docker-local", "componentes": ["mailpit-c"]},
 
       {"id": "github", "nombre": "GitHub", "estereotipo": "external system"},
       {"id": "runner", "nombre": "Runner de GitHub Actions", "estereotipo": "execution environment", "componentes": ["gha", "analisis-estatico", "pruebas"]},
@@ -432,6 +439,7 @@
       {"id": "prom-ci", "nombre": "prometheus (efímero)", "estereotipo": "container", "en": "runner", "componentes": ["prometheus-c"]},
       {"id": "graf-ci", "nombre": "grafana (efímero) :3000", "estereotipo": "container", "en": "runner", "componentes": ["grafana-c"]},
       {"id": "k6-ci", "nombre": "k6", "estereotipo": "container", "en": "runner", "componentes": ["prueba-carga"]},
+      {"id": "render-ci", "nombre": "renderizador de Grafana (efímero)", "estereotipo": "container", "en": "runner", "componentes": ["renderizador-grafana"]},
 
       {"id": "equipo-usuario", "nombre": "Equipo del usuario", "estereotipo": "device", "artefactos": ["Navegador web"]},
       {"id": "host-prod", "nombre": "Host de producción (entorno objetivo · fuera de los 3 días)", "estereotipo": "device"},
@@ -449,12 +457,16 @@
       {"de": "app-local", "a": "mongo-local", "protocolo": "TCP :27017"},
       {"de": "prom-local", "a": "app-local", "protocolo": "HTTP (pull)"},
       {"de": "graf-local", "a": "prom-local", "protocolo": "HTTP :9090"},
+      {"de": "prom-local", "a": "alert-local", "protocolo": "HTTP :9093"},
+      {"de": "alert-local", "a": "mail-local", "protocolo": "SMTP :1025"},
+      {"de": "app-local", "a": "mail-local", "protocolo": "SMTP :1025"},
 
       {"de": "runner", "a": "github", "protocolo": "HTTPS (API)"},
       {"de": "k6-ci", "a": "app-ci", "protocolo": "HTTP"},
       {"de": "app-ci", "a": "mongo-ci", "protocolo": "TCP :27017"},
       {"de": "prom-ci", "a": "app-ci", "protocolo": "HTTP (pull)"},
       {"de": "graf-ci", "a": "prom-ci", "protocolo": "HTTP :9090"},
+      {"de": "graf-ci", "a": "render-ci", "protocolo": "HTTP :8081"},
 
       {"de": "equipo-usuario", "a": "app-prod", "protocolo": "HTTP"},
       {"de": "app-prod", "a": "mongo-prod", "protocolo": "TCP :27017"},
@@ -1850,10 +1862,10 @@
 
     {"tipo": "componentes", "nombre": "Núcleo de la aplicación", "incluye": ["controladores", "form-requests", "autenticacion", "policies", "svc-fases", "svc-evm", "svc-indicadores", "svc-lineas-base", "svc-auditoria", "modelos", "mongodb"]},
     {"tipo": "componentes", "nombre": "Presentación, exportación y métricas", "incluye": ["vistas-blade", "graficas-cmi", "tablero-kanban", "diagrama-gantt", "controladores", "svc-indicadores", "svc-exportacion", "generador-pdf", "generador-excel", "exportador-metricas", "prometheus-c"]},
-    {"tipo": "componentes", "nombre": "Cadena de calidad y alertas", "incluye": ["gha", "analisis-estatico", "pruebas", "sonarqube-c", "prueba-carga", "controladores", "prometheus-c", "grafana-c", "alertmanager-c"]},
+    {"tipo": "componentes", "nombre": "Cadena de calidad y alertas", "incluye": ["gha", "analisis-estatico", "pruebas", "sonarqube-c", "prueba-carga", "controladores", "prometheus-c", "grafana-c", "alertmanager-c", "autenticacion", "renderizador-grafana", "mailpit-c"]},
 
-    {"tipo": "despliegue", "nombre": "Entorno local con Docker Compose", "incluye": ["equipo-dev", "docker-local", "app-local", "mongo-local", "sonar-local", "prom-local", "graf-local"]},
-    {"tipo": "despliegue", "nombre": "Entorno efímero de CI", "incluye": ["github", "runner", "app-ci", "mongo-ci", "sonar-ci", "prom-ci", "graf-ci", "k6-ci"]},
+    {"tipo": "despliegue", "nombre": "Entorno local con Docker Compose", "incluye": ["equipo-dev", "docker-local", "app-local", "mongo-local", "sonar-local", "prom-local", "graf-local", "alert-local", "mail-local"]},
+    {"tipo": "despliegue", "nombre": "Entorno efímero de CI", "incluye": ["github", "runner", "app-ci", "mongo-ci", "sonar-ci", "prom-ci", "graf-ci", "k6-ci", "render-ci"]},
     {"tipo": "despliegue", "nombre": "Entorno objetivo de producción", "incluye": ["equipo-usuario", "host-prod", "docker-prod", "app-prod", "mongo-prod", "sonar-prod", "prom-prod", "graf-prod", "alert-prod", "runner-auto", "github"]}
   ]
 }

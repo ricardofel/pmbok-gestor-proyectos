@@ -37,7 +37,9 @@ y_fila_cal = y_cal + ARRIBA
 h_cal = ARRIBA + HC + ABAJO
 y_obs = y_cal + h_cal + ENTRE
 y_fila_obs = y_obs + ARRIBA
-h_obs = ARRIBA + HC + ABAJO
+HY_OBS = 70          # entre las dos filas de Observabilidad: caben «HTTP» y «SMTP» en vertical
+y_fila_sim = y_fila_obs + HC + HY_OBS   # renderizador, Mailpit y la referencia a Autenticación (DE-15, DE-16)
+h_obs = ARRIBA + HC + HY_OBS + HC + ABAJO
 
 d = Diagrama("cmp-calidad", TITULO_STR, FIN + 20, y_obs + h_obs + 20)
 titulo(d, TITULO_STR, SUBTITULO)
@@ -68,8 +70,15 @@ componente(d, "grafc", C("grafana-c")["nombre"], C("grafana-c")["detalle"], xs[0
 componente(d, "promc", C("prometheus-c")["nombre"], C("prometheus-c")["detalle"], xs[1], y_fila_obs, WC, HC, MORADO, MORADO_B,
            estereotipo="externo", icono=False)
 componente(d, "alertc", C("alertmanager-c")["nombre"], C("alertmanager-c")["detalle"], xs[2], y_fila_obs, WC, HC, GRIS, GRIS_B,
-           estereotipo="externo", icono=False)  # fuera de los 3 días
+           estereotipo="externo", icono=False)
 componente(d, "ctrl-ref", C("controladores")["nombre"], C("controladores")["detalle"] + " · ver vista núcleo", xs[3], y_fila_obs, WC, HC, GRIS, GRIS_B)
+# Segunda fila: cada pieza bajo la que depende de ella, así sus dependencias bajan en línea recta;
+# Autenticación (también capa HTTP) bajo Controladores, a la derecha de Mailpit.
+componente(d, "render", C("renderizador-grafana")["nombre"], C("renderizador-grafana")["detalle"], xs[0], y_fila_sim, WC, HC, MORADO, MORADO_B,
+           estereotipo="externo", icono=False)
+componente(d, "mailpit", C("mailpit-c")["nombre"], C("mailpit-c")["detalle"], xs[2], y_fila_sim, WC, HC, GRIS, GRIS_B,
+           estereotipo="externo", icono=False)
+componente(d, "auth-ref", C("autenticacion")["nombre"], C("autenticacion")["detalle"] + " · ver vista núcleo", xs[3], y_fila_sim, WC, HC, GRIS, GRIS_B)
 
 # Dependencias (arquitectura.json). Las «trigger» salen en abanico desde la base de GitHub Actions.
 for ident, destino in (("d-gha-aest", "aest"), ("d-gha-prue", "prue"), ("d-gha-sqc", "sqc"), ("d-gha-carg", "carg")):
@@ -77,6 +86,9 @@ for ident, destino in (("d-gha-aest", "aest"), ("d-gha-prue", "prue"), ("d-gha-s
 dependencia(d, "d-carg-ctrl", "carg",  "ctrl-ref", "HTTP",    auto=True)
 dependencia(d, "d-grafc-pro", "grafc", "promc",    "PromQL",  auto=True)
 dependencia(d, "d-promc-alrt","promc", "alertc",   "alertas", auto=True)
+dependencia(d, "d-grafc-rend","grafc", "render",   "HTTP",    salida=(0.5, 1), entrada=(0.5, 0))
+dependencia(d, "d-alrt-mail", "alertc","mailpit",  "SMTP",    salida=(0.5, 1), entrada=(0.5, 0))
+dependencia(d, "d-auth-mail", "auth-ref", "mailpit", "SMTP",  salida=(0, 0.5), entrada=(1, 0.5))
 
 d.guardar(SALIDA)
 print("Generado", SALIDA)

@@ -22,7 +22,7 @@ TITULO_STR = "Despliegue: Entorno efímero de CI"
 SUBTITULO = "Vista física - Diagrama de despliegue UML"
 
 # GitHub a la derecha del Runner, separado lo justo para que «HTTPS (API)» quepa entre ambos bordes
-GH_X = 40 + 600 + hueco_para("HTTPS (API)")
+GH_X = 40 + 785 + hueco_para("HTTPS (API)")
 ANCHO, ALTO = GH_X + 200 + 40, 680
 
 d = Diagrama("dep-ci", TITULO_STR, ANCHO, ALTO)
@@ -34,7 +34,7 @@ nodo(d, "github", "«external system»\n<b>GitHub</b>",
 
 # Runner de GitHub Actions (execution environment)
 nodo(d, "runner", "«execution environment»\n<b>Runner de GitHub Actions</b>\n· GitHub Actions  · Análisis estático  · Pruebas automatizadas",
-     40, 70, 600, 570, AMARILLO, AMARILLO_B, tam=16, fuente=12)
+     40, 70, 785, 570, AMARILLO, AMARILLO_B, tam=16, fuente=12)
 
 # Contenedores dentro del runner
 contenedor(d, "app-ci",   NODOS["app-ci"]["nombre"], "",  # sin puerto: P-07 pendiente
@@ -45,6 +45,8 @@ contenedor(d, "prom-ci",  NODOS["prom-ci"]["nombre"], ":9090",  340, 175, 185, 6
 contenedor(d, "graf-ci",  *nombre_y_puerto("graf-ci"),  340, 270, 185, 65, VERDE,    VERDE_B)
 contenedor(d, "k6-ci",    NODOS["k6-ci"]["nombre"], "",       340, 365, 185, 65, VERDE,    VERDE_B,
            extra="Prueba de carga")
+# Renderizador de imágenes de Grafana (DE-16) a la derecha de grafana: su enlace es recto
+contenedor(d, "render-ci", NODOS["render-ci"]["nombre"], ":8081", 600, 270, 185, 65, VERDE, VERDE_B)
 
 # Caminos de comunicación
 camino(d, "c1", "runner",  "github",   "HTTPS (API)",               (1, 0.079), (0, 0.5))  # alinea y de salida con y=115 de github
@@ -52,6 +54,7 @@ camino(d, "c2", "k6-ci",   "app-ci",   "HTTP",                      (0, 0.5), (1
 camino(d, "c3", "app-ci",  "mongo-ci", "TCP :27017",                (0.5, 1), (0.5, 0))
 camino(d, "c4", "prom-ci", "app-ci",   "HTTP (pull)",               (0, 0.5), (1, 0.5))
 camino(d, "c5", "graf-ci", "prom-ci",  "HTTP :9090",                (0.5, 0), (0.5, 1))
+camino(d, "c6", "graf-ci", "render-ci", "HTTP :8081",               (1, 0.5), (0, 0.5))
 
 d.guardar(SALIDA)
 print("Generado", SALIDA)
