@@ -22,3 +22,14 @@ Route::get('/estado', EstadoController::class)
         ShareErrorsFromSession::class,
         PreventRequestForgery::class,
     ]);
+
+// Pantalla de inicio de sesión (spec 017). POST /login, POST /logout y la autenticación
+// real son de la spec 002. El nombre «login» es el que usa Laravel para redirigir sin sesión.
+Route::view('/login', 'auth.login')->middleware('guest')->name('login');
+
+// Página de muestra de la base visual (spec 017): solo en el entorno local.
+Route::get('/muestra', function () {
+    abort_unless(app()->isLocal(), 404);
+
+    return view('muestra');
+})->name('muestra');
