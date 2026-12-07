@@ -54,8 +54,13 @@ Después, bórralos desde la interfaz (o con `down -v` si no te importa perder e
 ## 6. Mailpit (Historia 4, SC-006)
 
 ```bash
-docker compose exec app php -r 'mail("x@example.com","Prueba 015","Hola");' 2>/dev/null || \
-  docker compose exec mailpit sh -c 'printf "HELO x\r\nMAIL FROM:<a@example.com>\r\nRCPT TO:<b@example.com>\r\nDATA\r\nSubject: Prueba 015\r\n\r\nHola\r\n.\r\nQUIT\r\n" | nc localhost 1025'
+printf 'From: a@example.com
+To: b@example.com
+Subject: Prueba 015
+
+Hola
+' > correo.txt
+curl -s smtp://localhost:1025 --mail-from a@example.com --mail-rcpt b@example.com -T correo.txt
 curl -s http://localhost:8025/api/v1/messages   # → "Subject":"Prueba 015"
 ```
 
