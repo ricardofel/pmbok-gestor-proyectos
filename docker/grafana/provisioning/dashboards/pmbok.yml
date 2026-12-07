@@ -1,0 +1,16 @@
+# Paneles versionados (spec 015, research R6). Cada JSON de docker/grafana/dashboards/
+# aparece en la carpeta «PMBOK»; la spec 011 añade ahí el panel de la aplicación.
+apiVersion: 1
+
+providers:
+  - name: pmbok
+    orgId: 1
+    folder: PMBOK
+    folderUid: pmbok
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    updateIntervalSeconds: 30
+    options:
+      path: /var/lib/grafana/dashboards
+      foldersFromFilesStructure: false
