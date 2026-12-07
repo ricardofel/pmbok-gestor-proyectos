@@ -1,8 +1,8 @@
 {{-- Valores anterior o nuevo de un registro de la bitácora: $valores (array o nulo). --}}
 @if (empty($valores))
-    <span class="ayuda">—</span>
+    <span class="text-neutro-500">—</span>
 @else
-    <ul>
+    <ul class="space-y-1 text-sm">
         @foreach ($valores as $campo => $valor)
             <li>
                 {{ $campo }}:

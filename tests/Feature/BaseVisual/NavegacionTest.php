@@ -1,85 +1,52 @@
 <?php
 
-use App\Models\User;
-use Illuminate\Support\Facades\Blade;
-use Illuminate\Support\Facades\Route;
+use App\Models\Usuario;
+use App\View\Components\Navegacion;
 
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\get;
 
 /*
- * Spec 017, historia 1: navegación por rol (FR-002).
+ * Spec 017, historia 1: navegación por rol (FR-002). Cada opción sigue la Gate o la Policy
+ * que protege su ruta (specs 002, 003 y 005).
  */
 
-function registrarRutasDeNavegacion(): void
-{
-    Route::get('/proyectos', fn () => 'ok')->name('proyectos.index');
-    Route::get('/usuarios', fn () => 'ok')->name('usuarios.index');
-    Route::get('/auditoria', fn () => 'ok')->name('auditoria.index');
-    Route::getRoutes()->refreshNameLookups();
-}
+it('muestra al Superadmin todas las opciones, su nombre y cerrar sesión', function () {
+    iniciarComoSuperadmin(['nombre' => 'Ana Torres']);
 
-function usuarioConRol(?string $rol): User
-{
-    return (new User)->forceFill(['name' => 'Ana Torres', 'email' => 'ana@example.com', 'rol' => $rol]);
-}
-
-it('muestra al Superadmin las opciones comunes y las de administración', function () {
-    registrarRutasDeNavegacion();
-    actingAs(usuarioConRol('SUPERADMIN'));
-
-    $html = renderizar('<x-layout titulo="X">Y</x-layout>');
-
-    expect($html)
-        ->toContain('aria-label="Principal"')
-        ->toContain('Portafolio')
-        ->toContain('Usuarios')
-        ->toContain('Bitácora')
-        ->toContain('Ana Torres')
-        ->toContain('Cerrar sesión');
+    get(route('inicio'))
+        ->assertOk()
+        ->assertSee('aria-label="Principal"', false)
+        ->assertSeeTextInOrder(array_column(Navegacion::OPCIONES, 'texto'))
+        ->assertSeeText('Ana Torres')
+        ->assertSee('action="'.route('sesion.cerrar').'"', false)
+        ->assertSeeText('Cerrar sesión');
 });
 
-it('oculta las opciones de administración a quien no es Superadmin', function (?string $rol) {
-    registrarRutasDeNavegacion();
-    actingAs(usuarioConRol($rol));
+it('oculta a quien no es Superadmin lo que sus Gates y Policies no permiten', function (bool $esGerente) {
+    $fabrica = Usuario::factory();
+    actingAs(($esGerente ? $fabrica->gerente() : $fabrica)->create());
 
-    $html = renderizar('<x-layout titulo="X">Y</x-layout>');
-
-    expect($html)->toContain('Portafolio')->not->toContain('Usuarios')->not->toContain('Bitácora');
+    get(route('inicio'))
+        ->assertOk()
+        ->assertSee('href="'.route('proyectos.index').'"', false)
+        ->assertDontSee('href="'.route('usuarios.index').'"', false)
+        ->assertDontSee('href="'.route('auditoria.index').'"', false)
+        ->assertDontSee('href="'.route('configuracion.fases').'"', false);
 })->with([
-    'gerente (ADMINISTRADOR)' => 'ADMINISTRADOR',
-    'sin rol global' => null,
+    'gerente de proyecto' => true,
+    'sin rol global' => false,
 ]);
 
-it('acepta el rol como enum respaldado', function () {
-    registrarRutasDeNavegacion();
-    $usuario = usuarioConRol(null);
-    $usuario->setRawAttributes(['name' => 'Ana', 'rol' => RolDePrueba::Superadmin]);
-    actingAs($usuario);
-
-    expect(renderizar('<x-layout titulo="X">Y</x-layout>'))->toContain('Bitácora');
-});
-
-it('no muestra opciones cuya pantalla todavía no existe', function () {
-    actingAs(usuarioConRol('SUPERADMIN'));
-
-    $html = renderizar('<x-layout titulo="X">Y</x-layout>');
-
-    expect($html)->not->toContain('Portafolio')->not->toContain('Bitácora');
-});
-
 it('marca como actual la opción de la sección en la que se está', function () {
-    Route::get('/proyectos/{id}', fn () => Blade::render('<x-layout titulo="Proyecto">Y</x-layout>'))->name('proyectos.show');
-    registrarRutasDeNavegacion();
-    actingAs(usuarioConRol('SUPERADMIN'));
+    iniciarComoSuperadmin();
 
-    $html = get('/proyectos/1')->getContent();
+    $html = (string) get(route('usuarios.create'))->getContent();
 
-    expect($html)->toMatch('/<a[^>]*href="[^"]*\/proyectos"[^>]*aria-current="page"/')
-        ->and(substr_count((string) $html, 'aria-current="page"'))->toBe(1);
+    expect($html)->toMatch('/<a[^>]*href="'.preg_quote(route('usuarios.index'), '/').'"[^>]*aria-current="page"/')
+        ->and($html)->not->toMatch('/<a[^>]*href="'.preg_quote(route('proyectos.index'), '/').'"[^>]*aria-current="page"/');
 });
 
-enum RolDePrueba: string
-{
-    case Superadmin = 'SUPERADMIN';
-}
+it('no muestra navegación sin sesión', function () {
+    get(route('sesion.crear'))->assertOk()->assertDontSee('aria-label="Principal"', false);
+});

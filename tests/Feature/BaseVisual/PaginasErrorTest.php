@@ -16,7 +16,7 @@ it('muestra la página 403 con el layout cuando se deniega el acceso', function 
         ->assertSee('<html lang="es"', false)
         ->assertSee('resources/css/app.css', false)
         ->assertSee('<main id="contenido"', false)
-        ->assertSeeText('Acceso denegado')
+        ->assertSeeText('No tienes permiso para ver esta página')
         ->assertSeeText('Volver al inicio');
 });
 

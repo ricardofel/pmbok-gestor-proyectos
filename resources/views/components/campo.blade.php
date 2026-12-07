@@ -1,5 +1,6 @@
 {{--
     Campo de formulario con etiqueta, ayuda y error por campo (spec 017).
+    El id del control es campo-{nombre}, o el atributo id si se da (varios formularios en una página).
     Tipos: text, email, password, number, date, textarea, select (con :opciones="[valor => texto]").
     El error sale de $errors->first($nombre) o de la prop error. Los atributos extra van al control.
 --}}
@@ -16,7 +17,7 @@
 ])
 
 @php
-    $id = 'campo-'.\Illuminate\Support\Str::slug(str_replace(['[', ']', '.'], '-', $nombre));
+    $id = $attributes->get('id') ?? 'campo-'.\Illuminate\Support\Str::slug(str_replace(['[', ']', '.'], '-', $nombre));
     $claveError = str_replace(['[]', '[', ']'], ['', '.', ''], $nombre);
     $mensajeError = $error ?? (isset($errors) ? $errors->first($claveError) : null);
     $mensajeError = $mensajeError !== '' ? $mensajeError : null;
