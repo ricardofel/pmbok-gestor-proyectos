@@ -1,35 +1,15 @@
-@extends('layouts.invitado')
-
-@section('titulo', 'Iniciar sesión')
-
-@section('contenido')
-    <h1>Iniciar sesión</h1>
-
+{{-- Inicio de sesión (spec 002, CU-01) con la base visual (spec 017). --}}
+<x-tarjeta-acceso titulo="Iniciar sesión">
     <form method="POST" action="{{ route('sesion.guardar') }}" novalidate>
         @csrf
 
-        <div class="campo">
-            <label for="correo">Correo</label>
-            <input id="correo" name="correo" type="email" value="{{ old('correo') }}"
-                autocomplete="username" required autofocus
-                @error('correo') aria-invalid="true" aria-describedby="correo-error" @enderror>
-            @error('correo')
-                <p class="error" id="correo-error">{{ $message }}</p>
-            @enderror
-        </div>
+        <x-campo nombre="correo" etiqueta="Correo" tipo="email" requerido autocomplete="username"
+                 autocapitalize="none" autocorrect="off" spellcheck="false" autofocus />
+        <x-campo nombre="password" etiqueta="Contraseña" tipo="password" requerido autocomplete="current-password" />
 
-        <div class="campo">
-            <label for="password">Contraseña</label>
-            <input id="password" name="password" type="password" autocomplete="current-password" required
-                @error('password') aria-invalid="true" aria-describedby="password-error" @enderror>
-            @error('password')
-                <p class="error" id="password-error">{{ $message }}</p>
-            @enderror
-        </div>
-
-        <div class="acciones">
-            <button type="submit" class="boton">Entrar</button>
-            <a href="{{ route('contrasena.solicitar') }}">¿Olvidaste tu contraseña?</a>
+        <div class="flex flex-wrap items-center gap-4">
+            <x-boton tipo="submit">Entrar</x-boton>
+            <x-boton variante="enlace" :href="route('contrasena.solicitar')">¿Olvidaste tu contraseña?</x-boton>
         </div>
     </form>
-@endsection
+</x-tarjeta-acceso>

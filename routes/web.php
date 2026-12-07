@@ -96,6 +96,13 @@ Route::get('/estado', EstadoController::class)
         PreventRequestForgery::class,
     ]);
 
+// Página de muestra de la base visual (spec 017): solo en el entorno local.
+Route::get('/muestra', function () {
+    abort_unless(app()->isLocal(), 404);
+
+    return view('muestra');
+})->name('muestra');
+
 // Métricas para Prometheus (spec 011): igual que /estado, sin sesión ni cookies, y solo para
 // la red interna (contracts/metricas-http.md).
 Route::get('/metrics', MetricasController::class)

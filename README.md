@@ -52,6 +52,19 @@ Mientras no exista el simulador de correo (spec 015), los correos se escriben en
 docker compose exec app grep -o "http[^ <\"]*restablecer-contrasena[^ <\"]*" storage/logs/laravel.log | tail -1
 ```
 
+## Interfaz: estilos, scripts y fuentes
+
+La imagen de Docker no trae Node, así que los recursos de la interfaz (Tailwind, JavaScript y la fuente Instrument Sans) se compilan en tu equipo, con [Node](https://nodejs.org/) 20 o superior:
+
+```bash
+npm ci           # la primera vez y cuando cambie package-lock.json
+npm run build    # deja CSS, JS y fuentes en public/build (no se versiona)
+```
+
+Después de `npm ci` no hace falta internet: todo se sirve desde la propia app, sin CDN. Sin compilar, las páginas se ven sin estilos, pero no fallan. Para trabajar en las vistas, `npm run dev` recarga el navegador al guardar.
+
+Con `APP_ENV=local`, <http://localhost:8000/muestra> enseña el layout y todos los componentes de la base visual (spec 017). Cómo usarlos: [`specs/017-base-visual/contracts/componentes.md`](specs/017-base-visual/contracts/componentes.md).
+
 ## Herramientas de calidad
 
 Se ejecutan dentro del contenedor `app`:

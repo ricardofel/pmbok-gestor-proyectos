@@ -15,6 +15,7 @@ use App\Enums\Fase;
 use App\Models\PlantillaFase;
 use App\Models\Usuario;
 use App\Services\Metricas;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Prometheus\CollectorRegistry;
@@ -111,4 +112,14 @@ function simularMongoDbCaido(): void
     ]);
 
     DB::purge('mongodb');
+}
+
+/**
+ * Renderiza una plantilla Blade en línea (componentes y layout de la base visual, spec 017).
+ *
+ * @param  array<string, mixed>  $datos
+ */
+function renderizar(string $plantilla, array $datos = []): string
+{
+    return Blade::render($plantilla, $datos, deleteCachedView: true);
 }
