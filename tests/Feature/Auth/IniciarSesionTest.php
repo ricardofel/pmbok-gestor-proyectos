@@ -90,3 +90,14 @@ it('lleva al inicio a quien ya tiene sesión y abre el inicio de sesión', funct
 
     get(route('sesion.crear'))->assertRedirect(route('inicio'));
 });
+
+it('pide esperar si desde la misma IP se falla con muchos correos distintos', function () {
+    foreach (range(1, 20) as $numero) {
+        post(route('sesion.guardar'), ['correo' => "persona{$numero}@example.com", 'password' => 'mala']);
+    }
+
+    post(route('sesion.guardar'), ['correo' => 'otra@example.com', 'password' => 'mala'])
+        ->assertSessionHasErrors('correo');
+
+    expect(session('errors')->first('correo'))->toContain('Demasiados intentos');
+});

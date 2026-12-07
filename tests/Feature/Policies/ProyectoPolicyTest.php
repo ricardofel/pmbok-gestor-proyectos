@@ -24,6 +24,13 @@ it('aplica la matriz de permisos por proyecto', function (string $papel, bool $p
             'proyecto_id' => $proyecto->id,
             'usuario_id' => $proyecto->gerente_id,
         ])->usuario,
+        'superadmin con membresía de Aprobador' => Membresia::factory()->aprobador()->create([
+            'proyecto_id' => $proyecto->id,
+            'usuario_id' => Usuario::factory()->superadmin()->create()->id,
+        ])->usuario,
+        'superadmin como gerente asignado' => Usuario::query()->findOrFail(
+            tap($proyecto)->update(['gerente_id' => Usuario::factory()->superadmin()->create()->id])->gerente_id,
+        ),
         default => throw new LogicException("Papel desconocido: {$papel}"),
     };
 
@@ -41,4 +48,6 @@ it('aplica la matriz de permisos por proyecto', function (string $papel, bool $p
     'Aprobador de otro proyecto: nada' => ['aprobador de otro proyecto', false, false, false],
     'sin rol ni membresía: nada' => ['sin relación', false, false, false],
     'gerente asignado que además es Aprobador: no aprueba lo suyo' => ['gerente asignado y aprobador', true, true, false],
+    'Superadmin con membresía de Aprobador: solo ve (DE-01)' => ['superadmin con membresía de Aprobador', true, false, false],
+    'Superadmin puesto como gerente: solo ve (DE-01)' => ['superadmin como gerente asignado', true, false, false],
 ]);

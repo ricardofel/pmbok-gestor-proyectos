@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
 
+use function Pest\Laravel\actingAs;
 use function Pest\Laravel\get;
 use function Pest\Laravel\post;
 use function Pest\Laravel\travel;
@@ -139,3 +140,70 @@ it('rechaza una contraseña de menos de 8 caracteres o sin confirmar', function 
     'corta' => [['password' => 'corta', 'password_confirmation' => 'corta']],
     'sin confirmar' => [['password' => 'contrasena-nueva', 'password_confirmation' => 'otra-distinta']],
 ]);
+
+it('arma el enlace del correo con APP_URL aunque la petición llegue con otro Host', function () {
+    Notification::fake();
+    $usuario = Usuario::factory()->create(['correo' => 'ana@example.com']);
+
+    post('http://atacante.example/recuperar-contrasena', ['correo' => 'ana@example.com']);
+
+    Notification::assertSentTo($usuario, EnlaceDeContrasena::class, function (EnlaceDeContrasena $notificacion) use ($usuario): bool {
+        $enlace = (string) $notificacion->toMail($usuario)->actionUrl;
+
+        return str_starts_with($enlace, rtrim((string) config('app.url'), '/').'/restablecer-contrasena/')
+            && ! str_contains($enlace, 'atacante.example');
+    });
+});
+
+it('cierra las demás sesiones del usuario cuando cambia su contraseña', function () {
+    $usuario = Usuario::factory()->gerente()->create();
+    actingAs($usuario);
+    get(route('inicio'))->assertOk();
+
+    $usuario->forceFill(['password' => Hash::make('otra-contrasena-1')])->save();
+
+    get(route('inicio'))->assertRedirect(route('sesion.crear'));
+});
+
+it('rechaza un enlace anterior, uno de otra persona y el de un usuario desactivado (FR-008)', function (Closure $preparar) {
+    /** @var array{0: Usuario, 1: string, 2: string} $caso */
+    $caso = $preparar();
+    [$usuario, $token, $correo] = $caso;
+    $resumenAnterior = $usuario->password;
+
+    post(route('contrasena.actualizar'), [
+        'token' => $token,
+        'correo' => $correo,
+        'password' => 'contrasena-nueva',
+        'password_confirmation' => 'contrasena-nueva',
+    ])->assertSessionHasErrors('correo');
+
+    expect($usuario->fresh()?->password)->toBe($resumenAnterior);
+})->with([
+    'pedido otro enlace después' => fn () => [
+        $usuario = Usuario::factory()->create(),
+        tap(Password::broker()->createToken($usuario), fn () => Password::broker()->createToken($usuario)),
+        $usuario->correo,
+    ],
+    'enlace de otra persona' => fn () => [
+        $usuario = Usuario::factory()->create(),
+        Password::broker()->createToken(Usuario::factory()->create()),
+        $usuario->correo,
+    ],
+    'usuario desactivado' => fn () => [
+        $usuario = Usuario::factory()->inactivo()->create(),
+        Password::broker()->createToken($usuario),
+        $usuario->correo,
+    ],
+]);
+
+it('limita las peticiones de enlaces desde una misma IP y avisa en español', function () {
+    Notification::fake();
+    foreach (range(1, 10) as $numero) {
+        post(route('contrasena.enviar'), ['correo' => "persona{$numero}@example.com"]);
+    }
+
+    post(route('contrasena.enviar'), ['correo' => 'otra@example.com'])
+        ->assertTooManyRequests()
+        ->assertSeeText('Demasiadas peticiones seguidas');
+});

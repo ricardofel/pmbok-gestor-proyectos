@@ -26,10 +26,10 @@ Route::middleware('guest')->group(function (): void {
     Route::post('/iniciar-sesion', [SesionController::class, 'store'])->name('sesion.guardar');
 
     Route::get('/recuperar-contrasena', [RecuperacionContrasenaController::class, 'create'])->name('contrasena.solicitar');
-    Route::post('/recuperar-contrasena', [RecuperacionContrasenaController::class, 'store'])->name('contrasena.enviar');
+    Route::post('/recuperar-contrasena', [RecuperacionContrasenaController::class, 'store'])->name('contrasena.enviar')->middleware('throttle:10,1');
 
     Route::get('/restablecer-contrasena/{token}', [RestablecimientoContrasenaController::class, 'create'])->name('contrasena.restablecer');
-    Route::post('/restablecer-contrasena', [RestablecimientoContrasenaController::class, 'store'])->name('contrasena.actualizar');
+    Route::post('/restablecer-contrasena', [RestablecimientoContrasenaController::class, 'store'])->name('contrasena.actualizar')->middleware('throttle:10,1');
 });
 
 // Con sesión de un usuario activo.

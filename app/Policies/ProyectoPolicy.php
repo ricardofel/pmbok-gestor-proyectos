@@ -10,7 +10,7 @@ use App\Models\Usuario;
 
 /**
  * Matriz de permisos por proyecto de ADR-003 (spec 002, contrato rutas-y-permisos).
- * Sin before(): el Superadmin solo ve (DE-01). Las specs 004 a 009 proponen con
+ * Sin before(): el Superadmin solo ve (DE-01), aunque tenga una membresía o figure como gerente. Las specs 004 a 009 proponen con
  * `update` y aprueban con `aprobar`.
  */
 final class ProyectoPolicy
@@ -24,7 +24,7 @@ final class ProyectoPolicy
 
     public function update(Usuario $usuario, Proyecto $proyecto): bool
     {
-        return $proyecto->esGerente($usuario);
+        return ! $usuario->esSuperadmin() && $proyecto->esGerente($usuario);
     }
 
     /**
@@ -33,7 +33,8 @@ final class ProyectoPolicy
      */
     public function aprobar(Usuario $usuario, Proyecto $proyecto): bool
     {
-        return ! $proyecto->esGerente($usuario)
+        return ! $usuario->esSuperadmin()
+            && ! $proyecto->esGerente($usuario)
             && $proyecto->rolDe($usuario) === RolProyecto::Aprobador;
     }
 }

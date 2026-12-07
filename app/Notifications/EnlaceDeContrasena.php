@@ -32,11 +32,20 @@ final class EnlaceDeContrasena extends Notification
             ->subject('Elige tu contraseña · '.config('app.name'))
             ->greeting('Hola, '.$usuario->nombre)
             ->line('Recibes este correo porque se ha pedido elegir o restablecer la contraseña de tu cuenta.')
-            ->action('Elegir contraseña', route('contrasena.restablecer', [
-                'token' => $this->token,
-                'correo' => $usuario->correo,
-            ]))
+            ->action('Elegir contraseña', $this->enlace($usuario))
             ->line("El enlace caduca en {$minutos} minutos y sirve una sola vez.")
             ->line('Si no lo has pedido tú, no hagas nada: tu contraseña no cambia.');
+    }
+
+    /**
+     * El enlace sale siempre de APP_URL y nunca de la cabecera Host de la petición:
+     * si no, quien pide el enlace podría hacer que apunte a su propio dominio y
+     * quedarse con el token (envenenamiento de la cabecera Host).
+     */
+    private function enlace(Usuario $usuario): string
+    {
+        $ruta = route('contrasena.restablecer', ['token' => $this->token, 'correo' => $usuario->correo], false);
+
+        return rtrim((string) config('app.url'), '/').$ruta;
     }
 }
