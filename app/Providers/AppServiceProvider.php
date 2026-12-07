@@ -3,8 +3,11 @@
 namespace App\Providers;
 
 use App\Models\Usuario;
+use App\Services\Metricas;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\ServiceProvider;
+use Prometheus\CollectorRegistry;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -13,7 +16,31 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Métricas de Prometheus (spec 011): una instancia por petición, compartida por el
+        // middleware que registra y el controlador de /metrics.
+        $this->app->singleton(Metricas::class, function (): Metricas {
+            $tipo = (string) config('metricas.almacen');
+            if ($tipo === 'apcu' && ! Metricas::apcuDisponible()) {
+                Log::warning('metricas: APCu no está activo; los contadores solo duran cada petición.');
+            }
+
+            return new Metricas(
+                new CollectorRegistry(Metricas::almacen($tipo), false),
+                (string) config('metricas.espacio'),
+                self::cubos('metricas.cubos_duracion'),
+                self::cubos('metricas.cubos_memoria'),
+            );
+        });
+    }
+
+    /**
+     * @return list<float>
+     */
+    private static function cubos(string $clave): array
+    {
+        $cubos = config($clave);
+
+        return array_values(array_map(floatval(...), is_array($cubos) ? $cubos : []));
     }
 
     /**

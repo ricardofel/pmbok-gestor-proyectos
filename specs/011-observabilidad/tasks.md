@@ -8,18 +8,18 @@ Formato: `[ID] [P?] [Historia] Descripción`. `[P]`: puede hacerse en paralelo (
 
 ## Phase 1: Setup
 
-- [ ] T001 Añadir `promphp/prometheus_client_php:^2.15` con `docker compose exec app composer require` (actualiza `composer.json` y `composer.lock`; research R1)
-- [ ] T002 [P] Crear `config/metricas.php` (data-model.md, «Configuración»: `almacen`, `redes_permitidas`, `espacio`, `cubos_duracion`, `cubos_memoria`); poner `METRICAS_ALMACEN=memoria` en `phpunit.xml` y las variables `METRICAS_*` y `CARGA_*` comentadas en `.env.example`
+- [x] T001 Añadir `promphp/prometheus_client_php:^2.15` con `docker compose exec app composer require` (actualiza `composer.json` y `composer.lock`; research R1)
+- [x] T002 [P] Crear `config/metricas.php` (data-model.md, «Configuración»: `almacen`, `redes_permitidas`, `espacio`, `cubos_duracion`, `cubos_memoria`); poner `METRICAS_ALMACEN=memoria` en `phpunit.xml` y las variables `METRICAS_*` y `CARGA_*` comentadas en `.env.example`
 
 ## Phase 2: Foundational
 
-- [ ] T003 Pruebas del servicio en `tests/Unit/MetricasTest.php`. Deben fallar.
+- [x] T003 Pruebas del servicio en `tests/Unit/MetricasTest.php`. Deben fallar.
   - `registrarPeticion` crea `pmbok_http_duracion_segundos` con `metodo`, `ruta` y `codigo` y `pmbok_http_memoria_pico_bytes` con `ruta` (data-model.md, «Métricas de la aplicación»);
   - normalización de las etiquetas: un método fuera de la lista pasa a `OTRO`, una ruta nula a `sin-ruta` y el patrón lleva barra inicial;
   - cubos desde la configuración;
   - `exponer` devuelve el formato de texto;
   - el proveedor usa `InMemory` si `almacen=memoria` o si APCu no está activo (research R1).
-- [ ] T004 Implementar `app/Services/Metricas.php` y registrar `Prometheus\CollectorRegistry` en `app/Providers/AppServiceProvider.php`: `APCng` si `almacen=apcu` y APCu está activo; si no, `InMemory` con un aviso en el registro (research R1, R2, R13)
+- [x] T004 Implementar `app/Services/Metricas.php` y registrar `Prometheus\CollectorRegistry` en `app/Providers/AppServiceProvider.php`: `APCng` si `almacen=apcu` y APCu está activo; si no, `InMemory` con un aviso en el registro (research R1, R2, R13)
 
 **Checkpoint**: `vendor/bin/pest tests/Unit/MetricasTest.php` en verde.
 
@@ -29,22 +29,22 @@ Formato: `[ID] [P?] [Historia] Descripción`. `[P]`: puede hacerse en paralelo (
 
 **Prueba independiente**: quickstart.md, pasos 2 y 3.
 
-- [ ] T005 [P] [US1] Pruebas del registro en `tests/Feature/Metricas/RegistroDeMetricasTest.php`. Deben fallar.
+- [x] T005 [P] [US1] Pruebas del registro en `tests/Feature/Metricas/RegistroDeMetricasTest.php`. Deben fallar.
   - `GET /estado` queda como `metodo=GET`, `ruta=/estado` y `codigo=200`;
   - la ficha de un proyecto queda con el patrón `/proyectos/{proyecto}`, sin el id;
   - una dirección inexistente queda como `sin-ruta` y `404`;
   - con MongoDB caído, `/estado` queda como `503`;
   - `/metrics` no se cuenta;
   - si el almacén lanza una excepción, la petición responde igual y queda un aviso en el registro (`Log::spy`).
-- [ ] T006 [P] [US1] Pruebas de la exposición en `tests/Feature/Metricas/ExposicionDeMetricasTest.php` (contracts/metricas-http.md). Deben fallar.
+- [x] T006 [P] [US1] Pruebas de la exposición en `tests/Feature/Metricas/ExposicionDeMetricasTest.php` (contracts/metricas-http.md). Deben fallar.
   - 200 con `text/plain; version=0.0.4` desde `127.0.0.1` y desde `172.18.0.5`;
   - 404 desde `8.8.8.8`;
   - redes configurables con `config('metricas.redes_permitidas')`;
   - no deja cookie de sesión;
   - tras visitar un proyecto, el cuerpo no contiene su id ni el correo del usuario;
   - 503 si falla el almacén.
-- [ ] T007 [US1] Middleware `app/Http/Middleware/RegistrarMetricas.php`, el primero de la pila global (`$middleware->prepend(...)` en `bootstrap/app.php`). Mide `$next` con `hrtime`, registra con `Metricas::registrarPeticion` dentro de `try/catch` y no cuenta la ruta `metricas` (research R2 y R4)
-- [ ] T008 [US1] `app/Http/Controllers/MetricasController.php` (invocable, IP con `IpUtils::checkIp`, 404 fuera, 503 si falla) y la ruta `GET /metrics` con nombre `metricas` en `routes/web.php`, sin los middlewares de sesión, cookies y CSRF, como `/estado` (research R3)
+- [x] T007 [US1] Middleware `app/Http/Middleware/RegistrarMetricas.php`, el primero de la pila global (`$middleware->prepend(...)` en `bootstrap/app.php`). Mide `$next` con `hrtime`, registra con `Metricas::registrarPeticion` dentro de `try/catch` y no cuenta la ruta `metricas` (research R2 y R4)
+- [x] T008 [US1] `app/Http/Controllers/MetricasController.php` (invocable, IP con `IpUtils::checkIp`, 404 fuera, 503 si falla) y la ruta `GET /metrics` con nombre `metricas` en `routes/web.php`, sin los middlewares de sesión, cookies y CSRF, como `/estado` (research R3)
 - [ ] T009 [P] [US1] Panel `docker/grafana/dashboards/rendimiento.json` (uid `pmbok-rendimiento`, 4 gráficas y sus consultas según contracts/panel-rendimiento.md); borrar `docker/grafana/dashboards/.gitkeep`
 - [ ] T010 [P] [US1] Pruebas del seeder en `tests/Feature/Metricas/DatosDeCargaTest.php` (data-model.md, «Datos de la carga»). Deben fallar.
   - crea el Superadmin de la carga, el gerente y 5 proyectos con los Services;
