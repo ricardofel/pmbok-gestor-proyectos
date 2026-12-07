@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Models\Proyecto;
+use App\Services\CuadroDeMando;
 use App\Services\Indicadores;
 use Illuminate\Contracts\View\View;
 
@@ -14,15 +15,25 @@ use Illuminate\Contracts\View\View;
  */
 final class CmiController extends Controller
 {
-    public function __construct(private readonly Indicadores $indicadores) {}
+    public function __construct(
+        private readonly Indicadores $indicadores,
+        private readonly CuadroDeMando $cuadro,
+    ) {}
 
     public function proyecto(Proyecto $proyecto): View
     {
-        return view('cmi.proyecto', ['cmi' => $this->indicadores->deProyecto($proyecto)]);
+        return view('cmi.proyecto', [
+            'cmi' => $this->indicadores->deProyecto($proyecto),
+            'perspectivas' => $this->cuadro->perspectivas($proyecto),
+        ]);
     }
 
     public function portafolio(): View
     {
-        return view('cmi.portafolio', ['cmi' => $this->indicadores->dePortafolio()]);
+        return view('cmi.portafolio', [
+            'cmi' => $this->indicadores->dePortafolio(),
+            'ranking' => $this->cuadro->ranking(),
+            'presupuesto' => $this->cuadro->presupuesto(),
+        ]);
     }
 }

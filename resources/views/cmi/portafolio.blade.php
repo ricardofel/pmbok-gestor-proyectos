@@ -1,5 +1,9 @@
 {{-- Cuadro de mando del portafolio (spec 005, CU-31) con la base visual (spec 017). --}}
 <x-layout titulo="Cuadro de mando del portafolio">
+    <x-slot:acciones>
+        @include('cmi._imprimir')
+    </x-slot:acciones>
+
     @if ($cmi['totales']['proyectos'] === 0)
         <x-estado-vacio titulo="Todavía no hay proyectos registrados." descripcion="Registra el primer proyecto para ver las métricas del portafolio.">
             @can('create', \App\Models\Proyecto::class)
@@ -79,6 +83,32 @@
                             {{ $fila['proyectos'] }}
                         </td>
                         <td>{{ $fila['en_alerta'] }}</td>
+                    </tr>
+                @endforeach
+            </x-tabla>
+        </x-tarjeta>
+
+        <x-tarjeta class="mt-6" aria-labelledby="presupuesto">
+            <h2 id="presupuesto" class="mb-3 text-lg font-semibold">Presupuesto total frente al ejecutado</h2>
+            <p>
+                Aprobado: <strong>${{ number_format($presupuesto['total'], 2) }}</strong> ·
+                Ejecutado: <strong>${{ number_format($presupuesto['ejecutado'], 2) }}</strong>
+                @if ($presupuesto['total'] > 0)
+                    ({{ number_format(100 * $presupuesto['ejecutado'] / $presupuesto['total'], 1) }} %)
+                @endif
+            </p>
+        </x-tarjeta>
+
+        <x-tarjeta class="mt-6" aria-labelledby="ranking">
+            <h2 id="ranking" class="mb-3 text-lg font-semibold">Ranking de salud de los proyectos activos</h2>
+            <x-tabla titulo="Ranking de salud" :columnas="['#', 'Proyecto', 'Fase', 'Salud', 'Motivo']">
+                @foreach ($ranking as $fila)
+                    <tr>
+                        <td>{{ $loop->iteration }}</td>
+                        <th scope="row"><a class="text-marca-700 underline underline-offset-2" href="{{ route('proyectos.cmi', $fila['proyecto']) }}">{{ $fila['proyecto']->nombre }}</a></th>
+                        <td>{{ $fila['proyecto']->fase_actual->etiqueta() }}</td>
+                        <td>@if ($fila['salud'] !== null) @include('cmi._semaforo', ['semaforo' => $fila['salud']]) @endif</td>
+                        <td>{{ $fila['motivo'] ?? 'Sin alertas.' }}</td>
                     </tr>
                 @endforeach
             </x-tabla>

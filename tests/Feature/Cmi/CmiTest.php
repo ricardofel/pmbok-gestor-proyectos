@@ -217,7 +217,7 @@ describe('pantallas', function () {
             ->assertSeeInOrder(['Proyectos con alerta', 'P-rojo', 'Rojo', 'Espera la decisión del Aprobador desde hace 8 días (rojo desde 7).', 'P-amarillo', 'Amarillo'])
             ->assertSee(route('proyectos.cmi', $rojo), false)
             ->assertSee(route('proyectos.cmi', $amarillo), false)
-            ->assertDontSee(route('proyectos.cmi', $verde), false);
+            ->assertSeeInOrder(['Ranking de salud de los proyectos activos', 'P-rojo', 'P-amarillo', 'P-verde']);
     });
 
     it('muestra un estado vacío sin proyectos', function () {
