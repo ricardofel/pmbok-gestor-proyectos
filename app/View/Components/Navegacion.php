@@ -2,32 +2,35 @@
 
 namespace App\View\Components;
 
-use BackedEnum;
+use App\Models\RegistroAuditoria;
+use App\Models\Usuario;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\View\View;
-use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 use Illuminate\View\Component;
 
 /**
- * Navegación principal según el rol global del usuario (spec 017, FR-002).
+ * Navegación principal (spec 017, FR-002).
  *
- * Una opción se muestra si el usuario tiene uno de sus roles (o la opción no pide rol) y si su
- * ruta ya existe: las opciones aparecen solas cuando se fusiona la spec que crea la pantalla.
+ * Cada opción se muestra si su ruta existe y si el usuario pasa la misma Gate o Policy que
+ * protege esa ruta (routes/web.php): el menú nunca ofrece algo que daría 403.
  */
 class Navegacion extends Component
 {
-    public const ROL_SUPERADMIN = 'SUPERADMIN';
-
     /**
-     * Opciones del menú, en orden. Para añadir una pantalla, añade su fila.
+     * Opciones del menú, en orden. «permiso» es [habilidad, clase o null], o null si es para todos.
+     * Para añadir una pantalla, añade su fila con la misma habilidad que protege su ruta.
      *
-     * @var list<array{texto: string, ruta: string, roles: list<string>}>
+     * @var list<array{texto: string, ruta: string, seccion: string, permiso: array{0: string, 1: class-string|null}|null}>
      */
     public const OPCIONES = [
-        ['texto' => 'Portafolio', 'ruta' => 'proyectos.index', 'roles' => []],
-        ['texto' => 'Usuarios', 'ruta' => 'usuarios.index', 'roles' => [self::ROL_SUPERADMIN]],
-        ['texto' => 'Bitácora', 'ruta' => 'auditoria.index', 'roles' => [self::ROL_SUPERADMIN]],
+        ['texto' => 'Inicio', 'ruta' => 'inicio', 'seccion' => 'inicio', 'permiso' => null],
+        ['texto' => 'Proyectos', 'ruta' => 'proyectos.index', 'seccion' => 'proyectos.*', 'permiso' => null],
+        ['texto' => 'Cuadro de mando', 'ruta' => 'cmi.portafolio', 'seccion' => 'cmi.*', 'permiso' => ['ver-cmi-portafolio', null]],
+        ['texto' => 'Fases', 'ruta' => 'configuracion.fases', 'seccion' => 'configuracion.*', 'permiso' => ['configurar-fases', null]],
+        ['texto' => 'Usuarios', 'ruta' => 'usuarios.index', 'seccion' => 'usuarios.*', 'permiso' => ['viewAny', Usuario::class]],
+        ['texto' => 'Bitácora', 'ruta' => 'auditoria.index', 'seccion' => 'auditoria.*', 'permiso' => ['viewAny', RegistroAuditoria::class]],
     ];
 
     /** @var list<array{texto: string, url: string, actual: bool}> */
@@ -35,47 +38,43 @@ class Navegacion extends Component
 
     public function __construct(public ?Authenticatable $usuario = null)
     {
-        $this->opciones = $this->opcionesVisibles(self::rolDe($usuario));
-    }
-
-    /**
-     * Rol global del usuario como texto en mayúsculas (texto o enum respaldado; lo fija la 002).
-     */
-    public static function rolDe(?Authenticatable $usuario): ?string
-    {
-        $rol = $usuario instanceof Model ? $usuario->getAttribute('rol') : null;
-
-        if ($rol instanceof BackedEnum) {
-            $rol = $rol->value;
-        }
-
-        return is_string($rol) && $rol !== '' ? strtoupper($rol) : null;
+        $this->opciones = $usuario === null ? [] : $this->opcionesVisibles($usuario);
     }
 
     /**
      * @return list<array{texto: string, url: string, actual: bool}>
      */
-    private function opcionesVisibles(?string $rol): array
+    private function opcionesVisibles(Authenticatable $usuario): array
     {
         $visibles = [];
 
         foreach (self::OPCIONES as $opcion) {
-            $permitida = $opcion['roles'] === [] || in_array($rol, $opcion['roles'], true);
-
-            if (! $permitida || ! Route::has($opcion['ruta'])) {
+            if (! Route::has($opcion['ruta']) || ! $this->puede($usuario, $opcion['permiso'])) {
                 continue;
             }
-
-            $seccion = strstr($opcion['ruta'], '.', true) ?: $opcion['ruta'];
 
             $visibles[] = [
                 'texto' => $opcion['texto'],
                 'url' => route($opcion['ruta']),
-                'actual' => request()->routeIs($seccion, $seccion.'.*'),
+                'actual' => request()->routeIs($opcion['seccion']),
             ];
         }
 
         return $visibles;
+    }
+
+    /**
+     * @param  array{0: string, 1: class-string|null}|null  $permiso
+     */
+    private function puede(Authenticatable $usuario, ?array $permiso): bool
+    {
+        if ($permiso === null) {
+            return true;
+        }
+
+        [$habilidad, $argumento] = $permiso;
+
+        return Gate::forUser($usuario)->allows($habilidad, $argumento === null ? [] : [$argumento]);
     }
 
     public function render(): View

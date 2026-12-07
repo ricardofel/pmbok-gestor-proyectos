@@ -9,6 +9,7 @@
     'tipo' => 'text',
     'valor' => null,
     'opciones' => [],
+    'vacio' => 'Elige una opción',
     'requerido' => false,
     'ayuda' => null,
     'error' => null,
@@ -44,7 +45,9 @@
         <textarea rows="4" {{ $atributosControl }}>{{ $valorActual }}</textarea>
     @elseif ($tipo === 'select')
         <select {{ $atributosControl }}>
-            <option value="">Elige una opción</option>
+            @if ($vacio !== false)
+                <option value="">{{ $vacio }}</option>
+            @endif
             @foreach ($opciones as $valorOpcion => $textoOpcion)
                 <option value="{{ $valorOpcion }}" @selected((string) $valorActual === (string) $valorOpcion)>{{ $textoOpcion }}</option>
             @endforeach

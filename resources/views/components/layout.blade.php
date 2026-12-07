@@ -42,8 +42,8 @@
                 <x-navegacion :usuario="$usuario" />
 
                 <div class="ml-auto flex items-center gap-4 text-sm">
-                    <span class="text-neutro-600">{{ $usuario->getAttribute('name') }}</span>
-                    <form method="POST" action="{{ url('/logout') }}">
+                    <span class="text-neutro-600">{{ $usuario->getAttribute('nombre') }}</span>
+                    <form method="POST" action="{{ route('sesion.cerrar') }}">
                         @csrf
                         <x-boton tipo="submit" variante="enlace">Cerrar sesión</x-boton>
                     </form>
