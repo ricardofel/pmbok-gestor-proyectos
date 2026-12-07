@@ -3,6 +3,8 @@
     <x-slot:acciones>
         <x-boton variante="secundario" :href="route('proyectos.inicio.show', $proyecto)">Inicio</x-boton>
         <x-boton variante="secundario" :href="route('proyectos.planificacion.show', $proyecto)">Planificación</x-boton>
+        <x-boton variante="secundario" :href="route('proyectos.ejecucion', $proyecto)">Ejecución</x-boton>
+        <x-boton variante="secundario" :href="route('proyectos.seguimiento', $proyecto)">Seguimiento y control</x-boton>
         @can('verCmi', $proyecto)
             <x-boton variante="secundario" :href="route('proyectos.cmi', $proyecto)">Cuadro de mando</x-boton>
         @endcan

@@ -91,6 +91,10 @@ final class InicioDelProyecto
             ]);
         }
 
+        if ($proyecto->acta['aprobada']) {
+            throw ValidationException::withMessages(['acta' => 'El acta de constitución ya está aprobada.']);
+        }
+
         $anterior = $proyecto->acta;
         $acta = $anterior;
         $acta['aprobada'] = true;

@@ -405,9 +405,17 @@ final class PlanificacionDelProyecto
 
     private function aprobarRegistro(Usuario $aprobador, LineaBase $lineaBase): void
     {
-        $lineaBase->vigente = true;
-        $lineaBase->fecha_aprobacion = Carbon::now('UTC');
-        $lineaBase->save();
+        // Condicional (P-09): solo se aprueba lo que sigue sin aprobar.
+        $aprobadas = LineaBase::query()
+            ->whereKey($lineaBase->getKey())
+            ->whereNull('fecha_aprobacion')
+            ->update(['vigente' => true, 'fecha_aprobacion' => $lineaBase->fromDateTime(Carbon::now('UTC'))]);
+
+        if ($aprobadas === 0) {
+            throw ValidationException::withMessages(['linea_base' => 'Esta línea base ya estaba aprobada.']);
+        }
+
+        $lineaBase->refresh();
 
         $this->auditoria->registrar(
             AccionAuditoria::AprobacionLineaBase,

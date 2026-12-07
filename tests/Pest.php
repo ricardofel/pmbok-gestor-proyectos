@@ -12,12 +12,15 @@
 */
 
 use App\Enums\Fase;
+use App\Models\Membresia;
 use App\Models\PlantillaFase;
+use App\Models\Proyecto;
 use App\Models\Usuario;
 use App\Services\Metricas;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Prometheus\CollectorRegistry;
 use Prometheus\Exception\StorageException;
 use Prometheus\Storage\Adapter;
@@ -60,6 +63,41 @@ function plantillaDeFase(Fase $fase, array $nombres): void
             'dominios' => ['planificacion'],
         ], $nombres),
     ]);
+}
+
+/**
+ * Un proyecto en la fase indicada con sus entregables obligatorios por defecto sin
+ * completar, su gerente, un Aprobador y un Miembro (spec 007).
+ *
+ * @return array{0: Proyecto, 1: Usuario, 2: Usuario, 3: Usuario}
+ */
+function proyectoEnTrabajo(Fase $fase = Fase::Ejecucion): array
+{
+    $entregables = match ($fase) {
+        Fase::Ejecucion => ['Entregables presentados al cliente' => false, 'Registro de horas y costos' => false],
+        Fase::SeguimientoYControl => ['Corte de valor ganado' => false, 'Solicitudes de cambio resueltas' => false],
+        default => [],
+    };
+
+    $proyecto = Proyecto::factory()->enFase($fase, $entregables)->create();
+    $aprobador = Membresia::factory()->aprobador()->create(['proyecto_id' => $proyecto->id])->usuario;
+    $miembro = Membresia::factory()->miembro()->create(['proyecto_id' => $proyecto->id])->usuario;
+
+    return [$proyecto, $proyecto->gerente, $aprobador, $miembro];
+}
+
+/**
+ * El primer mensaje del error de validación que lanza la acción.
+ */
+function mensajeDeValidacion(Closure $accion): string
+{
+    try {
+        $accion();
+    } catch (ValidationException $error) {
+        return (string) collect($error->errors())->flatten()->first();
+    }
+
+    throw new LogicException('Se esperaba un error de validación.');
 }
 
 /**
