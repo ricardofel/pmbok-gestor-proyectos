@@ -8,7 +8,26 @@ Proyecto académico (UTPL, Arquitectura de Software): gestor de proyectos de sof
 
 - **Hecho:** la arquitectura completa en `docs/`. Comprende las decisiones (`decisiones-arquitectonicas.md`), la especificación (`arquitectura.json`), los 35 diagramas UML 4+1 en draw.io con sus PNG y los generadores en Python que los producen (`docs/herramientas/`).
 - **Hecho (spec 000):** Spec Kit 1.4.8 inicializado para Claude Code y la constitución ratificada en `.specify/memory/constitution.md`.
-- **Pendiente:** el código de la aplicación. Aún no hay código Laravel, sistema de build ni tests. Las specs y su reparto están en `plan.md`. Actualiza este archivo cuando llegue el código.
+- **Hecho (spec 001):** la base de la aplicación: Laravel 13 (PHP 8.4, PHP-FPM con Nginx) y MongoDB 8.0 en Docker Compose, la página de estado (`/estado`) y Pint, Larastan y Pest en el contenedor. Cómo arrancar y los comandos: `README.md`.
+- **Pendiente:** el resto de specs (usuarios y roles, fases, indicadores…). El reparto y el orden están en `plan.md`. Actualiza este archivo cuando cambie algo de lo de abajo.
+
+## Comandos
+
+Todo corre en Docker; el equipo solo necesita Docker y git.
+
+```bash
+docker compose up -d                                  # arrancar (app en http://localhost:8000)
+docker compose exec app vendor/bin/pint --test        # formato (sin --test, lo corrige)
+docker compose exec app vendor/bin/phpstan analyse    # Larastan, nivel 6
+docker compose exec app vendor/bin/pest               # pruebas (base de datos pmbok_test)
+docker compose exec app vendor/bin/pest --filter=X    # una prueba
+docker compose exec app vendor/bin/pest --coverage    # cobertura (PCOV)
+docker compose exec app php artisan …                 # Artisan
+```
+
+- MongoDB es la única base de datos (`mongodb/laravel-mongodb`): no hay migraciones SQL; los modelos extienden `MongoDB\Laravel\Eloquent\Model` (o `MongoDB\Laravel\Auth\User`).
+- `vendor/` vive en el volumen `app-vendor`, no en la carpeta del proyecto (rendimiento en Windows y macOS).
+- Código: `declare(strict_types=1)` en `app/`, controladores delgados y la lógica en `app/Services/`, pruebas antes que el código (constitución, principio de test-first).
 
 ## Diagramas: el JSON manda (skill drawio-uml)
 

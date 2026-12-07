@@ -848,7 +848,7 @@ El repositorio es público, y con el plan gratuito de GitHub la protección de r
 
 ## 10. Estado de implementación
 
-Para explicar con honestidad al profesor qué está hecho. **Diseñado** indica dónde está en `docs/`; **Implementado** se actualiza en cada PR (sección 8); **En la demo** indica si sale en el guion de la sección 11. Hoy no hay código de la aplicación, así que nada está implementado.
+Para explicar con honestidad al profesor qué está hecho. **Diseñado** indica dónde está en `docs/`; **Implementado** se actualiza en cada PR (sección 8); **En la demo** indica si sale en el guion de la sección 11. Con la spec 001 está la base: Laravel 13 y MongoDB en Docker Compose, la página de estado y las herramientas de calidad en local; ningún caso de uso está implementado todavía.
 
 **Casos de uso**
 
@@ -900,11 +900,11 @@ Para explicar con honestidad al profesor qué está hecho. **Diseñado** indica 
 
 | Componente | Spec | Nivel | Diseñado | Implementado | En la demo |
 |---|---|---|---|---|---|
-| Vistas Blade (`vistas-blade`) | 017, 018 | 1 | componentes y despliegue | no | sí |
+| Vistas Blade (`vistas-blade`) | 017, 018 | 1 | componentes y despliegue | solo la página de estado (001) | sí |
 | Gráficas del CMI (`graficas-cmi`) | 005 | 1 | componentes y despliegue | no | sí |
 | Tablero Kanban (`tablero-kanban`) | 007 | 1 | componentes y despliegue | no | sí |
 | Diagrama de Gantt (`diagrama-gantt`) | 006 (Nivel 3) | 3 | componentes y despliegue | no | no |
-| Controladores (`controladores`) | 001 | 1 | componentes y despliegue | no | sí |
+| Controladores (`controladores`) | 001 | 1 | componentes y despliegue | base (001): `EstadoController`; los demás llegan con cada spec | sí |
 | Form Requests (`form-requests`) | 002 | 1 | componentes y despliegue | no | sí |
 | Autenticación (`autenticacion`) | 002 | 1 | componentes y despliegue | no | sí |
 | Policies y Gates (`policies`) | 002 | 1 | componentes y despliegue | no | sí |
@@ -917,11 +917,11 @@ Para explicar con honestidad al profesor qué está hecho. **Diseñado** indica 
 | Generador de PDF (`generador-pdf`) | 010 | 2 | componentes y despliegue | no | no |
 | Generador de Excel (`generador-excel`) | 010 (Nivel 3) | 3 | componentes y despliegue | no | no |
 | Exportador de métricas (`exportador-metricas`) | 011 | 2 | componentes y despliegue | no | sí |
-| Modelos (`modelos`) | 001 | 1 | componentes y despliegue | no | sí |
-| MongoDB (`mongodb`) | 001 | 1 | componentes y despliegue | no | sí |
+| Modelos (`modelos`) | 001 | 1 | componentes y despliegue | base (001): `User` sobre MongoDB; los del dominio llegan con cada spec | sí |
+| MongoDB (`mongodb`) | 001 | 1 | componentes y despliegue | sí (001): MongoDB 8.0 en Compose, conexión por defecto y base de pruebas | sí |
 | GitHub Actions (`gha`) | 016 | 2 | componentes y despliegue | no | sí |
-| Análisis estático (`analisis-estatico`) | 016 | 2 | componentes y despliegue | no | sí |
-| Pruebas automatizadas (`pruebas`) | 016 | 2 | componentes y despliegue | no | sí |
+| Análisis estático (`analisis-estatico`) | 016 | 2 | componentes y despliegue | en local (001); en CI, no (016) | sí |
+| Pruebas automatizadas (`pruebas`) | 016 | 2 | componentes y despliegue | en local (001); en CI, no (016) | sí |
 | Prueba de carga (`prueba-carga`) | 011 | 2 | componentes y despliegue | no | sí |
 | SonarQube (`sonarqube-c`) | 015, 016 | 2 | componentes y despliegue | no | sí |
 | Prometheus (`prometheus-c`) | 015, 011 | 2 | componentes y despliegue | no | sí |
