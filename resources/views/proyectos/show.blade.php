@@ -1,6 +1,8 @@
 {{-- Ficha del proyecto (spec 003) con la base visual (spec 017). --}}
 <x-layout :titulo="$proyecto->nombre" :migas="[['texto' => 'Proyectos', 'url' => route('proyectos.index')], ['texto' => $proyecto->nombre]]">
     <x-slot:acciones>
+        <x-boton variante="secundario" :href="route('proyectos.ejecucion', $proyecto)">Ejecución</x-boton>
+        <x-boton variante="secundario" :href="route('proyectos.seguimiento', $proyecto)">Seguimiento y control</x-boton>
         @can('verCmi', $proyecto)
             <x-boton variante="secundario" :href="route('proyectos.cmi', $proyecto)">Cuadro de mando</x-boton>
         @endcan

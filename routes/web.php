@@ -6,12 +6,20 @@ use App\Http\Controllers\Auth\RestablecimientoContrasenaController;
 use App\Http\Controllers\Auth\SesionController;
 use App\Http\Controllers\AvanceDeFaseController;
 use App\Http\Controllers\CmiController;
+use App\Http\Controllers\CorteValorGanadoController;
+use App\Http\Controllers\EjecucionController;
+use App\Http\Controllers\EntregableController;
 use App\Http\Controllers\EstadoController;
+use App\Http\Controllers\IncidenteController;
 use App\Http\Controllers\InicioController;
 use App\Http\Controllers\MembresiaController;
 use App\Http\Controllers\MetricasController;
 use App\Http\Controllers\PlantillaFaseController;
 use App\Http\Controllers\ProyectoController;
+use App\Http\Controllers\RiesgoController;
+use App\Http\Controllers\SeguimientoController;
+use App\Http\Controllers\SolicitudCambioController;
+use App\Http\Controllers\TareaController;
 use App\Http\Controllers\UsuarioController;
 use App\Models\Proyecto;
 use App\Models\RegistroAuditoria;
@@ -62,6 +70,25 @@ Route::middleware(['auth', 'activo'])->group(function (): void {
     Route::post('/proyectos/{proyecto}/miembros', [MembresiaController::class, 'store'])->name('proyectos.miembros.store')->can('update', 'proyecto');
     Route::put('/proyectos/{proyecto}/miembros/{membresia}', [MembresiaController::class, 'update'])->name('proyectos.miembros.update')->can('update', 'proyecto');
     Route::delete('/proyectos/{proyecto}/miembros/{membresia}', [MembresiaController::class, 'destroy'])->name('proyectos.miembros.destroy')->can('update', 'proyecto');
+
+    // Spec 007: Ejecución (CU-19 a CU-23). Lo ve el equipo; lo cambia el gerente.
+    Route::get('/proyectos/{proyecto}/ejecucion', [EjecucionController::class, 'show'])->name('proyectos.ejecucion')->can('view', 'proyecto');
+    Route::post('/proyectos/{proyecto}/tareas', [TareaController::class, 'store'])->name('proyectos.tareas.store')->can('update', 'proyecto');
+    Route::post('/proyectos/{proyecto}/tareas/{tarea}/mover', [TareaController::class, 'mover'])->name('proyectos.tareas.mover')->can('update', 'proyecto');
+    Route::post('/proyectos/{proyecto}/tareas/{tarea}/horas', [TareaController::class, 'horas'])->name('proyectos.tareas.horas')->can('update', 'proyecto');
+    Route::post('/proyectos/{proyecto}/entregables', [EntregableController::class, 'store'])->name('proyectos.entregables.store')->can('update', 'proyecto');
+    Route::post('/proyectos/{proyecto}/entregables/{entregable}/presentar', [EntregableController::class, 'presentar'])->name('proyectos.entregables.presentar')->can('update', 'proyecto');
+    Route::post('/proyectos/{proyecto}/entregables/{entregable}/conformidad', [EntregableController::class, 'conformidad'])->name('proyectos.entregables.conformidad')->can('update', 'proyecto');
+    Route::post('/proyectos/{proyecto}/incidentes', [IncidenteController::class, 'store'])->name('proyectos.incidentes.store')->can('update', 'proyecto');
+    Route::post('/proyectos/{proyecto}/incidentes/{incidente}/resolver', [IncidenteController::class, 'resolver'])->name('proyectos.incidentes.resolver')->can('update', 'proyecto');
+
+    // Spec 007: Seguimiento y control (CU-24 a CU-26).
+    Route::get('/proyectos/{proyecto}/seguimiento', [SeguimientoController::class, 'show'])->name('proyectos.seguimiento')->can('view', 'proyecto');
+    Route::post('/proyectos/{proyecto}/cortes', [CorteValorGanadoController::class, 'store'])->name('proyectos.cortes.store')->can('update', 'proyecto');
+    Route::post('/proyectos/{proyecto}/riesgos/{riesgo}/estado', [RiesgoController::class, 'estado'])->name('proyectos.riesgos.estado')->can('update', 'proyecto');
+    Route::post('/proyectos/{proyecto}/cambios', [SolicitudCambioController::class, 'store'])->name('proyectos.cambios.store')->can('update', 'proyecto');
+    Route::post('/proyectos/{proyecto}/cambios/{solicitud}/aprobar', [SolicitudCambioController::class, 'aprobar'])->name('proyectos.cambios.aprobar')->can('aprobar', 'proyecto');
+    Route::post('/proyectos/{proyecto}/cambios/{solicitud}/rechazar', [SolicitudCambioController::class, 'rechazar'])->name('proyectos.cambios.rechazar')->can('aprobar', 'proyecto');
 
     // Spec 005: cuadro de mando del portafolio (CU-31).
     Route::get('/cmi', [CmiController::class, 'portafolio'])->name('cmi.portafolio')->can('ver-cmi-portafolio');
