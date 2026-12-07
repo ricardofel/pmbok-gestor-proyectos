@@ -15,6 +15,7 @@ use App\Http\Controllers\MetricasController;
 use App\Http\Controllers\PlantillaFaseController;
 use App\Http\Controllers\ProyectoController;
 use App\Http\Controllers\SeguimientoController;
+use App\Http\Controllers\SolicitudCambioController;
 use App\Http\Controllers\TareaController;
 use App\Http\Controllers\UsuarioController;
 use App\Models\Proyecto;
@@ -76,6 +77,9 @@ Route::middleware(['auth', 'activo'])->group(function (): void {
     // Spec 007: Seguimiento y control (CU-24 a CU-26).
     Route::get('/proyectos/{proyecto}/seguimiento', [SeguimientoController::class, 'show'])->name('proyectos.seguimiento')->can('view', 'proyecto');
     Route::post('/proyectos/{proyecto}/cortes', [CorteValorGanadoController::class, 'store'])->name('proyectos.cortes.store')->can('update', 'proyecto');
+    Route::post('/proyectos/{proyecto}/cambios', [SolicitudCambioController::class, 'store'])->name('proyectos.cambios.store')->can('update', 'proyecto');
+    Route::post('/proyectos/{proyecto}/cambios/{solicitud}/aprobar', [SolicitudCambioController::class, 'aprobar'])->name('proyectos.cambios.aprobar')->can('aprobar', 'proyecto');
+    Route::post('/proyectos/{proyecto}/cambios/{solicitud}/rechazar', [SolicitudCambioController::class, 'rechazar'])->name('proyectos.cambios.rechazar')->can('aprobar', 'proyecto');
 
     // Spec 005: cuadro de mando del portafolio (CU-31).
     Route::get('/cmi', [CmiController::class, 'portafolio'])->name('cmi.portafolio')->can('ver-cmi-portafolio');

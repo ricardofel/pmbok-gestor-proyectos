@@ -7,4 +7,6 @@
 
     @include('ejecucion._avisos')
     @include('seguimiento._valor-ganado')
+    @include('seguimiento._cambios')
+    @include('seguimiento._lineas-base')
 </x-layout>

@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Enums\TipoLineaBase;
 use App\Models\Proyecto;
+use App\Models\Usuario;
+use App\Services\ContenidoDeLineaBase;
+use App\Services\ControlDeCambios;
 use App\Services\FaseDeTrabajo;
 use App\Services\ValorGanado;
 use Illuminate\Contracts\View\View;
@@ -19,16 +23,49 @@ final class SeguimientoController extends Controller
     public function __construct(
         private readonly FaseDeTrabajo $fase,
         private readonly ValorGanado $valorGanado,
+        private readonly ControlDeCambios $cambios,
+        private readonly ContenidoDeLineaBase $contenido,
     ) {}
 
     public function show(Proyecto $proyecto): View
     {
+        $admiteCambios = $this->fase->admiteCambios($proyecto);
+        $solicitudes = $this->cambios->solicitudes($proyecto);
+        $versiones = $this->cambios->versiones($proyecto);
+        $personas = $solicitudes->pluck('solicitante_id')->merge($solicitudes->pluck('resuelta_por'))->filter()->unique()->values()->all();
+
         return view('seguimiento.show', [
             'proyecto' => $proyecto,
-            'admiteCambios' => $this->fase->admiteCambios($proyecto),
-            'puedeEditar' => Gate::allows('update', $proyecto) && $this->fase->admiteCambios($proyecto),
+            'admiteCambios' => $admiteCambios,
+            'puedeEditar' => Gate::allows('update', $proyecto) && $admiteCambios,
+            'puedeAprobar' => Gate::allows('aprobar', $proyecto) && $admiteCambios,
             'cortes' => $this->valorGanado->historial($proyecto),
             'valorGanado' => $this->valorGanado,
+            'solicitudes' => $solicitudes,
+            'versiones' => $versiones,
+            'nombres' => Usuario::query()->whereIn('id', $personas)->pluck('nombre', 'id')->all(),
+            'contenidoVigente' => $this->contenidoVigente($versiones),
+            'formatos' => collect(TipoLineaBase::cases())->mapWithKeys(fn (TipoLineaBase $tipo): array => [$tipo->value => $this->contenido->formato($tipo)])->all(),
         ]);
+    }
+
+    /**
+     * Texto de la versión vigente de cada tipo, para empezar la propuesta desde ella (research R4).
+     *
+     * @param  array<string, \Illuminate\Support\Collection<int, \App\Models\LineaBase>>  $versiones
+     * @return array<string, string>
+     */
+    private function contenidoVigente(array $versiones): array
+    {
+        $textos = [];
+        foreach (TipoLineaBase::cases() as $tipo) {
+            $vigente = $versiones[$tipo->value]->firstWhere('vigente', true);
+
+            if ($vigente !== null) {
+                $textos[$tipo->value] = $this->contenido->aTexto($tipo, $vigente->snapshot);
+            }
+        }
+
+        return $textos;
     }
 }
