@@ -1,0 +1,20 @@
+# Prometheus local (nodo prom-local de docs/arquitectura.json). Spec 015, research R7.
+# Recarga sin reiniciar: curl -X POST http://localhost:9090/-/reload
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+# La spec 019 añade aquí rule_files y alerting (Alertmanager).
+
+scrape_configs:
+  # El propio Prometheus.
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  # La aplicación (servicio app, Nginx en el 8080). Aparece caída (en rojo) hasta que la
+  # spec 011 exponga las métricas; si 011 elige otra ruta, se cambia metrics_path aquí.
+  - job_name: app
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["app:8080"]
