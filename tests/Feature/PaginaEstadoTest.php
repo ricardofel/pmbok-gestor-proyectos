@@ -74,3 +74,10 @@ it('muestra la hora de la comprobación', function () {
 it('lleva de la dirección principal a la página de estado', function () {
     get('/')->assertRedirect(route('estado'));
 });
+
+it('usa el layout y el tema de la base visual (spec 017)', function () {
+    get('/estado')
+        ->assertSee('resources/css/app.css', false)
+        ->assertSee('<main id="contenido"', false)
+        ->assertDontSee('<style', false);
+});
