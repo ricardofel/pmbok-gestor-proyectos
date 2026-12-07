@@ -11,8 +11,9 @@
 */
 
 use Illuminate\Support\Facades\DB;
+use Tests\TestCase;
 
-pest()->extend(Tests\TestCase::class)->in('Feature');
+pest()->extend(TestCase::class)->in('Feature');
 
 /*
 |--------------------------------------------------------------------------

@@ -10,13 +10,13 @@ it('indica la base de datos disponible cuando MongoDB responde', function () {
 });
 
 it('indica la base de datos no disponible y lo registra en el log cuando MongoDB no responde', function () {
-    Log::spy();
+    $log = Log::spy();
     simularMongoDbCaido();
 
     $estado = app(ComprobadorDeEstado::class)->comprobar();
 
     expect($estado->baseDeDatosDisponible)->toBeFalse();
-    Log::shouldHaveReceived('warning')->once();
+    $log->shouldHaveReceived('warning')->once();
 });
 
 it('comprueba la base de datos en cada llamada, sin recordar la anterior', function () {
