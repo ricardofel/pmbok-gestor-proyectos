@@ -30,3 +30,36 @@
         background-color: color-mix(in oklab, var(--color-neutro-900) 50%, transparent);
     }
 }
+
+/* Barras de progreso del CMI (specs 005 y 017): usan solo tokens del tema. */
+@layer components {
+    .barra {
+        display: inline-block;
+        width: 10rem;
+        max-width: 50%;
+        height: 0.75rem;
+        margin-right: 0.5rem;
+        vertical-align: middle;
+        background-color: var(--color-neutro-200);
+        border-radius: 9999px;
+        overflow: hidden;
+    }
+
+    .barra > span {
+        display: block;
+        height: 100%;
+        background-color: var(--color-marca-600);
+    }
+
+    .barra > .barra--verde {
+        background-color: var(--color-exito-600);
+    }
+
+    .barra > .barra--amarillo {
+        background-color: var(--color-aviso-600);
+    }
+
+    .barra > .barra--rojo {
+        background-color: var(--color-peligro-600);
+    }
+}

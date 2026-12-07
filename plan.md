@@ -854,7 +854,7 @@ Para explicar con honestidad al profesor qué está hecho. **Diseñado** indica 
 
 | Caso de uso | Spec | Nivel | Diseñado | Implementado | En la demo |
 |---|---|---|---|---|---|
-| CU-01 Iniciar sesión | 002, 017 | 1 | casos de uso y secuencia BCE | sí (002), con estilo provisional hasta 017 | sí |
+| CU-01 Iniciar sesión | 002, 017 | 1 | casos de uso y secuencia BCE | sí (002 y 017) | sí |
 | CU-02 Recuperar contraseña | 002 | 1 | casos de uso | sí (002); el correo va al registro hasta 015 | no |
 | CU-03 Gestionar usuarios | 002 | 1 | casos de uso | sí (002) | no |
 | CU-04 Consultar bitácora de auditoría | 002 | 1 | casos de uso | sí (002) | no |
@@ -900,7 +900,7 @@ Para explicar con honestidad al profesor qué está hecho. **Diseñado** indica 
 
 | Componente | Spec | Nivel | Diseñado | Implementado | En la demo |
 |---|---|---|---|---|---|
-| Vistas Blade (`vistas-blade`) | 017, 018 | 1 | componentes y despliegue | página de estado (001); acceso, usuarios y bitácora con layouts mínimos (002) | sí |
+| Vistas Blade (`vistas-blade`) | 017, 018 | 1 | componentes y despliegue | base visual común (017): layout, tema, navegación, componentes y pantallas de acceso, usuarios, bitácora, proyectos, fases y CMI; faltan pantallas de fases (018) | sí |
 | Gráficas del CMI (`graficas-cmi`) | 005 | 1 | componentes y despliegue | parcial (005): barras en HTML y CSS con la cifra en texto; Chart.js cuando la 017 traiga Vite | sí |
 | Tablero Kanban (`tablero-kanban`) | 007 | 1 | componentes y despliegue | no | sí |
 | Diagrama de Gantt (`diagrama-gantt`) | 006 (Nivel 3) | 3 | componentes y despliegue | no | no |
