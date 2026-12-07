@@ -20,7 +20,7 @@ use Illuminate\Validation\ValidationException;
  * Lo reutilizan las specs 004 a 009 (contrato rutas-y-permisos de la spec 003).
  *
  * @phpstan-import-type DatosDeFase from Proyecto
- * @phpstan-import-type Entregable from Proyecto
+ * @phpstan-import-type EntregableObligatorio from Proyecto
  */
 final class Fases
 {
