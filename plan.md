@@ -848,7 +848,7 @@ El repositorio es público, y con el plan gratuito de GitHub la protección de r
 
 ## 10. Estado de implementación
 
-Para explicar con honestidad al profesor qué está hecho. **Diseñado** indica dónde está en `docs/`; **Implementado** se actualiza en cada PR (sección 8); **En la demo** indica si sale en el guion de la sección 11. Con la spec 001 está la base: Laravel 13 y MongoDB en Docker Compose, la página de estado y las herramientas de calidad en local. Con la spec 002, el acceso: sesión, recuperación de contraseña, gestión de usuarios, aislamiento por proyecto (Policies) y bitácora de auditoría. Con la spec 003, el portafolio, el equipo de cada proyecto y el motor de fases con aprobación. Con la spec 005, el CMI básico de proyecto y de portafolio.
+Para explicar con honestidad al profesor qué está hecho. **Diseñado** indica dónde está en `docs/`; **Implementado** se actualiza en cada PR (sección 8); **En la demo** indica si sale en el guion de la sección 11. Con la spec 001 está la base: Laravel 13 y MongoDB en Docker Compose, la página de estado y las herramientas de calidad en local. Con la spec 002, el acceso: sesión, recuperación de contraseña, gestión de usuarios, aislamiento por proyecto (Policies) y bitácora de auditoría. Con la spec 003, el portafolio, el equipo de cada proyecto y el motor de fases con aprobación. Con la spec 005, el CMI básico de proyecto y de portafolio. Con la spec 011, la observabilidad: métricas de la app en Prometheus, el panel de rendimiento en Grafana y, en cada PR, una prueba de carga cuyas cifras salen en el comentario.
 
 **Casos de uso**
 
@@ -889,10 +889,10 @@ Para explicar con honestidad al profesor qué está hecho. **Diseñado** indica 
 | CU-30 Consultar CMI de proyecto | 005, 010 | 1 | casos de uso y secuencia BCE | parcial (005): fase, días en la fase, entregables y semáforo de salud; las 4 perspectivas son de la 010 | sí |
 | CU-31 Consultar CMI de portafolio | 005, 010 | 1 | casos de uso | parcial (005): por fase, por gerente, por salud y alertas; ranking y presupuesto son de la 010 | sí |
 | CU-32 Exportar cuadro de mando | 010 | 2 | casos de uso | no | no |
-| CU-33 Verificar Pull Request | 016, 011 | 2 | casos de uso y secuencia BCE | no | sí |
+| CU-33 Verificar Pull Request | 016, 011 | 2 | casos de uso y secuencia BCE | sí (016 y 011): cada PR pasa la cadena de calidad y la medición de rendimiento | sí |
 | CU-34 Evaluar Quality Gate | 016 | 2 | casos de uso | no | sí |
-| CU-35 Medir rendimiento en entorno efímero | 011 | 2 | casos de uso | no | sí |
-| CU-36 Publicar comentario de resultados | 016, 011 | 2 | casos de uso | no | sí |
+| CU-35 Medir rendimiento en entorno efímero | 011 | 2 | casos de uso | sí (011): entorno temporal `pmbok-ci`, carga con k6 y métricas desde Prometheus | sí |
+| CU-36 Publicar comentario de resultados | 016, 011 | 2 | casos de uso | sí (016 y 011): un solo comentario con la calidad, las 4 métricas de rendimiento y la captura del panel | sí |
 | CU-37 Desplegar a producción | 014 | 3 | casos de uso | no | no |
 | CU-38 Emitir alerta de monitoreo | 019 | 2 | casos de uso | no | sí, si 019 está hecho |
 
@@ -916,16 +916,16 @@ Para explicar con honestidad al profesor qué está hecho. **Diseñado** indica 
 | Servicio de exportación (`svc-exportacion`) | 010 | 2 | componentes y despliegue | no | no |
 | Generador de PDF (`generador-pdf`) | 010 | 2 | componentes y despliegue | no | no |
 | Generador de Excel (`generador-excel`) | 010 (Nivel 3) | 3 | componentes y despliegue | no | no |
-| Exportador de métricas (`exportador-metricas`) | 011 | 2 | componentes y despliegue | no | sí |
+| Exportador de métricas (`exportador-metricas`) | 011 | 2 | componentes y despliegue | sí (011): `App\Services\Metricas` y `GET /metrics`, solo para la red interna | sí |
 | Modelos (`modelos`) | 001 | 1 | componentes y despliegue | `Usuario`, `Membresia` y `RegistroAuditoria` (002); `Proyecto` con sus fases embebidas y `PlantillaFase` (003); los demás llegan con cada spec | sí |
 | MongoDB (`mongodb`) | 001 | 1 | componentes y despliegue | sí (001): MongoDB 8.0 en Compose, conexión por defecto y base de pruebas | sí |
 | GitHub Actions (`gha`) | 016 | 2 | componentes y despliegue | no | sí |
 | Análisis estático (`analisis-estatico`) | 016 | 2 | componentes y despliegue | en local (001); en CI, no (016) | sí |
 | Pruebas automatizadas (`pruebas`) | 016 | 2 | componentes y despliegue | en local (001); en CI, no (016) | sí |
-| Prueba de carga (`prueba-carga`) | 011 | 2 | componentes y despliegue | no | sí |
+| Prueba de carga (`prueba-carga`) | 011 | 2 | componentes y despliegue | sí (011): k6 con `docker/k6/carga.js` y `.github/scripts/prueba-carga.sh` | sí |
 | SonarQube (`sonarqube-c`) | 015, 016 | 2 | componentes y despliegue | no | sí |
-| Prometheus (`prometheus-c`) | 015, 011 | 2 | componentes y despliegue | no | sí |
-| Grafana (`grafana-c`) | 015, 011 | 2 | componentes y despliegue | no | sí |
+| Prometheus (`prometheus-c`) | 015, 011 | 2 | componentes y despliegue | sí (015 y 011): en Compose y recogiendo `/metrics` de la app | sí |
+| Grafana (`grafana-c`) | 015, 011 | 2 | componentes y despliegue | sí (015 y 011): panel «Rendimiento de la aplicación» versionado; en CI, captura con su renderizador | sí |
 | Alertmanager (`alertmanager-c`) | 019 | 2 | componentes y despliegue | no | sí, si 019 está hecho |
 
 ---

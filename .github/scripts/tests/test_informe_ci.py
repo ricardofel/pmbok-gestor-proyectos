@@ -8,6 +8,7 @@ import os
 import sys
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -54,7 +55,19 @@ QG_ERROR = {
 }
 
 PASOS_OK = {"composer": "success", "pint": "success", "larastan": "success",
-            "pest": "success", "sonar_preparar": "success", "sonar": "success"}
+            "pest": "success", "sonar_preparar": "success", "sonar": "success",
+            "entorno": "success", "carga": "success", "metricas": "success"}
+
+RENDIMIENTO_OK = {
+    "estado": "ok",
+    "motivo": None,
+    "ventana": {"inicio": 1000.0, "fin": 1071.4, "duracion_s": 71.4, "usuarios": 10},
+    "metricas": {"peticiones": 3912, "errores": 0, "tasa_errores_pct": 0.0,
+                 "peticiones_por_segundo": 54.8, "latencia_p95_ms": 182.4, "memoria_p95_mib": 6.1},
+    "k6": {"peticiones": 3912, "latencia_p95_ms": 175.0, "fallidas_pct": 0.0, "duracion_s": 60.0},
+    "diferencia_recuento_pct": 0.0,
+    "captura": "coverage/rendimiento/panel-rendimiento.png",
+}
 
 
 class LeerInformesDePest(unittest.TestCase):
@@ -221,6 +234,125 @@ class PublicarComentario(unittest.TestCase):
             self.assertEqual(informe_ci.numero_pr(evento.name), 42)
         finally:
             os.unlink(evento.name)
+
+
+class Rendimiento(unittest.TestCase):
+    """Sección de rendimiento del comentario (spec 011, contracts/comentario-rendimiento.md)."""
+
+    def datos(self, **cambios):
+        return {"pasos": PASOS_OK, "tests": None, "cobertura": None, "quality_gate": QG_OK,
+                "sha": "abcdef1", "url_ejecucion": "https://x/1", "rendimiento": RENDIMIENTO_OK,
+                **cambios}
+
+    def test_la_fila_de_rendimiento_toma_el_peor_de_sus_pasos(self):
+        def peor(entorno, carga, metricas):
+            return informe_ci.resultado_rendimiento({"entorno": entorno, "carga": carga, "metricas": metricas})
+
+        self.assertEqual(peor("success", "success", "success"), "success")
+        self.assertEqual(peor("success", "failure", "skipped"), "failure")
+        self.assertEqual(peor("success", "success", "cancelled"), "cancelled")
+        self.assertEqual(peor("", "", ""), "skipped")
+
+    def test_la_cadena_no_es_correcta_si_falla_el_rendimiento(self):
+        self.assertFalse(informe_ci.cadena_correcta({**PASOS_OK, "metricas": "failure"}))
+        self.assertFalse(informe_ci.cadena_correcta({**PASOS_OK, "entorno": "skipped"}))
+
+    def test_muestra_la_fila_y_las_cuatro_metricas(self):
+        cuerpo = informe_ci.construir_comentario(self.datos())
+
+        self.assertIn("| Rendimiento (entorno, carga y métricas) | ✅ correcto |", cuerpo)
+        self.assertIn("### Rendimiento (carga de 60 s con 10 usuarios)", cuerpo)
+        self.assertIn("| Latencia p95 | 182 ms |", cuerpo)
+        self.assertIn("| Tasa de errores (5xx) | 0.00 % (0 de 3912) |", cuerpo)
+        self.assertIn("| Peticiones por segundo | 54.8 |", cuerpo)
+        self.assertIn("| Memoria por petición (p95) | 6.1 MiB |", cuerpo)
+        self.assertIn("Peticiones contadas por la app: 3912 de 3912 enviadas (diferencia 0.0 %).", cuerpo)
+        self.assertIn(f"🖼️ [Captura del panel de Grafana]({informe_ci.MARCADOR_CAPTURA})", cuerpo)
+        self.assertTrue(cuerpo.startswith(informe_ci.MARCA))
+
+    def test_sin_resultado_dice_por_que_no_se_midio(self):
+        pasos = {**PASOS_OK, "entorno": "failure", "carga": "skipped", "metricas": "skipped"}
+
+        cuerpo = informe_ci.construir_comentario(self.datos(pasos=pasos, rendimiento=None))
+
+        self.assertIn("| Rendimiento (entorno, carga y métricas) | ❌ falla |", cuerpo)
+        self.assertIn("### Rendimiento\n\n⚠️ No se midió: el entorno temporal no arrancó", cuerpo)
+        self.assertNotIn(informe_ci.MARCADOR_CAPTURA, cuerpo)
+
+    def test_el_motivo_sigue_el_primer_paso_que_no_salio_bien(self):
+        def motivo(**pasos):
+            return informe_ci.motivo_sin_medicion({**PASOS_OK, **pasos})
+
+        self.assertEqual(motivo(entorno="skipped", carga="skipped", metricas="skipped"),
+                         "el entorno temporal no se levantó")
+        self.assertEqual(motivo(carga="failure", metricas="skipped"), "la prueba de carga falló")
+        self.assertEqual(motivo(metricas="failure"), "no se pudieron recoger las métricas")
+        self.assertEqual(motivo(carga="cancelled"), "la ejecución se canceló")
+
+    def test_con_error_muestra_lo_que_haya_y_el_motivo(self):
+        rendimiento = {**RENDIMIENTO_OK, "estado": "error", "motivo": "no se pudo generar la captura",
+                       "captura": None,
+                       "metricas": {**RENDIMIENTO_OK["metricas"], "memoria_p95_mib": None}}
+
+        cuerpo = informe_ci.construir_comentario(self.datos(rendimiento=rendimiento))
+
+        self.assertIn("| Latencia p95 | 182 ms |", cuerpo)
+        self.assertIn("| Memoria por petición (p95) | - |", cuerpo)
+        self.assertIn("⚠️ no se pudo generar la captura", cuerpo)
+        self.assertIn("⚠️ La captura del panel no está disponible.", cuerpo)
+        self.assertNotIn(informe_ci.MARCADOR_CAPTURA, cuerpo)
+
+    def test_sin_resumen_de_k6_no_compara_el_recuento(self):
+        cuerpo = informe_ci.construir_comentario(
+            self.datos(rendimiento={**RENDIMIENTO_OK, "k6": None, "diferencia_recuento_pct": None}))
+
+        # Sin la duración de k6, la de la ventana (que incluye el arranque del contenedor).
+        self.assertIn("### Rendimiento (carga de 71 s con 10 usuarios)", cuerpo)
+        self.assertIn("Peticiones contadas por la app: 3912 (sin el resumen de k6 para comparar).", cuerpo)
+
+    def test_sustituye_el_enlace_a_la_captura(self):
+        cuerpo = f"🖼️ [Captura del panel de Grafana]({informe_ci.MARCADOR_CAPTURA})"
+
+        self.assertEqual(informe_ci.sustituir_captura(cuerpo, "https://a/2"),
+                         "🖼️ [Captura del panel de Grafana](https://a/2)")
+        self.assertEqual(informe_ci.sustituir_captura(cuerpo, ""), "⚠️ La captura del panel no está disponible.")
+
+    def test_el_resumen_de_la_ejecucion_incluye_la_seccion(self):
+        resumen = informe_ci.construir_resumen(self.datos(), None, None)
+
+        self.assertIn("### Rendimiento (carga de 60 s con 10 usuarios)", resumen)
+        self.assertIn("| Latencia p95 | 182 ms |", resumen)
+        self.assertNotIn(informe_ci.MARCADOR_CAPTURA, resumen)
+        self.assertIn("panel-rendimiento", resumen)
+
+    def test_lee_el_resultado_de_la_medicion(self):
+        with tempfile.TemporaryDirectory() as directorio:
+            ruta = Path(directorio) / "rendimiento.json"
+            ruta.write_text(json.dumps(RENDIMIENTO_OK), encoding="utf-8")
+
+            self.assertEqual(informe_ci.leer_rendimiento(ruta), RENDIMIENTO_OK)
+            self.assertIsNone(informe_ci.leer_rendimiento(Path(directorio) / "no-existe.json"))
+
+
+class GenerarConRendimiento(unittest.TestCase):
+    def test_generar_lee_los_pasos_y_el_resultado_de_rendimiento(self):
+        anterior = Path.cwd()
+        with tempfile.TemporaryDirectory() as directorio:
+            os.chdir(directorio)
+            try:
+                Path("coverage/informe").mkdir(parents=True)
+                Path("coverage/informe/rendimiento.json").write_text(json.dumps(RENDIMIENTO_OK),
+                                                                      encoding="utf-8")
+                entorno = {f"PASO_{clave.upper()}": valor for clave, valor in PASOS_OK.items()}
+                entorno["SONAR_HOST_URL"] = ""
+                with unittest.mock.patch.dict(os.environ, entorno):
+                    self.assertEqual(informe_ci.generar(), 0)
+                comentario = Path("coverage/informe/comentario.md").read_text(encoding="utf-8")
+            finally:
+                os.chdir(anterior)
+
+        self.assertIn("| Rendimiento (entorno, carga y métricas) | ✅ correcto |", comentario)
+        self.assertIn("| Peticiones por segundo | 54.8 |", comentario)
 
 
 if __name__ == "__main__":

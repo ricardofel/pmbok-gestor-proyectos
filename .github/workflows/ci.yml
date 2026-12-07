@@ -3,7 +3,8 @@ name: CI
 # Cadena de calidad del proceso «Pipeline de Pull Request» de docs/arquitectura.json (spec 016,
 # ADR-008): análisis estático (Pint, Larastan), tests con cobertura (Pest con PCOV contra una
 # MongoDB efímera), SonarQube Community efímero con Quality Gate bloqueante, informe como
-# artefacto (DE-12) y comentario en el PR. El entorno con métricas y carga es de la spec 011.
+# artefacto (DE-12) y comentario en el PR. Spec 011: entorno temporal con métricas, prueba de
+# carga con k6 y captura del panel de Grafana, con sus cifras en el mismo comentario.
 on:
   pull_request:
     branches: [main]
@@ -23,7 +24,8 @@ jobs:
     # Nombre del check que debe exigir la protección de rama (plan.md, sección 9.3).
     name: Análisis estático, tests y SonarQube
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    # 20 de la 016 más unos 5 del entorno temporal, la carga y la captura, con margen (spec 011).
+    timeout-minutes: 30
     permissions:
       contents: read
       pull-requests: write # solo para el comentario del PR
@@ -111,6 +113,40 @@ jobs:
         if: ${{ !cancelled() && steps.sonar_preparar.outcome == 'success' }}
         run: .github/scripts/analizar-sonarqube.sh
 
+      # Pasos «Levantar entorno efímero», «Ejecutar prueba de carga» y «Recoger métricas;
+      # capturar el panel» (spec 011): el mismo Compose que en local bajo el proyecto pmbok-ci,
+      # con la app, MongoDB, Prometheus, Grafana y su renderizador de imágenes (RQ-10, DE-16).
+      - name: Levantar el entorno temporal
+        id: entorno
+        if: ${{ !cancelled() && steps.composer.outcome == 'success' }}
+        run: .github/scripts/entorno-rendimiento.sh arrancar
+
+      - name: Prueba de carga (k6)
+        id: carga
+        if: ${{ !cancelled() && steps.entorno.outcome == 'success' }}
+        env:
+          PROYECTO_COMPOSE: pmbok-ci
+        run: .github/scripts/prueba-carga.sh
+
+      - name: Recoger las métricas y capturar el panel
+        id: metricas
+        if: ${{ !cancelled() && steps.carga.outcome == 'success' }}
+        run: python3 .github/scripts/rendimiento_ci.py medir
+
+      - name: Adjuntar la captura del panel
+        id: captura
+        if: ${{ !cancelled() && hashFiles('coverage/rendimiento/panel-rendimiento.png') != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: panel-rendimiento
+          path: coverage/rendimiento/
+          retention-days: 14
+          if-no-files-found: warn
+
+      - name: Bajar el entorno temporal
+        if: ${{ always() }}
+        run: .github/scripts/entorno-rendimiento.sh bajar
+
       # Informe como artefacto (DE-12, S-14) y comentario en el PR, también si algo falló (ESC-08)
       - name: Generar el informe
         if: ${{ !cancelled() }}
@@ -121,6 +157,9 @@ jobs:
           PASO_PEST: ${{ steps.pest.outcome }}
           PASO_SONAR_PREPARAR: ${{ steps.sonar_preparar.outcome }}
           PASO_SONAR: ${{ steps.sonar.outcome }}
+          PASO_ENTORNO: ${{ steps.entorno.outcome }}
+          PASO_CARGA: ${{ steps.carga.outcome }}
+          PASO_METRICAS: ${{ steps.metricas.outcome }}
         run: python3 .github/scripts/informe_ci.py generar
 
       - name: Adjuntar el informe
@@ -139,4 +178,5 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ENLACE_INFORME: ${{ steps.artefacto.outputs.artifact-url }}
+          ENLACE_CAPTURA: ${{ steps.captura.outputs.artifact-url }}
         run: python3 .github/scripts/informe_ci.py comentar
