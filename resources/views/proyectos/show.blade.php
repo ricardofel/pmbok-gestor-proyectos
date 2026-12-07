@@ -1,24 +1,20 @@
-@extends('layouts.app')
-
-@section('titulo', $proyecto->nombre)
-
-@section('contenido')
-    <div class="acciones">
-        <h1>{{ $proyecto->nombre }}</h1>
+{{-- Ficha del proyecto (spec 003) con la base visual (spec 017). --}}
+<x-layout :titulo="$proyecto->nombre" :migas="[['texto' => 'Proyectos', 'url' => route('proyectos.index')], ['texto' => $proyecto->nombre]]">
+    <x-slot:acciones>
         @can('verCmi', $proyecto)
-            <a class="boton boton--secundario" href="{{ route('proyectos.cmi', $proyecto) }}">Cuadro de mando</a>
+            <x-boton variante="secundario" :href="route('proyectos.cmi', $proyecto)">Cuadro de mando</x-boton>
         @endcan
         @can('administrar', $proyecto)
-            <a class="boton boton--secundario" href="{{ route('proyectos.edit', $proyecto) }}">Editar nombre y gerente</a>
+            <x-boton variante="secundario" :href="route('proyectos.edit', $proyecto)">Editar nombre y gerente</x-boton>
         @endcan
-    </div>
+    </x-slot:acciones>
 
-    <div class="tarjeta">
-        <dl>
-            <dt>Gerente de proyecto</dt>
+    <x-tarjeta class="mb-6">
+        <dl class="grid gap-x-6 gap-y-2 sm:grid-cols-[max-content_1fr]">
+            <dt class="font-semibold">Gerente de proyecto</dt>
             <dd>{{ $gerente?->nombre ?? 'Sin asignar' }}</dd>
 
-            <dt>Fase actual</dt>
+            <dt class="font-semibold">Fase actual</dt>
             <dd>
                 {{ $proyecto->fase_actual->etiqueta() }}
                 @if ($proyecto->faseEnCurso()['fecha_inicio'])
@@ -26,11 +22,11 @@
                 @endif
             </dd>
 
-            <dt>Estado</dt>
-            <dd>{{ $proyecto->estado->etiqueta() }}</dd>
+            <dt class="font-semibold">Estado</dt>
+            <dd><x-estado-proyecto :estado="$proyecto->estado" /></dd>
         </dl>
-    </div>
+    </x-tarjeta>
 
     @include('proyectos._fases')
     @include('proyectos._equipo')
-@endsection
+</x-layout>
