@@ -5,11 +5,14 @@
   generar   Lee coverage/junit.xml y coverage/clover.xml de Pest y, si hay servidor, la API de
             SonarQube. Escribe coverage/informe/ (resumen.md, comentario.md, JSON de SonarQube y
             copias de los XML). Variables: PASO_COMPOSER, PASO_PINT, PASO_LARASTAN, PASO_PEST,
-            PASO_SONAR_PREPARAR, PASO_SONAR (resultados de los pasos), SONAR_HOST_URL, SONAR_TOKEN,
-            SONAR_PROYECTO, GITHUB_SHA, GITHUB_SERVER_URL, GITHUB_REPOSITORY, GITHUB_RUN_ID.
+            PASO_SONAR_PREPARAR, PASO_SONAR, PASO_ENTORNO, PASO_CARGA, PASO_METRICAS (resultados de
+            los pasos), SONAR_HOST_URL, SONAR_TOKEN, SONAR_PROYECTO, GITHUB_SHA, GITHUB_SERVER_URL,
+            GITHUB_REPOSITORY, GITHUB_RUN_ID. Si existe coverage/informe/rendimiento.json (lo deja
+            rendimiento_ci.py, spec 011), añade la sección de rendimiento.
   comentar  Publica o actualiza el comentario del PR con coverage/informe/comentario.md.
             Variables: GITHUB_TOKEN, GITHUB_REPOSITORY, GITHUB_EVENT_PATH, GITHUB_API_URL,
-            ENLACE_INFORME (URL del artefacto).
+            ENLACE_INFORME (URL del artefacto del informe) y ENLACE_CAPTURA (URL del artefacto
+            con la captura del panel de Grafana).
 
 Solo usa la biblioteca estándar de Python 3.
 """
@@ -30,6 +33,7 @@ from typing import Any, Callable
 
 MARCA = "<!-- ci-016:comentario -->"
 MARCADOR_ENLACE = "{{ENLACE_INFORME}}"
+MARCADOR_CAPTURA = "{{ENLACE_CAPTURA}}"
 
 DIR_COBERTURA = Path("coverage")
 DIR_INFORME = DIR_COBERTURA / "informe"
@@ -40,7 +44,21 @@ PASOS = [
     ("larastan", "Análisis estático (Larastan)"),
     ("pest", "Tests con cobertura (Pest)"),
     ("quality_gate", "Quality Gate (SonarQube)"),
+    ("rendimiento", "Rendimiento (entorno, carga y métricas)"),
 ]
+
+# Pasos de rendimiento (spec 011): qué decir si no hay medición, según el primero que no salió bien.
+PASOS_RENDIMIENTO = [
+    ("entorno", "el entorno temporal no arrancó", "el entorno temporal no se levantó"),
+    ("carga", "la prueba de carga falló", "la prueba de carga no se ejecutó"),
+    ("metricas", "no se pudieron recoger las métricas", "las métricas no se recogieron"),
+]
+
+# De mejor a peor, para la fila de rendimiento, que resume tres pasos.
+GRAVEDAD = {"success": 0, "skipped": 1, "cancelled": 2, "failure": 3}
+
+LINEA_CAPTURA = f"🖼️ [Captura del panel de Grafana]({MARCADOR_CAPTURA})"
+SIN_CAPTURA = "⚠️ La captura del panel no está disponible."
 
 TEXTO_PASO = {
     "success": "✅ correcto",
@@ -147,9 +165,27 @@ def resultado_quality_gate(pasos: dict[str, str]) -> str:
     return pasos.get("sonar", "skipped")
 
 
+def resultado_rendimiento(pasos: dict[str, str]) -> str:
+    """El peor de los pasos del entorno temporal, la carga y las métricas."""
+    resultados = [pasos.get(clave) or "skipped" for clave, _, _ in PASOS_RENDIMIENTO]
+    return max(resultados, key=lambda resultado: GRAVEDAD.get(resultado, GRAVEDAD["failure"]))
+
+
+def motivo_sin_medicion(pasos: dict[str, str]) -> str:
+    for clave, si_falla, si_no_se_ejecuto in PASOS_RENDIMIENTO:
+        resultado = pasos.get(clave) or "skipped"
+        if resultado == "success":
+            continue
+        if resultado == "cancelled":
+            return "la ejecución se canceló"
+        return si_falla if resultado == "failure" else si_no_se_ejecuto
+    return "no hay resultados de rendimiento"
+
+
 def _resultados(pasos: dict[str, str]) -> dict[str, str]:
     resultados = {clave: pasos.get(clave, "skipped") for clave, _ in PASOS}
     resultados["quality_gate"] = resultado_quality_gate(pasos)
+    resultados["rendimiento"] = resultado_rendimiento(pasos)
     return resultados
 
 
@@ -179,6 +215,54 @@ def _tabla_condiciones(quality_gate: dict[str, Any] | None) -> list[str]:
     return lineas
 
 
+def _cifra(valor: Any, formato: str, sufijo: str = "") -> str:
+    return "-" if valor is None else f"{valor:{formato}}{sufijo}"
+
+
+def _titulo_rendimiento(rendimiento: dict[str, Any]) -> str:
+    """Con la duración que midió k6; sin ella, la de la ventana (incluye el arranque del contenedor)."""
+    ventana = rendimiento.get("ventana") or {}
+    duracion = (rendimiento.get("k6") or {}).get("duracion_s") or ventana.get("duracion_s")
+    if duracion is None:
+        return "### Rendimiento"
+    return f"### Rendimiento (carga de {duracion:.0f} s con {ventana.get('usuarios', '-')} usuarios)"
+
+
+def _linea_recuento(metricas: dict[str, Any], rendimiento: dict[str, Any]) -> list[str]:
+    peticiones = metricas.get("peticiones")
+    if peticiones is None:
+        return []
+    enviadas = (rendimiento.get("k6") or {}).get("peticiones")
+    diferencia = rendimiento.get("diferencia_recuento_pct")
+    if enviadas is None or diferencia is None:
+        return ["", f"Peticiones contadas por la app: {peticiones} (sin el resumen de k6 para comparar)."]
+    return ["", f"Peticiones contadas por la app: {peticiones} de {enviadas} enviadas "
+                f"(diferencia {diferencia:.1f} %)."]
+
+
+def seccion_rendimiento(rendimiento: dict[str, Any] | None, pasos: dict[str, str]) -> list[str]:
+    """Sección «Rendimiento» del comentario (spec 011, contracts/comentario-rendimiento.md)."""
+    if rendimiento is None:
+        return ["", "### Rendimiento", "", f"⚠️ No se midió: {motivo_sin_medicion(pasos)}"]
+
+    m = rendimiento.get("metricas") or {}
+    tasa = m.get("tasa_errores_pct")
+    texto_tasa = "-" if tasa is None else f"{tasa:.2f} % ({m.get('errores')} de {m.get('peticiones')})"
+    lineas = [
+        "", _titulo_rendimiento(rendimiento), "",
+        "| Métrica | Valor |", "|---|---|",
+        f"| Latencia p95 | {_cifra(m.get('latencia_p95_ms'), '.0f', ' ms')} |",
+        f"| Tasa de errores (5xx) | {texto_tasa} |",
+        f"| Peticiones por segundo | {_cifra(m.get('peticiones_por_segundo'), '.1f')} |",
+        f"| Memoria por petición (p95) | {_cifra(m.get('memoria_p95_mib'), '.1f', ' MiB')} |",
+    ]
+    lineas += _linea_recuento(m, rendimiento)
+    if rendimiento.get("estado") != "ok" and rendimiento.get("motivo"):
+        lineas += ["", f"⚠️ {rendimiento['motivo']}"]
+    lineas += ["", LINEA_CAPTURA if rendimiento.get("captura") else SIN_CAPTURA]
+    return lineas
+
+
 def construir_comentario(datos: dict[str, Any]) -> str:
     pasos = _resultados(datos["pasos"])
     correcta = all(valor == "success" for valor in pasos.values())
@@ -203,6 +287,7 @@ def construir_comentario(datos: dict[str, Any]) -> str:
         f"**Quality Gate:** {texto_qg}",
     ]
     lineas += _tabla_condiciones(quality_gate)
+    lineas += seccion_rendimiento(datos.get("rendimiento"), datos["pasos"])
     lineas += [
         "",
         f"{MARCADOR_ENLACE} [Ejecución]({datos.get('url_ejecucion', '')})",
@@ -219,6 +304,13 @@ def sustituir_enlace(cuerpo: str, url_artefacto: str) -> str:
     else:
         enlace = "⚠️ El informe no se pudo adjuntar ·"
     return cuerpo.replace(MARCADOR_ENLACE, enlace)
+
+
+def sustituir_captura(cuerpo: str, url_artefacto: str) -> str:
+    """Pone el enlace al artefacto con la captura del panel, o avisa de que no está."""
+    if url_artefacto:
+        return cuerpo.replace(MARCADOR_CAPTURA, url_artefacto)
+    return cuerpo.replace(LINEA_CAPTURA, SIN_CAPTURA)
 
 
 def _listado_incidencias(incidencias: dict[str, Any] | None) -> list[str]:
@@ -241,6 +333,7 @@ def construir_resumen(datos: dict[str, Any], incidencias: dict[str, Any] | None,
                       medidas: dict[str, Any] | None) -> str:
     cuerpo = construir_comentario(datos).replace(MARCA + "\n", "", 1)
     cuerpo = cuerpo.replace(MARCADOR_ENLACE + " ", "")
+    cuerpo = cuerpo.replace(LINEA_CAPTURA, "🖼️ Captura del panel: artefacto «panel-rendimiento» de esta ejecución.")
     lineas = [cuerpo, "## Medidas de SonarQube", ""]
     lista = (medidas or {}).get("component", {}).get("measures", [])
     if lista:
@@ -327,7 +420,17 @@ def numero_pr(ruta_evento: str) -> int:
 
 def _pasos_del_entorno() -> dict[str, str]:
     return {clave: os.environ.get(f"PASO_{clave.upper()}", "")
-            for clave in ("composer", "pint", "larastan", "pest", "sonar_preparar", "sonar")}
+            for clave in ("composer", "pint", "larastan", "pest", "sonar_preparar", "sonar",
+                          "entorno", "carga", "metricas")}
+
+
+def leer_rendimiento(ruta: Path) -> dict[str, Any] | None:
+    """El resultado de rendimiento_ci.py medir, o None si no se midió."""
+    try:
+        datos = json.loads(ruta.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return datos if isinstance(datos, dict) else None
 
 
 def _guardar_json(nombre: str, datos: Any) -> None:
@@ -358,6 +461,7 @@ def generar() -> int:
         "tests": resumen_junit(DIR_COBERTURA / "junit.xml"),
         "cobertura": cobertura_clover(DIR_COBERTURA / "clover.xml"),
         "quality_gate": sonar["quality_gate"],
+        "rendimiento": leer_rendimiento(DIR_INFORME / "rendimiento.json"),
         "sha": os.environ.get("GITHUB_SHA", ""),
         "url_ejecucion": url_ejecucion,
     }
@@ -386,6 +490,7 @@ def comentar() -> int:
         return 1
     cuerpo = sustituir_enlace(plantilla.read_text(encoding="utf-8"),
                               os.environ.get("ENLACE_INFORME", ""))
+    cuerpo = sustituir_captura(cuerpo, os.environ.get("ENLACE_CAPTURA", ""))
     try:
         accion = publicar_comentario(os.environ.get("GITHUB_API_URL", "https://api.github.com"),
                                      os.environ["GITHUB_REPOSITORY"],

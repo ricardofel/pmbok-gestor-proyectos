@@ -21,6 +21,8 @@ return [
 
     // Redes que pueden leer /metrics: Prometheus llega desde la red de contenedores y el
     // equipo local por el puerto publicado. Desde fuera, /metrics no existe (404).
+    // Detrás de un proxy inverso todo llegaría desde su IP privada: entonces hay que cerrar
+    // /metrics en el proxy o acotar estas redes a la de Prometheus.
     'redes_permitidas' => array_values(array_filter(array_map(
         'trim',
         explode(',', is_string($redesPermitidas) ? $redesPermitidas : ''),

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Database\Seeders;
 
 use App\Enums\Rol;
+use App\Models\Proyecto;
 use App\Models\Usuario;
 use App\Services\GestionDeUsuarios;
 use App\Services\Portafolio;
@@ -15,7 +16,7 @@ use RuntimeException;
  * Datos de la prueba de carga (spec 011, data-model «Datos de la carga»; research R7).
  *
  * Crea, con los Services de la aplicación, el Superadmin con el que entra k6, un gerente y
- * cinco proyectos. Es idempotente y solo corre en los entornos de config('metricas.carga.entornos'):
+ * cinco proyectos. Es idempotente (crea solo lo que falte) y solo corre en los entornos de config('metricas.carga.entornos'):
  * su contraseña es conocida y no debe existir en ningún otro sitio.
  *
  * php artisan db:seed --class=DatosDeCargaSeeder --force
@@ -31,20 +32,34 @@ final class DatosDeCargaSeeder extends Seeder
         $this->comprobarEntorno();
 
         $correo = (string) config('metricas.carga.correo');
-        if (Usuario::query()->where('correo', Usuario::normalizarCorreo($correo))->exists()) {
-            $this->command?->info('Los datos de la carga ya existen.');
+        $carga = self::buscar($correo);
+        $gerente = self::buscar(self::CORREO_GERENTE);
+        $creados = 0;
 
-            return;
+        if ($carga === null) {
+            $carga = $usuarios->crearSuperadmin('Usuario de la carga', $correo, (string) config('metricas.carga.clave'));
+            $creados++;
         }
-
-        $carga = $usuarios->crearSuperadmin('Usuario de la carga', $correo, (string) config('metricas.carga.clave'));
-        $gerente = $usuarios->darDeAlta($carga, 'Gerente de la carga', self::CORREO_GERENTE, Rol::Administrador);
-
+        if ($gerente === null) {
+            $gerente = $usuarios->darDeAlta($carga, 'Gerente de la carga', self::CORREO_GERENTE, Rol::Administrador);
+            $creados++;
+        }
         foreach (range(1, self::PROYECTOS) as $numero) {
-            $portafolio->registrar($carga, "Proyecto de carga {$numero}", $gerente);
+            $nombre = "Proyecto de carga {$numero}";
+            if (! Proyecto::query()->where('nombre', $nombre)->exists()) {
+                $portafolio->registrar($carga, $nombre, $gerente);
+                $creados++;
+            }
         }
 
-        $this->command?->info('Datos de la carga creados: 1 Superadmin, 1 gerente y '.self::PROYECTOS.' proyectos.');
+        $this->command?->info($creados === 0
+            ? 'Los datos de la carga ya existen.'
+            : 'Datos de la carga listos: 1 Superadmin, 1 gerente y '.self::PROYECTOS.' proyectos.');
+    }
+
+    private static function buscar(string $correo): ?Usuario
+    {
+        return Usuario::query()->where('correo', Usuario::normalizarCorreo($correo))->first();
     }
 
     private function comprobarEntorno(): void

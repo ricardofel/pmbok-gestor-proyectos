@@ -74,7 +74,7 @@ Formato: `[ID] [P?] [Historia] Descripción`. `[P]`: puede hacerse en paralelo (
 
 **Prueba independiente**: quickstart.md, paso 4 (en local) y paso 5 (en el PR).
 
-- [ ] T015 [P] [US2] Pruebas primero en `.github/scripts/tests/test_rendimiento_ci.py`, con `unittest` y sin red (data-model.md, `rendimiento.json`). Deben fallar.
+- [x] T015 [P] [US2] Pruebas primero en `.github/scripts/tests/test_rendimiento_ci.py`, con `unittest` y sin red (data-model.md, `rendimiento.json`). Deben fallar.
   - cuantil con la interpolación de `histogram_quantile`, cubo `+Inf` y sin datos;
   - diferencia de vectores entre `inicio` y `fin`, con series que solo existen al final;
   - cálculo de peticiones, errores 5xx, tasa, peticiones por segundo, latencia p95 en ms y memoria p95 en MiB;
@@ -83,20 +83,20 @@ Formato: `[ID] [P?] [Historia] Descripción`. `[P]`: puede hacerse en paralelo (
   - espera de la muestra posterior a `fin` con un servidor falso;
   - `estado: "error"` con `motivo`;
   - reintentos de la captura.
-- [ ] T016 [US2] `.github/scripts/rendimiento_ci.py medir` hasta que pasen las pruebas de T015 (research R9 y R10; contracts/carga-y-medicion.md, «rendimiento_ci.py medir»)
-- [ ] T017 [P] [US2] `docker-compose.ci.yml` (research R8):
+- [x] T016 [US2] `.github/scripts/rendimiento_ci.py medir` hasta que pasen las pruebas de T015 (research R9 y R10; contracts/carga-y-medicion.md, «rendimiento_ci.py medir»)
+- [x] T017 [P] [US2] `docker-compose.ci.yml` (research R8):
   - `app`: `vendor/` del runner con `!override`, `APP_ENV=ci`, `APP_DEBUG=false`, `APP_URL=http://app:8080`, `MAIL_MAILER=log`, sin puerto publicado (`!reset`);
   - `mongodb`: sin puerto publicado;
   - servicio `renderizador` (`grafana/grafana-image-renderer:v5.12.12`);
   - Grafana con `GF_RENDERING_SERVER_URL` y `GF_RENDERING_CALLBACK_URL`.
-- [ ] T018 [US2] `.github/scripts/entorno-rendimiento.sh arrancar|bajar` (contracts/carga-y-medicion.md):
+- [x] T018 [US2] `.github/scripts/entorno-rendimiento.sh arrancar|bajar` (contracts/carga-y-medicion.md):
   - proyecto `pmbok-ci`, puertos 19090 y 13000;
   - construcción con el UID y el GID actuales y `up -d --wait --wait-timeout 300`;
   - `php artisan optimize`;
   - diagnóstico si no arranca;
   - `down -v --remove-orphans`.
-- [ ] T019 [US2] Pasos 8a a 8e en `.github/workflows/ci.yml` con sus condiciones (contracts/comentario-rendimiento.md, «Pasos nuevos del job `calidad`») y `timeout-minutes: 30`
-- [ ] T020 [US2] Validar `.github/workflows/ci.yml` con actionlint 1.7.12 (`rhysd/actionlint:1.7.12`)
+- [x] T019 [US2] Pasos 8a a 8e en `.github/workflows/ci.yml` con sus condiciones (contracts/comentario-rendimiento.md, «Pasos nuevos del job `calidad`») y `timeout-minutes: 30`
+- [x] T020 [US2] Validar `.github/workflows/ci.yml` con actionlint 1.7.12 (`rhysd/actionlint:1.7.12`)
 - [ ] T021 [US2] Verificar en local (quickstart.md, paso 4):
   - arrancar, cargar, medir y bajar dejan `rendimiento.json` con `estado: "ok"`, `diferencia_recuento_pct` ≤ 1 y la captura PNG;
   - con el healthcheck de `app` roto, `arrancar` falla con diagnóstico;
@@ -110,7 +110,7 @@ Formato: `[ID] [P?] [Historia] Descripción`. `[P]`: puede hacerse en paralelo (
 
 **Prueba independiente**: quickstart.md, paso 5.
 
-- [ ] T022 [P] [US3] Pruebas primero en `.github/scripts/tests/test_informe_ci.py` (contracts/comentario-rendimiento.md). Deben fallar.
+- [x] T022 [P] [US3] Pruebas primero en `.github/scripts/tests/test_informe_ci.py` (contracts/comentario-rendimiento.md). Deben fallar.
   - fila «Rendimiento (entorno, carga y métricas)» con el peor resultado de `entorno`, `carga` y `metricas`;
   - `cadena_correcta` la tiene en cuenta;
   - sección con las 4 métricas y el recuento;
@@ -119,8 +119,8 @@ Formato: `[ID] [P?] [Historia] Descripción`. `[P]`: puede hacerse en paralelo (
   - sustitución de `{{ENLACE_CAPTURA}}` y el caso sin enlace;
   - `resumen.md` incluye la sección;
   - la marca no cambia.
-- [ ] T023 [US3] Ampliar `.github/scripts/informe_ci.py` hasta que pasen las pruebas de T022 y sin romper las 16 de la 016: `PASO_ENTORNO`, `PASO_CARGA`, `PASO_METRICAS`, lectura de `coverage/informe/rendimiento.json`, sección y `ENLACE_CAPTURA` en `comentar`
-- [ ] T024 [US3] En `.github/workflows/ci.yml`: `PASO_ENTORNO`, `PASO_CARGA` y `PASO_METRICAS` en el paso del informe y `ENLACE_CAPTURA: ${{ steps.captura.outputs.artifact-url }}` en el del comentario; volver a validar con actionlint
+- [x] T023 [US3] Ampliar `.github/scripts/informe_ci.py` hasta que pasen las pruebas de T022 y sin romper las 16 de la 016: `PASO_ENTORNO`, `PASO_CARGA`, `PASO_METRICAS`, lectura de `coverage/informe/rendimiento.json`, sección y `ENLACE_CAPTURA` en `comentar`
+- [x] T024 [US3] En `.github/workflows/ci.yml`: `PASO_ENTORNO`, `PASO_CARGA` y `PASO_METRICAS` en el paso del informe y `ENLACE_CAPTURA: ${{ steps.captura.outputs.artifact-url }}` en el del comentario; volver a validar con actionlint
 - [ ] T025 [US3] Verificar en el PR de la spec (quickstart.md, paso 5):
   - la ejecución tiene los pasos nuevos;
   - el comentario tiene la fila y la sección de rendimiento con el enlace a `panel-rendimiento`;
@@ -128,10 +128,10 @@ Formato: `[ID] [P?] [Historia] Descripción`. `[P]`: puede hacerse en paralelo (
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T026 [P] `README.md`: sección «Métricas y prueba de carga» (`/metrics` y quién puede leerlo, el panel en Grafana, `bash .github/scripts/prueba-carga.sh`, el usuario de la carga y el entorno temporal en local)
-- [ ] T027 [P] `CLAUDE.md`: línea «Hecho (spec 011)» con `App\Services\Metricas`, `/metrics` solo en la red interna, el panel `pmbok-rendimiento` y la carga con k6
-- [ ] T028 Pint, Larastan y Pest con cobertura en el contenedor (`app/` ≥ 80 %), `python -m unittest discover -s .github/scripts/tests` y actionlint, todo en verde
-- [ ] T029 Revisión del diff con `code-reviewer` y `security-reviewer` (acceso a `/metrics`, cardinalidad, scripts de shell); corregir lo CRITICAL y lo HIGH
+- [x] T026 [P] `README.md`: sección «Métricas y prueba de carga» (`/metrics` y quién puede leerlo, el panel en Grafana, `bash .github/scripts/prueba-carga.sh`, el usuario de la carga y el entorno temporal en local)
+- [x] T027 [P] `CLAUDE.md`: línea «Hecho (spec 011)» con `App\Services\Metricas`, `/metrics` solo en la red interna, el panel `pmbok-rendimiento` y la carga con k6
+- [x] T028 Pint, Larastan y Pest con cobertura en el contenedor (`app/` ≥ 80 %), `python -m unittest discover -s .github/scripts/tests` y actionlint, todo en verde
+- [x] T029 Revisión del diff con `code-reviewer` y `security-reviewer` (acceso a `/metrics`, cardinalidad, scripts de shell); corregir lo CRITICAL y lo HIGH
 - [ ] T030 Marcar las tareas hechas en este archivo y abrir el PR `feat/011-observabilidad` → `main` (cierra el issue #15) con los criterios de aceptación de la ficha
 
 ## Dependencies

@@ -56,7 +56,7 @@ Es idempotente: si el usuario de la carga existe, no hace nada. Solo corre en lo
 { "inicio": 1796672000.12, "fin": 1796672071.48, "usuarios": 10, "duracion_s": 60 }
 ```
 
-`inicio` y `fin` son segundos Unix justo antes y justo después de k6.
+`inicio` y `fin` son segundos Unix justo antes y justo después de k6 (la imagen ya descargada, para que la descarga no cuente). `duracion_s` es la configurada; queda en `null` si no es un número simple de segundos, minutos u horas (por ejemplo `1m30s`).
 
 ### `coverage/rendimiento/k6-resumen.json` (lo escribe k6 con `handleSummary`)
 

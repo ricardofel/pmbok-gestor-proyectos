@@ -46,14 +46,18 @@ ahora() {
     esac
 }
 
+# Duración configurada en segundos para ventana.json. Las compuestas (1m30s) o con decimales las
+# entiende k6, pero aquí quedan en null: la medición usa el inicio y el fin, no este valor.
 segundos_de() {
     local duracion="$1"
-    case "$duracion" in
-        *ms) echo 0 ;;
-        *s) echo "${duracion%s}" ;;
-        *m) echo $((${duracion%m} * 60)) ;;
-        *h) echo $((${duracion%h} * 3600)) ;;
-        *) echo "$duracion" ;;
+    if [[ ! "$duracion" =~ ^([0-9]+)(s|m|h)?$ ]]; then
+        echo null
+        return
+    fi
+    case "${BASH_REMATCH[2]}" in
+        m) echo $((BASH_REMATCH[1] * 60)) ;;
+        h) echo $((BASH_REMATCH[1] * 3600)) ;;
+        *) echo "${BASH_REMATCH[1]}" ;;
     esac
 }
 
@@ -69,6 +73,8 @@ escribir_ventana() {
         "$inicio" "$fin" "$CARGA_USUARIOS" "$(segundos_de "$CARGA_DURACION")" > "$salida/ventana.json"
 }
 
+[[ "$CARGA_USUARIOS" =~ ^[1-9][0-9]*$ ]] || fallar "CARGA_USUARIOS debe ser un número entero positivo (vale «${CARGA_USUARIOS}»)."
+
 raiz="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 salida="$raiz/coverage/rendimiento"
 mkdir -p "$salida"
@@ -81,6 +87,11 @@ echo "Datos de la carga en ${PROYECTO_COMPOSE}..."
 docker exec -e CARGA_CORREO="$CARGA_CORREO" -e CARGA_CLAVE="$CARGA_CLAVE" "$app" \
     php artisan db:seed --class=DatosDeCargaSeeder --force --no-interaction \
     || fallar "no se pudieron cargar los datos de la prueba."
+
+# La descarga de la imagen no forma parte de la ventana de la carga.
+docker image inspect "$IMAGEN_K6" > /dev/null 2>&1 \
+    || docker pull --quiet "$IMAGEN_K6" > /dev/null \
+    || fallar "no se pudo descargar ${IMAGEN_K6}."
 
 echo "Carga: ${CARGA_USUARIOS} usuarios durante ${CARGA_DURACION} contra ${URL_APP} (${IMAGEN_K6})..."
 inicio="$(ahora)"

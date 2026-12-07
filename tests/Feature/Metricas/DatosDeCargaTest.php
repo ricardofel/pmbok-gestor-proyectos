@@ -3,6 +3,7 @@
 use App\Enums\Rol;
 use App\Models\Proyecto;
 use App\Models\Usuario;
+use App\Services\GestionDeUsuarios;
 use Database\Seeders\DatosDeCargaSeeder;
 
 use function Pest\Laravel\post;
@@ -52,6 +53,15 @@ it('no duplica nada si se ejecuta dos veces', function () {
 
     expect(Usuario::query()->count())->toBe(2)
         ->and(Proyecto::query()->count())->toBe(5);
+});
+
+it('completa lo que falte si una ejecución anterior quedó a medias', function () {
+    app(GestionDeUsuarios::class)->crearSuperadmin('Usuario de la carga', 'carga@pmbok.test', 'carga-local-2026');
+
+    sembrarDatosDeCarga();
+
+    expect(Usuario::query()->where('correo', 'gerente.carga@pmbok.test')->exists())->toBeTrue()
+        ->and(Proyecto::query()->where('nombre', 'like', 'Proyecto de carga %')->count())->toBe(5);
 });
 
 it('se niega fuera de los entornos de desarrollo y de CI', function (string $entorno) {

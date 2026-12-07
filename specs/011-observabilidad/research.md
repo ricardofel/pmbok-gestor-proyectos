@@ -85,7 +85,7 @@ Decisiones técnicas de la fase 0. Las versiones se comprobaron el 2026-12-07 en
 
 ## R10. Captura del panel
 
-- **Decisión**: la API de render de Grafana (`/render/d/pmbok-rendimiento/rendimiento?from=…&to=…&width=1600&height=900&tz=UTC&kiosk`), con autenticación básica y las credenciales de desarrollo del entorno temporal. Hasta 3 intentos con 60 s de límite cada uno. La imagen se guarda en `coverage/rendimiento/panel-rendimiento.png` y se adjunta como artefacto propio (`panel-rendimiento`), cuya URL llega al comentario.
+- **Decisión**: la API de render de Grafana (`/render/d/pmbok-rendimiento/rendimiento?from=…&to=…&width=1600&height=900&tz=UTC&kiosk`), con autenticación básica y las credenciales de desarrollo del entorno temporal. Hasta 3 intentos con 60 s de límite cada uno. Grafana 13 no arranca el servicio de capturas con el token por defecto del renderizador, así que `entorno-rendimiento.sh` genera uno aleatorio en cada ejecución (`RENDERIZADOR_TOKEN` → `GF_RENDERING_RENDERER_TOKEN` en Grafana y `AUTH_TOKEN` en el renderizador); solo circula por la red interna del proyecto. La imagen se guarda en `coverage/rendimiento/panel-rendimiento.png` y se adjunta como artefacto propio (`panel-rendimiento`), cuya URL llega al comentario.
 - **Por qué**: `DE-16` fija el renderizador de imágenes de Grafana. Un artefacto aparte da un enlace directo a la captura.
 - **Alternativas**: instantáneas públicas de Grafana (servicio externo, `DE-05`); un navegador automatizado (más pesado y frágil).
 

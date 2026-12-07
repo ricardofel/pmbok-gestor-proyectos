@@ -46,8 +46,8 @@ Deja `coverage/rendimiento/ventana.json` y `coverage/rendimiento/k6-resumen.json
 | `GRAFANA_USUARIO`, `GRAFANA_CLAVE` | `admin`, `admin` (las de desarrollo de la 015) |
 
 Pasos:
-1. espera una muestra de `up{job="app"}` posterior a `fin` (60 s como máximo);
-2. hace las consultas instantáneas en `inicio` y en `fin` y calcula las métricas;
+1. espera una muestra de `up{job="app"}` posterior a `fin` (60 s como máximo; un fallo puntual de Prometheus no corta la espera);
+2. hace las consultas instantáneas en `inicio` y en el momento de esa muestra (la primera que incluye todo lo que envió k6) y calcula las métricas;
 3. pide la captura (3 intentos de 60 s);
 4. escribe `coverage/informe/rendimiento.json` y `coverage/rendimiento/panel-rendimiento.png`.
 

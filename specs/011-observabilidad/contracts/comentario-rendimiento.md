@@ -31,7 +31,7 @@ El resultado de esa fila es el peor de `entorno`, `carga` y `metricas`.
 Después de la línea del Quality Gate y de su tabla de condiciones:
 
 ```markdown
-### Rendimiento (carga de 71 s con 10 usuarios)
+### Rendimiento (carga de 60 s con 10 usuarios)
 
 | Métrica | Valor |
 |---|---|
@@ -44,6 +44,8 @@ Peticiones contadas por la app: 3912 de 3912 enviadas (diferencia 0.0 %).
 
 🖼️ [Captura del panel de Grafana]({{ENLACE_CAPTURA}})
 ```
+
+La duración del título es la que midió k6; sin su resumen, la de la ventana, que incluye el arranque del contenedor.
 
 Casos:
 
