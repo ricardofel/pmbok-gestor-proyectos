@@ -9,6 +9,7 @@ use App\Http\Controllers\CmiController;
 use App\Http\Controllers\EstadoController;
 use App\Http\Controllers\InicioController;
 use App\Http\Controllers\MembresiaController;
+use App\Http\Controllers\MetricasController;
 use App\Http\Controllers\PlantillaFaseController;
 use App\Http\Controllers\ProyectoController;
 use App\Http\Controllers\UsuarioController;
@@ -101,3 +102,15 @@ Route::get('/muestra', function () {
 
     return view('muestra');
 })->name('muestra');
+
+// Métricas para Prometheus (spec 011): igual que /estado, sin sesión ni cookies, y solo para
+// la red interna (contracts/metricas-http.md).
+Route::get('/metrics', MetricasController::class)
+    ->name('metricas')
+    ->withoutMiddleware([
+        EncryptCookies::class,
+        AddQueuedCookiesToResponse::class,
+        StartSession::class,
+        ShareErrorsFromSession::class,
+        PreventRequestForgery::class,
+    ]);

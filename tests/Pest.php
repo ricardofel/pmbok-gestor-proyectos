@@ -14,9 +14,13 @@
 use App\Enums\Fase;
 use App\Models\PlantillaFase;
 use App\Models\Usuario;
+use App\Services\Metricas;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Prometheus\CollectorRegistry;
+use Prometheus\Exception\StorageException;
+use Prometheus\Storage\Adapter;
 use Tests\TestCase;
 
 use function Pest\Laravel\actingAs;
@@ -56,6 +60,44 @@ function plantillaDeFase(Fase $fase, array $nombres): void
             'dominios' => ['planificacion'],
         ], $nombres),
     ]);
+}
+
+/**
+ * Sustituye el almacén de métricas por uno que falla en cada operación (spec 011, FR-008).
+ */
+function usarAlmacenDeMetricasRoto(): void
+{
+    $almacen = new class implements Adapter
+    {
+        public function collect(bool $sortMetrics = true): array
+        {
+            throw new StorageException('almacén de prueba roto');
+        }
+
+        public function updateSummary(array $data): void
+        {
+            throw new StorageException('almacén de prueba roto');
+        }
+
+        public function updateHistogram(array $data): void
+        {
+            throw new StorageException('almacén de prueba roto');
+        }
+
+        public function updateGauge(array $data): void
+        {
+            throw new StorageException('almacén de prueba roto');
+        }
+
+        public function updateCounter(array $data): void
+        {
+            throw new StorageException('almacén de prueba roto');
+        }
+
+        public function wipeStorage(): void {}
+    };
+
+    app()->instance(Metricas::class, new Metricas(new CollectorRegistry($almacen, false), 'pmbok', [0.1], [1.0]));
 }
 
 /**

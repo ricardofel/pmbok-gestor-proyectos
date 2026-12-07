@@ -86,7 +86,7 @@ El mismo `docker compose up -d` levanta, junto a la aplicación y MongoDB, los s
 |---|---|---|---|
 | SonarQube | <http://localhost:9000> | `admin` / `admin` (pide cambiarla al entrar) | Análisis de calidad y Quality Gate, la misma edición Community que en el CI |
 | Grafana | <http://localhost:3000> | `admin` / `admin` | Paneles; ya trae Prometheus como fuente de datos y la carpeta «PMBOK» |
-| Prometheus | <http://localhost:9090> | — | Métricas; en **Status → Targets** el objetivo `app` sale en rojo hasta que la app exponga `/metrics` (spec 011) |
+| Prometheus | <http://localhost:9090> | — | Métricas; en **Status → Targets** el objetivo `app` (la app, `/metrics`) debe salir en verde |
 | Mailpit | <http://localhost:8025> (SMTP en el 1025) | — | Recibe todo el correo de la app y, más adelante, las alertas; nada sale a internet |
 
 ```bash
@@ -103,6 +103,39 @@ docker compose ps             # todos deben decir (healthy)
 - **Configuración versionada:** objetivos de Prometheus en `docker/prometheus/prometheus.yml` (para releerlo sin reiniciar: `curl -X POST http://localhost:9090/-/reload`); fuente de datos y carpeta de Grafana en `docker/grafana/provisioning/`; los paneles versionados van como JSON en `docker/grafana/dashboards/` y aparecen solos en la carpeta «PMBOK». Lo que cambies a mano en esa fuente de datos se pierde: manda el repositorio.
 - **Estado:** SonarQube, Grafana, Prometheus y Mailpit guardan sus datos en volúmenes de Docker; `docker compose down` los conserva y `docker compose down -v` los borra.
 - **Correo de la app:** `.env.example` apunta el correo a Mailpit (`MAIL_MAILER=smtp`, `MAIL_HOST=mailpit`, `MAIL_PORT=1025`). Si tu `.env` es anterior a la spec 015, copia esas líneas de `.env.example`.
+
+## Métricas y prueba de carga
+
+La app mide cada petición y Prometheus la recoge de `GET /metrics` cada 15 s (spec 011):
+
+- `pmbok_http_duracion_segundos`: duración, por método, patrón de ruta (`/proyectos/{proyecto}`, nunca el id) y código de respuesta;
+- `pmbok_http_memoria_pico_bytes`: memoria máxima que usó PHP en la petición, por patrón de ruta.
+
+`/metrics` solo responde a la red interna (Prometheus y este equipo); desde cualquier otra dirección no existe (404). Las redes se cambian con `METRICAS_REDES_PERMITIDAS`. No lleva identificadores ni datos de personas. Si la app queda algún día detrás de un proxy inverso, todas las peticiones llegarán desde la IP privada del proxy y entrarían en esas redes: en ese caso, cierra `/metrics` en el proxy o deja en `METRICAS_REDES_PERMITIDAS` solo la red de Prometheus.
+
+El panel **Rendimiento de la aplicación** (Grafana → carpeta «PMBOK») muestra la latencia p95, la tasa de errores 5xx, las peticiones por segundo y la memoria p95. Se edita en `docker/grafana/dashboards/rendimiento.json`, no desde Grafana.
+
+Para generar tráfico, k6 corre en un contenedor de un solo uso (por defecto, 10 usuarios durante 60 s):
+
+```bash
+bash .github/scripts/prueba-carga.sh                                       # contra el entorno local
+CARGA_USUARIOS=20 CARGA_DURACION=2m bash .github/scripts/prueba-carga.sh   # otra carga
+```
+
+- Antes de empezar crea, si no existen, un Superadmin `carga@pmbok.test` (contraseña `carga-local-2026`), un gerente y 5 proyectos (`DatosDeCargaSeeder`). Solo se crean con `APP_ENV` `local`, `testing` o `ci`.
+- Deja la ventana de la carga y el resumen de k6 en `coverage/rendimiento/`, y sale con error si no pudo iniciar sesión.
+- En unos 15 s el panel muestra la carga.
+
+En cada PR, el CI hace lo mismo en un entorno temporal (`docker-compose.ci.yml`, proyecto `pmbok-ci`): calcula las 4 métricas con Prometheus, captura el panel y lo resume en el comentario del PR. Para reproducirlo en local:
+
+```bash
+bash .github/scripts/entorno-rendimiento.sh arrancar        # Prometheus en :19090 y Grafana en :13000
+PROYECTO_COMPOSE=pmbok-ci bash .github/scripts/prueba-carga.sh
+python .github/scripts/rendimiento_ci.py medir              # coverage/informe/rendimiento.json y la captura
+bash .github/scripts/entorno-rendimiento.sh bajar
+```
+
+En Windows y macOS, el entorno temporal no usa el volumen de `vendor/` del local: la primera vez lo instala en la carpeta del proyecto y tarda varios minutos (dale margen con `ENTORNO_ESPERA_S=900`), y las peticiones van más lentas. Las cifras que cuentan son las del CI.
 
 ## Detener
 
@@ -122,6 +155,8 @@ docker compose down -v   # además borra todos los datos y las dependencias inst
 | `SONARQUBE_PORT`, `GRAFANA_PORT`, `PROMETHEUS_PORT` | `9000`, `3000`, `9090` | Puertos del equipo de SonarQube, Grafana y Prometheus (solo locales). Dentro del entorno siguen siendo los de siempre. |
 | `MAILPIT_WEB_PORT`, `MAILPIT_SMTP_PORT` | `8025`, `1025` | Bandeja web y SMTP de Mailpit en el equipo. La app siempre envía a `mailpit:1025`. |
 | `GRAFANA_ADMIN_USER`, `GRAFANA_ADMIN_PASSWORD` | `admin` | Credenciales iniciales de Grafana; solo cuentan en el primer arranque (luego viven en su volumen). |
+| `METRICAS_REDES_PERMITIDAS` | redes privadas y bucle local | Quién puede leer `/metrics` (lista de redes separadas por comas). |
+| `CARGA_CORREO`, `CARGA_CLAVE` | `carga@pmbok.test`, `carga-local-2026` | Usuario de la prueba de carga (solo desarrollo y CI). |
 | `USER_ID`, `GROUP_ID` | `1000` | Solo en Linux: tu UID y GID (`id -u`, `id -g`) si no son 1000. Si no coinciden, el contenedor `app` se detiene con un mensaje que lo explica. |
 
 **Linux con un UID distinto de 1000:** antes del primer arranque, `cp .env.example .env`, descomenta `USER_ID` y `GROUP_ID` con tus valores y arranca con `docker compose up -d --build`.
@@ -130,6 +165,7 @@ docker compose down -v   # además borra todos los datos y las dependencias inst
 
 - **`vendor/` vive en un volumen de Docker**, no en tu carpeta: en Windows y macOS leerlo desde la carpeta montada hacía que cada petición tardara unos 2 s. Si tu editor necesita `vendor/` para autocompletar: `docker compose cp app:/var/www/html/vendor ./`.
 - Para ejecutar Composer o Artisan: `docker compose exec app composer …` y `docker compose exec app php artisan …`.
+- Los contadores de las métricas viven en la memoria compartida de PHP (APCu): se reinician con `docker compose restart app`, que también hace falta si cambias los cubos de `config/metricas.php`.
 - Si cambias `composer.lock` (por ejemplo, al traer cambios de otra rama), el contenedor instala las dependencias al reiniciar (`docker compose restart app`), o al momento con `docker compose exec app composer install`.
 
 ## Flujo de trabajo

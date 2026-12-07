@@ -27,6 +27,7 @@
         <!-- Base de datos de pruebas, distinta de la de desarrollo (pmbok): spec 001, FR-013 -->
         <env name="MONGODB_DATABASE" value="pmbok_test" force="true"/>
         <env name="MAIL_MAILER" value="array"/>
+        <env name="METRICAS_ALMACEN" value="memoria" force="true"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="PULSE_ENABLED" value="false"/>
