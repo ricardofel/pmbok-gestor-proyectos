@@ -5,8 +5,9 @@
 | Configuración de Pest
 |--------------------------------------------------------------------------
 |
-| Las pruebas de tests/Feature arrancan la aplicación de Laravel (TestCase);
-| las de tests/Unit no la necesitan.
+| Las pruebas de tests/Feature arrancan la aplicación de Laravel (TestCase)
+| y empiezan con la base de datos pmbok_test vacía; las de tests/Unit no
+| necesitan ninguna de las dos cosas.
 |
 */
 

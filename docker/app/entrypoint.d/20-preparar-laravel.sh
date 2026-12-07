@@ -1,7 +1,7 @@
 #!/bin/sh
 # Prepara el código montado en el contenedor para que `docker compose up -d` baste en un
 # clon limpio: crea .env desde .env.example, instala las dependencias si faltan o si
-# composer.lock cambió, y genera la clave de la aplicación.
+# composer.lock cambió, genera la clave de la aplicación y aplica las migraciones.
 set -e
 
 APP_DIR="${APP_BASE_DIR:-/var/www/html}"
@@ -34,4 +34,10 @@ fi
 
 if ! grep -q '^APP_KEY=base64:' .env; then
     php artisan key:generate --force --no-interaction
+fi
+
+# Colecciones e índices de MongoDB (spec 002, research R6). Si no hay nada pendiente, no hace nada.
+if ! php artisan migrate --force --no-interaction; then
+    echo "preparar-laravel: no se pudieron aplicar las migraciones. ¿Está MongoDB en marcha?" >&2
+    exit 1
 fi
