@@ -5,6 +5,7 @@ Aplicación web para gestionar proyectos de software según la **7.ª edición d
 - **Arquitectura** (modelo 4+1, decisiones y diagramas UML): [`docs/`](docs/README.md)
 - **Hoja de ruta y reparto de specs** (SDD con Spec Kit): [`plan.md`](plan.md)
 - **Especificaciones**: [`specs/`](specs/), una carpeta por spec
+- **Guía de uso por rol** (Superadmin, gerente, Aprobador y Miembro): [`GUIA-DE-USO.md`](GUIA-DE-USO.md)
 
 **Stack:** Laravel 13 sobre PHP 8.4 (PHP-FPM con Nginx), MongoDB 8.0 con `mongodb/laravel-mongodb`, Blade y Tailwind, Pest, Larastan y Pint, todo en Docker Compose.
 
@@ -51,6 +52,38 @@ Mientras no exista el simulador de correo (spec 015), los correos se escriben en
 ```bash
 docker compose exec app grep -o "http[^ <\"]*restablecer-contrasena[^ <\"]*" storage/logs/laravel.log | tail -1
 ```
+
+## Datos de demostración
+
+Para la demo o para probar con datos, carga el conjunto de la spec 013 con un solo comando (tarda unos segundos):
+
+```bash
+docker compose exec app php artisan demo:reiniciar          # pide confirmación
+docker compose exec app php artisan demo:reiniciar --force  # sin preguntar
+```
+
+> **Atención:** el comando **borra TODOS los datos** de la base y vuelve a cargar la demo. No lo uses nunca en producción ni sobre datos que quieras conservar.
+
+Todos los usuarios de la demo entran con la misma contraseña, ficticia y válida solo para estos datos: **`demo-pmbok-2026`**.
+
+| Correo | Rol | Proyecto |
+|---|---|---|
+| `superadmin@example.com` | Superadmin | Todos, en lectura |
+| `gerente1@example.com` | Gerente de proyecto | P1 y P2 |
+| `gerente2@example.com` | Gerente de proyecto | P3 y P4 |
+| `gerente3@example.com` | Gerente de proyecto | P5 |
+| `aprobador1@example.com` a `aprobador5@example.com` | Aprobador | P1 a P5, uno en cada proyecto y en ese orden |
+| `miembro1@example.com` a `miembro10@example.com` | Miembro | Dos en cada proyecto: 1 y 2 en P1, 3 y 4 en P2, y así sucesivamente |
+
+| Proyecto | Fase | Semáforo |
+|---|---|---|
+| P1 · Portal de trámites en línea | Inicio | Verde |
+| P2 · App móvil de citas médicas | Planificación | Verde |
+| P3 · Sistema de inventario de bodega | Ejecución | Amarillo (35 días en la fase) |
+| P4 · Migración del ERP financiero | Seguimiento y control | Rojo (65 días en la fase) |
+| P5 · Intranet de recursos humanos | Cierre | Verde, con todo listo para cerrar |
+
+Cada proyecto llegó a su fase con propuestas y aprobaciones reales de su gerente y su Aprobador, así que el historial y la bitácora están completos. Los artefactos de cada fase (acta, EDT, tareas, valor ganado…) se añadirán a la demo a medida que se fusionen las specs 004 a 009.
 
 ## Herramientas de calidad
 
