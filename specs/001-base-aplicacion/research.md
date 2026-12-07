@@ -23,6 +23,7 @@ Decisiones técnicas de la spec 001. Las versiones se comprobaron el 2026-12-07 
 
 - **Decisión**: en local, el código del repositorio se monta en `/var/www/html`. Un script de arranque (`docker/app/entrypoint.d/20-preparar-laravel.sh`) crea `.env` desde `.env.example` si falta, ejecuta `composer install` si falta `vendor/` o si `composer.lock` cambió, y genera `APP_KEY` si está vacía.
 - **Por qué**: así `docker compose up -d` basta en un clon limpio (FR-001) y los cambios en el código se ven sin reconstruir la imagen. Después de la primera instalación, `composer install` no necesita internet (SC-005).
+- **`vendor/` en un volumen de Docker** (`app-vendor`), no en la carpeta montada: con el código en una carpeta de Windows (o macOS), Docker Desktop tarda en leer cada archivo, y Laravel lee cientos de `vendor/` en cada petición. Medido: unos 2 s por petición con `vendor/` montado y unos 0,12 s con el volumen. El coste es que el editor del equipo no ve `vendor/`; quien lo necesite para el autocompletado lo copia con `docker compose cp app:/var/www/html/vendor ./` (está en `.gitignore`).
 - **Alternativas descartadas**: imagen de producción con el código copiado y `composer install` en el `Dockerfile`. Es lo que necesitará la spec 014 (Nivel 3); hoy solo añadiría una segunda forma de arrancar.
 - **Permisos**: en Linux, `www-data` adopta el UID y GID del usuario del equipo (argumentos `USER_ID` y `GROUP_ID`, 1000 por defecto) para escribir en `storage/` y `bootstrap/cache/`. En Windows y macOS, Docker Desktop ya lo resuelve.
 
@@ -40,7 +41,7 @@ Decisiones técnicas de la spec 001. Las versiones se comprobaron el 2026-12-07 
 
 ## R6. Comprobación de la base de datos
 
-- **Decisión**: un Service `ComprobadorDeEstado` envía `ping` a MongoDB en cada petición (FR-005) y devuelve un `EstadoDelSistema` (objeto de valor, no se guarda). El controlador responde 200 si la base de datos responde y 503 si no (FR-006), con `Cache-Control: no-store`. La conexión usa `serverSelectionTimeoutMS=2000` para que, con la base de datos caída, la página responda en unos 2 segundos y no en los 30 por defecto del driver.
+- **Decisión**: un Service `ComprobadorDeEstado` envía `ping` a MongoDB en cada petición (FR-005) y devuelve un `EstadoDelSistema` (objeto de valor, no se guarda). El controlador responde 200 si la base de datos responde y 503 si no (FR-006), con `Cache-Control: no-store`. La conexión usa `serverSelectionTimeoutMS=2000` y `connectTimeoutMS=2000` para que, con la base de datos caída, la página no espere los 30 s (selección de servidor) ni los 10 s (conexión) por defecto del driver. Medido en Docker Desktop: unos 2 s si el proceso de MongoDB no responde y unos 4 s si el contenedor está detenido, porque entonces el tiempo se va en resolver el nombre `mongodb`, que el driver no controla.
 - **Por qué**: `ping` es el comando estándar de MongoDB para comprobar la conexión, no lee datos y funciona sin colecciones. Solo se capturan las excepciones del driver (`MongoDB\Driver\Exception\Exception`) y se registran en el log del servidor; la página no muestra el mensaje (FR-007).
 - **Alternativas descartadas**: la ruta `/up` de Laravel (no comprueba la base de datos; se mantiene como comprobación de vida); una respuesta JSON aparte (nada la necesita todavía).
 

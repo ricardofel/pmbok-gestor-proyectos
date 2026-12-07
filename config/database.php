@@ -22,8 +22,10 @@ return [
             'database' => env('MONGODB_DATABASE', 'pmbok'),
             'options' => [
                 // Sin respuesta del servidor en este tiempo, la operación falla en lugar de
-                // esperar los 30 s por defecto del driver (spec 001, research R6).
+                // esperar los 30 s (selección) o 10 s (conexión) por defecto del driver
+                // (spec 001, research R6).
                 'serverSelectionTimeoutMS' => (int) env('MONGODB_TIMEOUT_MS', 2000),
+                'connectTimeoutMS' => (int) env('MONGODB_TIMEOUT_MS', 2000),
             ],
         ],
 

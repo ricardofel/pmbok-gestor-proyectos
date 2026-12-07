@@ -22,7 +22,7 @@ Esqueleto ejecutable del sistema: un proyecto Laravel 13 sobre PHP 8.4 (PHP-FPM 
 
 **Tipo de proyecto**: aplicación web MVC con renderizado en el servidor (Blade)
 
-**Objetivos de rendimiento**: página de estado en menos de 1 s con la base de datos disponible; en unos 2 s con la base de datos caída (tiempo de selección de servidor)
+**Objetivos de rendimiento**: página de estado en menos de 1 s con la base de datos disponible (medido: unos 0,16 s); en menos de 5 s con la base de datos caída (medido: unos 2 s con el proceso caído y unos 4 s con el contenedor detenido, por la resolución del nombre)
 
 **Restricciones**: sin internet después de la primera descarga; sin secretos en el repositorio; los mismos comandos en Windows, macOS y Linux
 

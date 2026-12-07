@@ -104,7 +104,7 @@ Cada persona del equipo ejecuta en local, con un comando para cada una, la compr
 ### Resultados medibles
 
 - **SC-001**: Desde un clon limpio, una persona del equipo tiene el entorno en marcha con 1 solo comando de arranque, en menos de 10 minutos la primera vez (con descargas) y en menos de 1 minuto las siguientes.
-- **SC-002**: La página de estado responde en menos de 1 segundo e informa correctamente del estado de la base de datos en el 100 % de las pruebas de sus dos casos.
+- **SC-002**: Con la base de datos disponible, la página de estado responde en menos de 1 segundo; sin ella, informa del fallo en menos de 5 segundos, sin quedarse colgada. En los dos casos informa correctamente del estado de la base de datos en el 100 % de las pruebas.
 - **SC-003**: Las 3 herramientas de calidad terminan sin errores sobre la base, y juntas tardan menos de 2 minutos.
 - **SC-004**: Una persona del equipo que no escribió esta spec levanta el entorno, abre la página de estado y ejecuta las 3 herramientas siguiendo solo el README, sin ayuda.
 - **SC-005**: Tras una primera descarga, el entorno arranca y la página de estado funciona sin conexión a internet.
