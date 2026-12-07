@@ -49,10 +49,10 @@ Resultados esperados:
 - El análisis termina con `QUALITY GATE STATUS: PASSED` y el informe muestra el Quality Gate en `OK`.
 - **En rojo**: un `expect(true)->toBeFalse()` en un test, un espacio de más en un archivo PHP o un tipo de retorno erróneo hacen que Pest, Pint o Larastan terminen con código distinto de 0. Bajar la cobertura de `app/` por debajo del 80 % (por ejemplo, una clase sin probar) deja el Quality Gate en `ERROR` y el análisis termina con error. Se revierte después.
 
-## En GitHub (pendiente de verificar en el PR)
+## En GitHub (estado de verificación)
 
-1. Abrir el PR de la spec hacia `main`: `gh run list --workflow ci.yml` muestra la ejecución.
-2. Al terminar, el PR tiene el comentario con tests, cobertura, Quality Gate y enlace al artefacto `informe-calidad`.
-3. Subir un commit con un test roto: la ejecución termina en `failure`, el check en rojo y el comentario se actualiza (no se duplica). Revertirlo.
-4. Tras fusionar: `gh run list --workflow ci.yml --branch main` muestra la ejecución del push, sin comentario.
-5. Ricardo activa la protección de rama exigiendo el check `CI / Análisis estático, tests y SonarQube`.
+1. ~~Abrir el PR de la spec hacia `main`: `gh run list --workflow ci.yml` muestra la ejecución.~~ Verificado (PR #32, ejecución `47905500236`, y PRs siguientes).
+2. ~~Al terminar, el PR tiene el comentario con tests, cobertura, Quality Gate y enlace al artefacto `informe-calidad`.~~ Verificado (`<!-- ci-016:comentario -->`).
+3. **Pendiente para la demo:** subir un commit en un PR de demostración con un test roto para mostrar la ejecución en `failure`, el check en rojo y la actualización del comentario (`plan.md` §11.1).
+4. ~~Tras fusionar: `gh run list --workflow ci.yml --branch main` muestra la ejecución del push, sin comentario.~~ Verificado en `main` (p. ej. ejecución `47933416322`).
+5. **Pendiente de Ricardo:** activar la protección de rama exigiendo el check `CI / Análisis estático, tests y SonarQube` (`plan.md` §9.3).

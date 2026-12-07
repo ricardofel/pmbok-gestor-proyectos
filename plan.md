@@ -950,7 +950,7 @@ Para explicar con honestidad al profesor qué está hecho. **Diseñado** indica 
 | CU-31 Consultar CMI de portafolio | 005, 010 | 1 | casos de uso | parcial (005): por fase, por gerente, por salud y alertas; ranking y presupuesto son de la 010 | sí |
 | CU-32 Exportar cuadro de mando | 010 | 2 | casos de uso | no | no |
 | CU-33 Verificar Pull Request | 016, 011 | 2 | casos de uso y secuencia BCE | sí (016 y 011): cada PR pasa la cadena de calidad y la medición de rendimiento | sí |
-| CU-34 Evaluar Quality Gate | 016 | 2 | casos de uso | no | sí |
+| CU-34 Evaluar Quality Gate | 016 | 2 | casos de uso | sí (016): SonarQube efímero en CI con Quality Gate bloqueante | sí |
 | CU-35 Medir rendimiento en entorno efímero | 011 | 2 | casos de uso | sí (011): entorno temporal `pmbok-ci`, carga con k6 y métricas desde Prometheus | sí |
 | CU-36 Publicar comentario de resultados | 016, 011 | 2 | casos de uso | sí (016 y 011): un solo comentario con la calidad, las 4 métricas de rendimiento y la captura del panel | sí |
 | CU-37 Desplegar a producción | 014 | 3 | casos de uso | no | no |
@@ -979,11 +979,11 @@ Para explicar con honestidad al profesor qué está hecho. **Diseñado** indica 
 | Exportador de métricas (`exportador-metricas`) | 011 | 2 | componentes y despliegue | sí (011): `App\Services\Metricas` y `GET /metrics`, solo para la red interna | sí |
 | Modelos (`modelos`) | 001 | 1 | componentes y despliegue | `Usuario`, `Membresia` y `RegistroAuditoria` (002); `Proyecto` con sus fases embebidas y `PlantillaFase` (003); las clases de Inicio a Cierre con sus colecciones, índices y fábricas, y el acta, los interesados, el plan y el informe final embebidos en `Proyecto` (020) | sí |
 | MongoDB (`mongodb`) | 001 | 1 | componentes y despliegue | sí (001): MongoDB 8.0 en Compose, conexión por defecto y base de pruebas | sí |
-| GitHub Actions (`gha`) | 016 | 2 | componentes y despliegue | no | sí |
-| Análisis estático (`analisis-estatico`) | 016 | 2 | componentes y despliegue | en local (001); en CI, no (016) | sí |
-| Pruebas automatizadas (`pruebas`) | 016 | 2 | componentes y despliegue | en local (001); en CI, no (016) | sí |
+| GitHub Actions (`gha`) | 016 | 2 | componentes y despliegue | sí (016 y 011): `.github/workflows/ci.yml` | sí |
+| Análisis estático (`analisis-estatico`) | 016 | 2 | componentes y despliegue | sí (001 en local, 016 en CI): Pint y Larastan | sí |
+| Pruebas automatizadas (`pruebas`) | 016 | 2 | componentes y despliegue | sí (001 en local, 016 en CI): Pest con PCOV | sí |
 | Prueba de carga (`prueba-carga`) | 011 | 2 | componentes y despliegue | sí (011): k6 con `docker/k6/carga.js` y `.github/scripts/prueba-carga.sh` | sí |
-| SonarQube (`sonarqube-c`) | 015, 016 | 2 | componentes y despliegue | no | sí |
+| SonarQube (`sonarqube-c`) | 015, 016 | 2 | componentes y despliegue | sí (015 en local, 016 efímero en CI) | sí |
 | Prometheus (`prometheus-c`) | 015, 011 | 2 | componentes y despliegue | sí (015 y 011): en Compose y recogiendo `/metrics` de la app | sí |
 | Grafana (`grafana-c`) | 015, 011 | 2 | componentes y despliegue | sí (015 y 011): panel «Rendimiento de la aplicación» versionado; en CI, captura con su renderizador | sí |
 | Alertmanager (`alertmanager-c`) | 019 | 2 | componentes y despliegue | no | sí, si 019 está hecho |
