@@ -165,7 +165,7 @@ it('un contenido mal escrito vuelve al formulario con el error de la línea', fu
     expect(SolicitudCambio::query()->count())->toBe(0);
 });
 
-it('rechazar sin motivo desde la pantalla da error (escenario 2)', function () {
+it('desde la pantalla, rechazar exige motivo y con él la solicitud queda rechazada (escenario 2)', function () {
     [$proyecto, $gerente, $aprobador] = proyectoConPresupuesto();
     $solicitud = app(ControlDeCambios::class)->proponer($gerente, $proyecto, propuestaDeCosto());
     actingAs($aprobador);
@@ -173,8 +173,14 @@ it('rechazar sin motivo desde la pantalla da error (escenario 2)', function () {
     from(route('proyectos.seguimiento', $proyecto))
         ->post(route('proyectos.cambios.rechazar', [$proyecto, $solicitud]), ['motivo' => ''])
         ->assertSessionHasErrors(['motivo']);
-
     expect($solicitud->fresh()?->estado)->toBe(EstadoSolicitudCambio::Propuesta);
+
+    post(route('proyectos.cambios.rechazar', [$proyecto, $solicitud]), ['motivo' => '  Fuera del alcance acordado.  '])
+        ->assertRedirect(route('proyectos.seguimiento', $proyecto))->assertSessionHas('exito');
+    expect($solicitud->fresh()?->only(['estado', 'motivo_rechazo']))
+        ->toBe(['estado' => EstadoSolicitudCambio::Rechazada, 'motivo_rechazo' => 'Fuera del alcance acordado.']);
+
+    get(route('proyectos.seguimiento', $proyecto))->assertSeeText('Motivo: Fuera del alcance acordado.');
 });
 
 it('el gerente no aprueba su propia solicitud aunque sea Aprobador, y el Miembro no propone ni decide (escenarios 4 y 5)', function () {
