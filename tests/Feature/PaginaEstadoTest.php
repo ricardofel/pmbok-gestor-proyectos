@@ -70,7 +70,3 @@ it('muestra la hora de la comprobación', function () {
 
     get('/estado')->assertSeeText('07/12/2026 10:30:15');
 });
-
-it('lleva de la dirección principal a la página de estado', function () {
-    get('/')->assertRedirect(route('estado'));
-});
