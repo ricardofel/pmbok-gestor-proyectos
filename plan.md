@@ -917,7 +917,7 @@ Para explicar con honestidad al profesor qué está hecho. **Diseñado** indica 
 | Generador de PDF (`generador-pdf`) | 010 | 2 | componentes y despliegue | no | no |
 | Generador de Excel (`generador-excel`) | 010 (Nivel 3) | 3 | componentes y despliegue | no | no |
 | Exportador de métricas (`exportador-metricas`) | 011 | 2 | componentes y despliegue | no | sí |
-| Modelos (`modelos`) | 001 | 1 | componentes y despliegue | `Usuario`, `Membresia` y `RegistroAuditoria` (002); `Proyecto` con sus fases embebidas y `PlantillaFase` (003); los demás llegan con cada spec | sí |
+| Modelos (`modelos`) | 001 | 1 | componentes y despliegue | `Usuario`, `Membresia` y `RegistroAuditoria` (002); `Proyecto` con sus fases embebidas y `PlantillaFase` (003); las clases de Inicio a Cierre con sus colecciones, índices y fábricas, y el acta, los interesados, el plan y el informe final embebidos en `Proyecto` (020) | sí |
 | MongoDB (`mongodb`) | 001 | 1 | componentes y despliegue | sí (001): MongoDB 8.0 en Compose, conexión por defecto y base de pruebas | sí |
 | GitHub Actions (`gha`) | 016 | 2 | componentes y despliegue | no | sí |
 | Análisis estático (`analisis-estatico`) | 016 | 2 | componentes y despliegue | en local (001); en CI, no (016) | sí |
