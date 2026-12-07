@@ -1,0 +1,15 @@
+# Fuente de datos de Grafana aprovisionada desde el repositorio (spec 015, research R6).
+# Los paneles se refieren a ella por su uid: prometheus.
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    uid: prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    editable: false
+    jsonData:
+      httpMethod: POST
+      timeInterval: 15s

@@ -26,7 +26,7 @@ docker compose up -d
 La primera vez descarga las imágenes, construye la de la aplicación e instala las dependencias (unos minutos). Al arrancar, el contenedor `app` crea `.env` a partir de `.env.example`, instala las dependencias de Composer si faltan y genera la clave de la aplicación. Las siguientes veces arranca en segundos y no necesita internet.
 
 ```bash
-docker compose ps        # app y mongodb deben aparecer como healthy
+docker compose ps        # todos los servicios deben aparecer como healthy (ver «Infraestructura»)
 docker compose logs app  # qué hizo al arrancar
 ```
 
@@ -65,11 +65,37 @@ docker compose exec app vendor/bin/pest --coverage   # pruebas con cobertura (PC
 
 Las pruebas usan la base de datos `pmbok_test`, distinta de la de desarrollo (`pmbok`), así que no borran tus datos. Según la constitución del proyecto (`.specify/memory/constitution.md`), las pruebas se escriben antes que el código.
 
+## Infraestructura
+
+El mismo `docker compose up -d` levanta, junto a la aplicación y MongoDB, los servicios de calidad y observabilidad de la arquitectura (spec 015). Todos se abren solo desde este equipo:
+
+| Servicio | Dirección | Credenciales iniciales | Para qué |
+|---|---|---|---|
+| SonarQube | <http://localhost:9000> | `admin` / `admin` (pide cambiarla al entrar) | Análisis de calidad y Quality Gate, la misma edición Community que en el CI |
+| Grafana | <http://localhost:3000> | `admin` / `admin` | Paneles; ya trae Prometheus como fuente de datos y la carpeta «PMBOK» |
+| Prometheus | <http://localhost:9090> | — | Métricas; en **Status → Targets** el objetivo `app` sale en rojo hasta que la app exponga `/metrics` (spec 011) |
+| Mailpit | <http://localhost:8025> (SMTP en el 1025) | — | Recibe todo el correo de la app y, más adelante, las alertas; nada sale a internet |
+
+```bash
+docker compose up -d --wait   # espera a que los 6 servicios estén sanos
+docker compose ps             # todos deben decir (healthy)
+```
+
+- **SonarQube tarda de 1 a 3 minutos** en pasar a `healthy`; mientras, `docker compose ps` lo muestra `(health: starting)`.
+- **Memoria:** dale a Docker al menos **6 GB** (Docker Desktop → Settings → Resources, o `memory=6GB` en `%UserProfile%\.wslconfig` con WSL2). Con menos, SonarQube se reinicia en bucle.
+- **`vm.max_map_count` (Windows con WSL2 y Linux):** el Elasticsearch de SonarQube pide 524288 y Docker Desktop trae 262144. En local no hace falta tocar nada: el Compose desactiva esa comprobación (`SONAR_ES_BOOTSTRAP_CHECKS_DISABLE`). Si prefieres subir el límite de verdad:
+  - Windows: `wsl -d docker-desktop -u root sysctl -w vm.max_map_count=524288` (se pierde al reiniciar WSL); para que dure, añade `kernelCommandLine = sysctl.vm.max_map_count=524288` en la sección `[wsl2]` de `%UserProfile%\.wslconfig` y ejecuta `wsl --shutdown`.
+  - Linux: `sudo sysctl -w vm.max_map_count=524288` y la línea `vm.max_map_count=524288` en `/etc/sysctl.conf`.
+- **Sin internet:** descarga todo una vez con conexión (`docker compose pull --ignore-buildable` y `docker compose build`); después el entorno arranca sin red. Grafana no instala complementos ni busca actualizaciones al arrancar.
+- **Configuración versionada:** objetivos de Prometheus en `docker/prometheus/prometheus.yml` (para releerlo sin reiniciar: `curl -X POST http://localhost:9090/-/reload`); fuente de datos y carpeta de Grafana en `docker/grafana/provisioning/`; los paneles versionados van como JSON en `docker/grafana/dashboards/` y aparecen solos en la carpeta «PMBOK». Lo que cambies a mano en esa fuente de datos se pierde: manda el repositorio.
+- **Estado:** SonarQube, Grafana, Prometheus y Mailpit guardan sus datos en volúmenes de Docker; `docker compose down` los conserva y `docker compose down -v` los borra.
+- **Correo de la app:** `.env.example` apunta el correo a Mailpit (`MAIL_MAILER=smtp`, `MAIL_HOST=mailpit`, `MAIL_PORT=1025`). Si tu `.env` es anterior a la spec 015, copia esas líneas de `.env.example`.
+
 ## Detener
 
 ```bash
-docker compose down      # detiene los servicios; los datos de MongoDB se conservan
-docker compose down -v   # además borra los datos de MongoDB y las dependencias instaladas
+docker compose down      # detiene los servicios; los datos (MongoDB, SonarQube, Grafana…) se conservan
+docker compose down -v   # además borra todos los datos y las dependencias instaladas
 ```
 
 ## Configuración
@@ -80,6 +106,9 @@ docker compose down -v   # además borra los datos de MongoDB y las dependencias
 |---|---|---|
 | `APP_PORT` | `8000` | Puerto del equipo donde se abre la aplicación (solo desde este equipo, `127.0.0.1`). Cámbialo si está ocupado (el arranque falla con «port is already allocated» o «ports are not available») y vuelve a ejecutar `docker compose up -d`. |
 | `MONGODB_PORT` | `27017` | Puerto del equipo, también solo local, para conectar herramientas como MongoDB Compass. |
+| `SONARQUBE_PORT`, `GRAFANA_PORT`, `PROMETHEUS_PORT` | `9000`, `3000`, `9090` | Puertos del equipo de SonarQube, Grafana y Prometheus (solo locales). Dentro del entorno siguen siendo los de siempre. |
+| `MAILPIT_WEB_PORT`, `MAILPIT_SMTP_PORT` | `8025`, `1025` | Bandeja web y SMTP de Mailpit en el equipo. La app siempre envía a `mailpit:1025`. |
+| `GRAFANA_ADMIN_USER`, `GRAFANA_ADMIN_PASSWORD` | `admin` | Credenciales iniciales de Grafana; solo cuentan en el primer arranque (luego viven en su volumen). |
 | `USER_ID`, `GROUP_ID` | `1000` | Solo en Linux: tu UID y GID (`id -u`, `id -g`) si no son 1000. Si no coinciden, el contenedor `app` se detiene con un mensaje que lo explica. |
 
 **Linux con un UID distinto de 1000:** antes del primer arranque, `cp .env.example .env`, descomenta `USER_ID` y `GROUP_ID` con tus valores y arranca con `docker compose up -d --build`.
