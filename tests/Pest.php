@@ -11,8 +11,11 @@
 |
 */
 
+use App\Enums\Fase;
+use App\Models\PlantillaFase;
 use App\Models\Usuario;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 use function Pest\Laravel\actingAs;
@@ -36,6 +39,22 @@ function iniciarComoSuperadmin(array $atributos = []): Usuario
     actingAs($superadmin);
 
     return $superadmin;
+}
+
+/**
+ * Configura los entregables obligatorios de una fase (spec 003), como haría el Superadmin.
+ *
+ * @param  list<string>  $nombres
+ */
+function plantillaDeFase(Fase $fase, array $nombres): void
+{
+    PlantillaFase::query()->updateOrCreate(['fase' => $fase->value], [
+        'entregables' => array_map(fn (string $nombre): array => [
+            'clave' => Str::slug($nombre),
+            'nombre' => $nombre,
+            'dominios' => ['planificacion'],
+        ], $nombres),
+    ]);
 }
 
 /**

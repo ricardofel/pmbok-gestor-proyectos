@@ -10,7 +10,8 @@ Proyecto académico (UTPL, Arquitectura de Software): gestor de proyectos de sof
 - **Hecho (spec 000):** Spec Kit 1.4.8 inicializado para Claude Code y la constitución ratificada en `.specify/memory/constitution.md`.
 - **Hecho (spec 001):** la base de la aplicación: Laravel 13 (PHP 8.4, PHP-FPM con Nginx) y MongoDB 8.0 en Docker Compose, la página de estado (`/estado`) y Pint, Larastan y Pest en el contenedor. Cómo arrancar y los comandos: `README.md`.
 - **Hecho (spec 002):** usuarios, roles y auditoría: sesión con límite de intentos, recuperación de contraseña, gestión de usuarios por el Superadmin, `ProyectoPolicy` con la matriz de ADR-003 (las specs siguientes autorizan con `update` y `aprobar`), `Auditoria::registrar` para la bitácora y el comando `usuarios:crear-superadmin`.
-- **Pendiente:** el resto de specs (fases, indicadores…). El reparto y el orden están en `plan.md`. Actualiza este archivo cuando cambie algo de lo de abajo.
+- **Hecho (spec 003):** portafolio con filtros, equipo del proyecto (Aprobadores y Miembros) y motor de fases: `App\Services\Fases` propone, aprueba y rechaza el avance, y las specs de fase marcan sus entregables obligatorios con `marcarEntregable($autor, $proyecto, 'clave', true)`. Las fases van embebidas en `proyectos.fases` y los entregables por defecto de cada fase están en `plantillas_fase` (contrato en `specs/003-portafolio-y-fases/contracts/`).
+- **Pendiente:** el resto de specs (fases concretas, indicadores…). El reparto y el orden están en `plan.md`. Actualiza este archivo cuando cambie algo de lo de abajo.
 
 ## Comandos
 

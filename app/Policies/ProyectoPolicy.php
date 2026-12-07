@@ -15,6 +15,30 @@ use App\Models\Usuario;
  */
 final class ProyectoPolicy
 {
+    /**
+     * Cualquiera con sesión abre el portafolio; el listado solo trae lo que puede ver.
+     */
+    public function viewAny(Usuario $usuario): bool
+    {
+        return true;
+    }
+
+    /**
+     * Registrar proyectos y asignar su gerente es del Superadmin (CU-07, CU-08).
+     */
+    public function create(Usuario $usuario): bool
+    {
+        return $usuario->esSuperadmin();
+    }
+
+    /**
+     * Cambiar el nombre o el gerente: el Superadmin, si el proyecto no está archivado.
+     */
+    public function administrar(Usuario $usuario, Proyecto $proyecto): bool
+    {
+        return $usuario->esSuperadmin() && ! $proyecto->estaArchivado();
+    }
+
     public function view(Usuario $usuario, Proyecto $proyecto): bool
     {
         return $usuario->esSuperadmin()
@@ -24,7 +48,9 @@ final class ProyectoPolicy
 
     public function update(Usuario $usuario, Proyecto $proyecto): bool
     {
-        return ! $usuario->esSuperadmin() && $proyecto->esGerente($usuario);
+        return ! $usuario->esSuperadmin()
+            && $proyecto->esGerente($usuario)
+            && ! $proyecto->estaArchivado();
     }
 
     /**
