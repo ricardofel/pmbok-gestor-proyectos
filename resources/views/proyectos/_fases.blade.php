@@ -59,7 +59,9 @@
                             <x-insignia :tipo="$entregable['completado'] ? 'exito' : 'aviso'">{{ $entregable['completado'] ? 'completado' : 'pendiente' }}</x-insignia>
                         </span>
 
-                        @if ($enCurso)
+                        @if (in_array($entregable['clave'], \App\Services\Fases::ENTREGABLES_AUTOMATICOS, true))
+                            <span class="text-sm text-neutro-600">Se completa desde la pantalla de la fase.</span>
+                        @elseif ($enCurso)
                             @can('update', $proyecto)
                                 <form method="POST" action="{{ route('proyectos.entregables.marcar', [$proyecto, $entregable['clave']]) }}">
                                     @csrf

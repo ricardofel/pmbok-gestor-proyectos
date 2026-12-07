@@ -908,7 +908,7 @@ El repositorio es público, y con el plan gratuito de GitHub la protección de r
 
 ## 10. Estado de implementación
 
-Para explicar con honestidad al profesor qué está hecho. **Diseñado** indica dónde está en `docs/`; **Implementado** se actualiza en cada PR (sección 8); **En la demo** indica si sale en el guion de la sección 11. Con la spec 001 está la base: Laravel 13 y MongoDB en Docker Compose, la página de estado y las herramientas de calidad en local. Con la spec 002, el acceso: sesión, recuperación de contraseña, gestión de usuarios, aislamiento por proyecto (Policies) y bitácora de auditoría. Con la spec 003, el portafolio, el equipo de cada proyecto y el motor de fases con aprobación. Con la spec 005, el CMI básico de proyecto y de portafolio. Con la spec 011, la observabilidad: métricas de la app en Prometheus, el panel de rendimiento en Grafana y, en cada PR, una prueba de carga cuyas cifras salen en el comentario.
+Para explicar con honestidad al profesor qué está hecho. **Diseñado** indica dónde está en `docs/`; **Implementado** se actualiza en cada PR (sección 8); **En la demo** indica si sale en el guion de la sección 11. Con la spec 001 está la base: Laravel 13 y MongoDB en Docker Compose, la página de estado y las herramientas de calidad en local. Con la spec 002, el acceso: sesión, recuperación de contraseña, gestión de usuarios, aislamiento por proyecto (Policies) y bitácora de auditoría. Con la spec 003, el portafolio, el equipo de cada proyecto y el motor de fases con aprobación. Con la spec 005, el CMI básico de proyecto y de portafolio. Con la spec 011, la observabilidad: métricas de la app en Prometheus, el panel de rendimiento en Grafana y, en cada PR, una prueba de carga cuyas cifras salen en el comentario. Con la spec 007, que en el recorte absorbe la 008, la Ejecución y el Seguimiento y control: tareas en un Kanban con horas y costos, entregables con la conformidad del cliente, incidentes, valor ganado con cortes diarios, solicitudes de cambio que versionan las líneas base y el seguimiento de los riesgos.
 
 **Casos de uso**
 
@@ -927,22 +927,22 @@ Para explicar con honestidad al profesor qué está hecho. **Diseñado** indica 
 | CU-10 Proponer avance de fase | 003 | 1 | casos de uso y secuencia BCE | sí (003) | sí |
 | CU-11 Verificar entregables obligatorios | 003 | 1 | casos de uso | sí (003); el gerente los marca a mano hasta que 004 a 009 los conecten | sí |
 | CU-12 Aprobar avance de fase | 003 | 1 | casos de uso | sí (003) | sí |
-| CU-13 Elaborar acta de constitución | 004 | 1 | casos de uso y secuencia BCE | no | sí |
-| CU-14 Registrar interesados | 004 | 1 | casos de uso | no | sí |
-| CU-15 Aprobar acta de constitución | 004 | 1 | casos de uso | no | sí |
-| CU-16 Elaborar plan del proyecto | 006 | 1 | casos de uso | no | sí (datos precargados) |
-| CU-17 Gestionar riesgos | 006 | 1 | casos de uso | no | sí |
-| CU-41 Proponer líneas base | 006 | 1 | casos de uso | no | sí |
-| CU-18 Aprobar líneas base | 006 | 1 | casos de uso | no | sí |
-| CU-19 Gestionar tareas | 007 | 1 | casos de uso | no | sí |
-| CU-40 Actualizar mis tareas | 007 | 1 | casos de uso | no | no |
-| CU-20 Registrar horas y costos reales | 007 | 1 | casos de uso | no | sí |
-| CU-21 Registrar incidentes | 007 | 1 | casos de uso | no | no |
-| CU-22 Presentar entregable | 007 | 1 | casos de uso | no | sí |
-| CU-23 Registrar conformidad del cliente | 007 | 1 | casos de uso | no | sí |
-| CU-24 Calcular valor ganado | 008 | 1 | casos de uso y secuencia BCE | no | sí |
-| CU-25 Proponer solicitud de cambio | 008 | 1 | casos de uso | no | sí |
-| CU-26 Aprobar solicitud de cambio | 008 | 1 | casos de uso y secuencia BCE | no | sí |
+| CU-13 Elaborar acta de constitución | 004 | 1 | casos de uso y secuencia BCE | sí (004) | sí |
+| CU-14 Registrar interesados | 004 | 1 | casos de uso | sí (004) | sí |
+| CU-15 Aprobar acta de constitución | 004 | 1 | casos de uso | sí (004) | sí |
+| CU-16 Elaborar plan del proyecto | 006 | 1 | casos de uso | sí (004): enfoque, comunicaciones, criterios, RACI, EDT, cronograma y presupuesto; no | sí |
+| CU-17 Gestionar riesgos | 006 | 1 | casos de uso | sí (004) | sí |
+| CU-41 Proponer líneas base | 006 | 1 | casos de uso | sí (004) | sí |
+| CU-18 Aprobar líneas base | 006 | 1 | casos de uso | sí (004) | sí |
+| CU-19 Gestionar tareas | 007 | 1 | casos de uso | sí (007): Kanban de tres columnas con responsable, fechas y avance | sí |
+| CU-40 Actualizar mis tareas | 007 | 1 | casos de uso | no: en el recorte solo el gerente mueve las tareas; el equipo las ve | no |
+| CU-20 Registrar horas y costos reales | 007 | 1 | casos de uso | sí (007) | sí |
+| CU-21 Registrar incidentes | 007 | 1 | casos de uso | sí (007) | no |
+| CU-22 Presentar entregable | 007 | 1 | casos de uso | sí (007) | sí |
+| CU-23 Registrar conformidad del cliente | 007 | 1 | casos de uso | sí (007): aceptación o rechazo con motivo y evidencia | sí |
+| CU-24 Calcular valor ganado | 008 | 1 | casos de uso y secuencia BCE | sí (007): un corte al día con PV, EV, AC, índices y semáforo de CPI y SPI | sí |
+| CU-25 Proponer solicitud de cambio | 008 | 1 | casos de uso | sí (007) | sí |
+| CU-26 Aprobar solicitud de cambio | 008 | 1 | casos de uso y secuencia BCE | sí (007): al aprobar nace la versión siguiente de la línea base | sí |
 | CU-27 Registrar lecciones aprendidas | 008 | 1 | casos de uso | no | no |
 | CU-28 Cerrar proyecto | 009 | 1 | casos de uso y secuencia BCE | sí (009) | sí |
 | CU-29 Generar informe final | 009 | 1 | casos de uso | sí (009) | sí |
@@ -950,7 +950,7 @@ Para explicar con honestidad al profesor qué está hecho. **Diseñado** indica 
 | CU-31 Consultar CMI de portafolio | 005, 010 | 1 | casos de uso | parcial (005): por fase, por gerente, por salud y alertas; ranking y presupuesto son de la 010 | sí |
 | CU-32 Exportar cuadro de mando | 010 | 2 | casos de uso | no | no |
 | CU-33 Verificar Pull Request | 016, 011 | 2 | casos de uso y secuencia BCE | sí (016 y 011): cada PR pasa la cadena de calidad y la medición de rendimiento | sí |
-| CU-34 Evaluar Quality Gate | 016 | 2 | casos de uso | no | sí |
+| CU-34 Evaluar Quality Gate | 016 | 2 | casos de uso | sí (016): SonarQube efímero en CI con Quality Gate bloqueante | sí |
 | CU-35 Medir rendimiento en entorno efímero | 011 | 2 | casos de uso | sí (011): entorno temporal `pmbok-ci`, carga con k6 y métricas desde Prometheus | sí |
 | CU-36 Publicar comentario de resultados | 016, 011 | 2 | casos de uso | sí (016 y 011): un solo comentario con la calidad, las 4 métricas de rendimiento y la captura del panel | sí |
 | CU-37 Desplegar a producción | 014 | 3 | casos de uso | no | no |
@@ -960,18 +960,18 @@ Para explicar con honestidad al profesor qué está hecho. **Diseñado** indica 
 
 | Componente | Spec | Nivel | Diseñado | Implementado | En la demo |
 |---|---|---|---|---|---|
-| Vistas Blade (`vistas-blade`) | 017, 018 | 1 | componentes y despliegue | base visual común (017): layout, tema, navegación, componentes y pantallas de acceso, usuarios, bitácora, proyectos, fases y CMI; faltan pantallas de fases (018) | sí |
+| Vistas Blade (`vistas-blade`) | 017, 018 | 1 | componentes y despliegue | base visual común (017): layout, tema, navegación, componentes y pantallas de acceso, usuarios, bitácora, proyectos, fases y CMI; pantallas de Ejecución y de Seguimiento y control (007); faltan las de Inicio, Planificación y Cierre | sí |
 | Gráficas del CMI (`graficas-cmi`) | 005 | 1 | componentes y despliegue | parcial (005): barras en HTML y CSS con la cifra en texto; Chart.js cuando la 017 traiga Vite | sí |
-| Tablero Kanban (`tablero-kanban`) | 007 | 1 | componentes y despliegue | no | sí |
+| Tablero Kanban (`tablero-kanban`) | 007 | 1 | componentes y despliegue | sí (007): tres columnas en Blade, sin JavaScript | sí |
 | Diagrama de Gantt (`diagrama-gantt`) | 006 (Nivel 3) | 3 | componentes y despliegue | no | no |
-| Controladores (`controladores`) | 001 | 1 | componentes y despliegue | `EstadoController` (001); sesión, contraseña, inicio, usuarios, bitácora y ficha mínima de proyecto (002) | sí |
-| Form Requests (`form-requests`) | 002 | 1 | componentes y despliegue | sí (002): acceso, usuarios y filtros de la bitácora | sí |
+| Controladores (`controladores`) | 001 | 1 | componentes y despliegue | `EstadoController` (001); sesión, contraseña, inicio, usuarios, bitácora y ficha mínima de proyecto (002); Ejecución, Seguimiento, tareas, cortes, cambios, entregables, incidentes y riesgos (007) | sí |
+| Form Requests (`form-requests`) | 002 | 1 | componentes y despliegue | sí (002 y 007): acceso, usuarios, filtros de la bitácora y los formularios de la Ejecución y del Seguimiento | sí |
 | Autenticación (`autenticacion`) | 002 | 1 | componentes y despliegue | sí (002): sesión con límite de intentos, recuperación de contraseña y comando del primer Superadmin | sí |
 | Policies y Gates (`policies`) | 002 | 1 | componentes y despliegue | sí (002): `ProyectoPolicy` (matriz de ADR-003), `UsuarioPolicy` y `RegistroAuditoriaPolicy` | sí |
 | Servicio de fases (`svc-fases`) | 003 | 1 | componentes y despliegue | sí (003): `App\Services\Fases` (proponer, aprobar, rechazar, marcar entregables) | sí |
-| Servicio de EVM (`svc-evm`) | 008 | 1 | componentes y despliegue | no | sí |
+| Servicio de EVM (`svc-evm`) | 008 | 1 | componentes y despliegue | sí (007): `App\Services\ValorGanado` con umbrales en `config/indicadores.php` | sí |
 | Servicio de indicadores (`svc-indicadores`) | 005 | 1 | componentes y despliegue | sí (005): `App\Services\Indicadores` con umbrales en `config/indicadores.php` | sí |
-| Servicio de líneas base y cambios (`svc-lineas-base`) | 006 | 1 | componentes y despliegue | no | sí |
+| Servicio de líneas base y cambios (`svc-lineas-base`) | 006 | 1 | componentes y despliegue | sí (004 y 007): líneas base iniciales en `PlanificacionDelProyecto` (004); solicitudes de cambio y versiones en `ControlDeCambios` (007) | sí |
 | Servicio de auditoría (`svc-auditoria`) | 002 | 1 | componentes y despliegue | sí (002): `Auditoria::registrar` y `consultar` | sí |
 | Servicio de exportación (`svc-exportacion`) | 010 | 2 | componentes y despliegue | no | no |
 | Generador de PDF (`generador-pdf`) | 010 | 2 | componentes y despliegue | no | no |
@@ -979,11 +979,11 @@ Para explicar con honestidad al profesor qué está hecho. **Diseñado** indica 
 | Exportador de métricas (`exportador-metricas`) | 011 | 2 | componentes y despliegue | sí (011): `App\Services\Metricas` y `GET /metrics`, solo para la red interna | sí |
 | Modelos (`modelos`) | 001 | 1 | componentes y despliegue | `Usuario`, `Membresia` y `RegistroAuditoria` (002); `Proyecto` con sus fases embebidas y `PlantillaFase` (003); las clases de Inicio a Cierre con sus colecciones, índices y fábricas, y el acta, los interesados, el plan y el informe final embebidos en `Proyecto` (020) | sí |
 | MongoDB (`mongodb`) | 001 | 1 | componentes y despliegue | sí (001): MongoDB 8.0 en Compose, conexión por defecto y base de pruebas | sí |
-| GitHub Actions (`gha`) | 016 | 2 | componentes y despliegue | no | sí |
-| Análisis estático (`analisis-estatico`) | 016 | 2 | componentes y despliegue | en local (001); en CI, no (016) | sí |
-| Pruebas automatizadas (`pruebas`) | 016 | 2 | componentes y despliegue | en local (001); en CI, no (016) | sí |
+| GitHub Actions (`gha`) | 016 | 2 | componentes y despliegue | sí (016 y 011): `.github/workflows/ci.yml` | sí |
+| Análisis estático (`analisis-estatico`) | 016 | 2 | componentes y despliegue | sí (001 en local, 016 en CI): Pint y Larastan | sí |
+| Pruebas automatizadas (`pruebas`) | 016 | 2 | componentes y despliegue | sí (001 en local, 016 en CI): Pest con PCOV | sí |
 | Prueba de carga (`prueba-carga`) | 011 | 2 | componentes y despliegue | sí (011): k6 con `docker/k6/carga.js` y `.github/scripts/prueba-carga.sh` | sí |
-| SonarQube (`sonarqube-c`) | 015, 016 | 2 | componentes y despliegue | no | sí |
+| SonarQube (`sonarqube-c`) | 015, 016 | 2 | componentes y despliegue | sí (015 en local, 016 efímero en CI) | sí |
 | Prometheus (`prometheus-c`) | 015, 011 | 2 | componentes y despliegue | sí (015 y 011): en Compose y recogiendo `/metrics` de la app | sí |
 | Grafana (`grafana-c`) | 015, 011 | 2 | componentes y despliegue | sí (015 y 011): panel «Rendimiento de la aplicación» versionado; en CI, captura con su renderizador | sí |
 | Alertmanager (`alertmanager-c`) | 019 | 2 | componentes y despliegue | no | sí, si 019 está hecho |

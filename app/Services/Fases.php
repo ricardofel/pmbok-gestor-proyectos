@@ -24,6 +24,18 @@ use Illuminate\Validation\ValidationException;
  */
 final class Fases
 {
+    /**
+     * Entregables obligatorios que marcan solas las pantallas de cada fase (specs 004, 007 y
+     * 009): el gerente no los marca a mano, para que no se salten sus reglas.
+     */
+    public const ENTREGABLES_AUTOMATICOS = [
+        'acta-de-constitucion', 'registro-de-interesados',
+        'plan-del-proyecto', 'matriz-raci', 'registro-de-riesgos', 'lineas-base-aprobadas',
+        'registro-de-horas-y-costos', 'entregables-presentados-al-cliente',
+        'corte-de-valor-ganado', 'solicitudes-de-cambio-resueltas',
+        'conformidad-del-cliente', 'lecciones-aprendidas', 'informe-final',
+    ];
+
     private const CAMBIO_SIMULTANEO = 'El proyecto ha cambiado mientras tanto. Recarga la página y vuelve a intentarlo.';
 
     public function __construct(
@@ -86,6 +98,24 @@ final class Fases
             ['fase' => $proyecto->fase_actual->value, 'entregable' => $entregable['nombre'], 'completado' => $completado],
             $autor,
         );
+    }
+
+    /**
+     * Marca o desmarca un entregable obligatorio solo si el proyecto está en curso en la
+     * fase esperada y la plantilla conserva esa clave (útil cuando el Superadmin editó la plantilla).
+     */
+    public function sincronizarEntregable(?Usuario $autor, Proyecto $proyecto, Fase $faseEsperada, string $clave, bool $completado): void
+    {
+        if ($proyecto->estado !== EstadoProyecto::EnCurso || $proyecto->fase_actual !== $faseEsperada) {
+            return;
+        }
+
+        $claves = array_column($proyecto->faseEnCurso()['entregables'], 'clave');
+        if (! in_array($clave, $claves, true)) {
+            return;
+        }
+
+        $this->marcarEntregable($autor, $proyecto, $clave, $completado);
     }
 
     /**

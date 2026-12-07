@@ -11,6 +11,7 @@ use App\Http\Requests\Cierre\GuardarLeccionRequest;
 use App\Http\Requests\Proyectos\DecidirAvanceRequest;
 use App\Http\Requests\Proyectos\ProponerAvanceRequest;
 use App\Models\LeccionAprendida;
+use App\Models\Membresia;
 use App\Models\Proyecto;
 use App\Models\Usuario;
 use App\Services\CierreDelProyecto;
@@ -25,14 +26,19 @@ final class CierreDelProyectoController extends Controller
 {
     public function __construct(private readonly CierreDelProyecto $cierre) {}
 
-    public function show(Proyecto $proyecto): View
+    public function show(Proyecto $proyecto, #[CurrentUser] Usuario $usuario): View
     {
         $precondiciones = $this->cierre->verificarPrecondiciones($proyecto);
         $resumen = $this->cierre->resumenFrenteALineaBase($proyecto);
         $lecciones = $proyecto->lecciones()->orderByDesc('fecha')->get();
+        // Solo las lecciones de los proyectos que la persona puede ver (aislamiento, ADR-003).
+        $visibles = Proyecto::query()->where('gerente_id', $usuario->id)->pluck('id')
+            ->merge(Membresia::query()->where('usuario_id', $usuario->id)->pluck('proyecto_id'))
+            ->all();
         $otrasLecciones = LeccionAprendida::query()
             ->with('proyecto')
             ->where('proyecto_id', '!=', $proyecto->id)
+            ->when(! $usuario->esSuperadmin(), fn ($consulta) => $consulta->whereIn('proyecto_id', $visibles))
             ->orderByDesc('fecha')
             ->limit(10)
             ->get();

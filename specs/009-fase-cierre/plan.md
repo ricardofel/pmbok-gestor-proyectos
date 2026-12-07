@@ -12,7 +12,7 @@
 
 ## Artefactos
 
-- **Servicio:** `app/Services/CierreDelProyecto.php` (`resumenDeCierre`, `verificarPrecondiciones`, `confirmarConformidad`, `registrarLeccion`, `quitarLeccion`, `guardarInformeFinal`, `proponerCierre`, `aprobarCierre`).
+- **Servicio:** `app/Services/CierreDelProyecto.php` (`resumenFrenteALineaBase`, `verificarPrecondiciones`, `confirmarConformidad`, `registrarLeccion`, `quitarLeccion`, `guardarInformeFinal`, `proponerCierre`, `aprobarCierre`).
 - **Form Requests:** `app/Http/Requests/Cierre/` (`GuardarLeccionRequest`, `GuardarInformeFinalRequest`).
 - **Controlador y rutas:** `app/Http/Controllers/CierreDelProyectoController.php` y rutas `/proyectos/{proyecto}/cierre*` en `routes/web.php`.
 - **Vista:** `resources/views/proyectos/cierre.blade.php` y enlace desde `resources/views/proyectos/show.blade.php`.

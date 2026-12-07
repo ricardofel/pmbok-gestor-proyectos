@@ -23,6 +23,10 @@ final class AvanceDeFaseController extends Controller
 
     public function marcar(MarcarEntregableRequest $peticion, Proyecto $proyecto, string $clave, #[CurrentUser] Usuario $gerente): RedirectResponse
     {
+        if (in_array($clave, Fases::ENTREGABLES_AUTOMATICOS, true)) {
+            return to_route('proyectos.show', $proyecto)->with('error', 'Este entregable se completa solo desde la pantalla de su fase.');
+        }
+
         $completado = $peticion->boolean('completado');
         $this->fases->marcarEntregable($gerente, $proyecto, $clave, $completado);
 

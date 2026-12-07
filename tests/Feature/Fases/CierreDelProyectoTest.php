@@ -110,10 +110,12 @@ it('confirma conformidad, registra y quita lecciones aprendidas y muestra leccio
     [$proyecto, $gerente] = crearProyectoEnCierre();
     Entregable::factory()->for($proyecto)->estado(EstadoEntregable::Aceptado)->create(['nombre' => 'Entrega 1']);
 
-    $otroProyecto = Proyecto::factory()->enFase(Fase::Cierre)->create(['nombre' => 'Proyecto Anterior']);
+    // Otro proyecto del mismo gerente: sus lecciones se ven; las de un proyecto ajeno, no.
+    $otroProyecto = Proyecto::factory()->enFase(Fase::Cierre)->create(['nombre' => 'Proyecto Anterior', 'gerente_id' => $gerente->id]);
     $otraLeccion = LeccionAprendida::factory()->for($otroProyecto)->create([
         'descripcion' => 'Definir criterios de aceptación desde el inicio.',
     ]);
+    LeccionAprendida::factory()->for(Proyecto::factory()->create())->create(['descripcion' => 'Lección de un proyecto ajeno.']);
 
     actingAs($gerente);
     post(route('proyectos.cierre.conformidad', $proyecto))
@@ -135,7 +137,8 @@ it('confirma conformidad, registra y quita lecciones aprendidas y muestra leccio
     get(route('proyectos.cierre.show', $proyecto))
         ->assertOk()
         ->assertSeeText('Validar entregas parciales cada sprint con el cliente.')
-        ->assertSeeText('Definir criterios de aceptación desde el inicio.');
+        ->assertSeeText('Definir criterios de aceptación desde el inicio.')
+        ->assertDontSeeText('Lección de un proyecto ajeno.');
 
     // Una lección de otro proyecto en la URL da 404.
     delete(route('proyectos.cierre.lecciones.destroy', [$proyecto, $otraLeccion]))->assertNotFound();

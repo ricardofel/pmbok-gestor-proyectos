@@ -76,7 +76,10 @@
                         EV: ${{ number_format($corte->ev, 2) }} ·
                         AC: ${{ number_format($corte->ac, 2) }} ·
                         CPI: {{ $corte->cpi() !== null ? number_format($corte->cpi(), 2) : '—' }} ·
-                        SPI: {{ $corte->spi() !== null ? number_format($corte->spi(), 2) : '—' }}
+                        SPI: {{ $corte->spi() !== null ? number_format($corte->spi(), 2) : '—' }} ·
+                        BAC: ${{ number_format($corte->bac, 2) }} ·
+                        EAC: {{ $corte->eac() !== null ? '$'.number_format($corte->eac(), 2) : '—' }} ·
+                        VAC: {{ $corte->vac() !== null ? '$'.number_format($corte->vac(), 2) : '—' }}
                     @else
                         Sin cortes de valor ganado registrados
                     @endif
@@ -191,7 +194,10 @@
                     <form method="POST" action="{{ route('proyectos.cierre.aprobar', $proyecto) }}" novalidate>
                         @csrf
                         <x-campo nombre="comentario" id="cierre-comentario-aprobacion" etiqueta="Comentario de aprobación del cierre" tipo="textarea" rows="2" requerido />
-                        <x-boton tipo="submit">Aprobar cierre y archivar proyecto</x-boton>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <x-boton tipo="submit">Aprobar cierre y archivar proyecto</x-boton>
+                            <x-boton tipo="submit" variante="peligro" formaction="{{ route('proyectos.avance.rechazar', $proyecto) }}">Rechazar el cierre</x-boton>
+                        </div>
                     </form>
                 @endcan
             @endif
