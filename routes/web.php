@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\RecuperacionContrasenaController;
 use App\Http\Controllers\Auth\RestablecimientoContrasenaController;
 use App\Http\Controllers\Auth\SesionController;
 use App\Http\Controllers\AvanceDeFaseController;
+use App\Http\Controllers\CmiController;
 use App\Http\Controllers\EstadoController;
 use App\Http\Controllers\InicioController;
 use App\Http\Controllers\MembresiaController;
@@ -46,6 +47,7 @@ Route::middleware(['auth', 'activo'])->group(function (): void {
     Route::get('/proyectos/crear', [ProyectoController::class, 'create'])->name('proyectos.create')->can('create', Proyecto::class);
     Route::post('/proyectos', [ProyectoController::class, 'store'])->name('proyectos.store')->can('create', Proyecto::class);
     Route::get('/proyectos/{proyecto}', [ProyectoController::class, 'show'])->name('proyectos.show')->can('view', 'proyecto');
+    Route::get('/proyectos/{proyecto}/cmi', [CmiController::class, 'proyecto'])->name('proyectos.cmi')->can('verCmi', 'proyecto');
     Route::get('/proyectos/{proyecto}/editar', [ProyectoController::class, 'edit'])->name('proyectos.edit')->can('administrar', 'proyecto');
     Route::put('/proyectos/{proyecto}', [ProyectoController::class, 'update'])->name('proyectos.update')->can('administrar', 'proyecto');
 
@@ -61,6 +63,9 @@ Route::middleware(['auth', 'activo'])->group(function (): void {
     Route::delete('/proyectos/{proyecto}/miembros/{membresia}', [MembresiaController::class, 'destroy'])->name('proyectos.miembros.destroy')->can('update', 'proyecto');
 
     // Entregables obligatorios de cada fase: solo el Superadmin.
+    // Spec 005: cuadro de mando del portafolio (CU-31).
+    Route::get('/cmi', [CmiController::class, 'portafolio'])->name('cmi.portafolio')->can('ver-cmi-portafolio');
+
     Route::get('/configuracion/fases', [PlantillaFaseController::class, 'index'])->name('configuracion.fases')->can('configurar-fases');
     Route::post('/configuracion/fases/{fase}/entregables', [PlantillaFaseController::class, 'store'])->name('configuracion.fases.entregables.store')->can('configurar-fases');
     Route::delete('/configuracion/fases/{fase}/entregables/{clave}', [PlantillaFaseController::class, 'destroy'])->name('configuracion.fases.entregables.destroy')->can('configurar-fases');

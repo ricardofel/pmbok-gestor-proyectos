@@ -84,3 +84,34 @@ it('un proyecto archivado no lo gestiona ni lo administra nadie, pero se sigue v
         ->and(Gate::forUser($superadmin)->allows('administrar', $proyecto))->toBeFalse()
         ->and(Gate::forUser($superadmin)->allows('view', $proyecto))->toBeTrue();
 });
+
+/*
+ * Spec 005 (contrato rutas-y-permisos de la 005): CU-30 lo ven el gerente asignado y el
+ * Superadmin en lectura (DE-08, ESC-02); CU-31, solo el Superadmin.
+ */
+it('el CMI del proyecto lo ven el gerente asignado y el Superadmin; el del portafolio, solo el Superadmin', function (string $papel, bool $cmiDelProyecto, bool $cmiDelPortafolio) {
+    $proyecto = Proyecto::factory()->create();
+    $usuario = match ($papel) {
+        'superadmin' => Usuario::factory()->superadmin()->create(),
+        'gerente asignado' => $proyecto->gerente,
+        'aprobador' => Membresia::factory()->aprobador()->create(['proyecto_id' => $proyecto->id])->usuario,
+        'miembro' => Membresia::factory()->miembro()->create(['proyecto_id' => $proyecto->id])->usuario,
+        'otro gerente' => Proyecto::factory()->create()->gerente,
+        default => throw new LogicException("Papel desconocido: {$papel}"),
+    };
+
+    expect(Gate::forUser($usuario)->allows('verCmi', $proyecto))->toBe($cmiDelProyecto)
+        ->and(Gate::forUser($usuario)->allows('ver-cmi-portafolio'))->toBe($cmiDelPortafolio);
+})->with([
+    'Superadmin' => ['superadmin', true, true],
+    'gerente asignado' => ['gerente asignado', true, false],
+    'Aprobador' => ['aprobador', false, false],
+    'Miembro' => ['miembro', false, false],
+    'gerente de otro proyecto' => ['otro gerente', false, false],
+]);
+
+it('el gerente sigue viendo el CMI de su proyecto archivado', function () {
+    $proyecto = Proyecto::factory()->archivado()->create();
+
+    expect(Gate::forUser($proyecto->gerente)->allows('verCmi', $proyecto))->toBeTrue();
+});

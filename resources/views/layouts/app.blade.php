@@ -16,6 +16,9 @@
             <ul>
                 <li><a href="{{ route('inicio') }}" @if (request()->routeIs('inicio')) aria-current="page" @endif>Inicio</a></li>
                 <li><a href="{{ route('proyectos.index') }}" @if (request()->routeIs('proyectos.*')) aria-current="page" @endif>Proyectos</a></li>
+                @can('ver-cmi-portafolio')
+                    <li><a href="{{ route('cmi.portafolio') }}" @if (request()->routeIs('cmi.*')) aria-current="page" @endif>Cuadro de mando</a></li>
+                @endcan
                 @can('configurar-fases')
                     <li><a href="{{ route('configuracion.fases') }}" @if (request()->routeIs('configuracion.*')) aria-current="page" @endif>Fases</a></li>
                 @endcan

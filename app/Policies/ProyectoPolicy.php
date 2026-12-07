@@ -64,4 +64,13 @@ final class ProyectoPolicy
             && ! $proyecto->estaArchivado()
             && $proyecto->rolDe($usuario) === RolProyecto::Aprobador;
     }
+
+    /**
+     * CMI del proyecto (spec 005, CU-30): el gerente asignado y el Superadmin en
+     * lectura (DE-08), también con el proyecto archivado. ESC-02 deniega al resto.
+     */
+    public function verCmi(Usuario $usuario, Proyecto $proyecto): bool
+    {
+        return $usuario->esSuperadmin() || $proyecto->esGerente($usuario);
+    }
 }
