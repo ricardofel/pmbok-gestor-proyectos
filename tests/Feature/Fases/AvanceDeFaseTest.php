@@ -210,7 +210,7 @@ it('muestra las 5 fases, la actual y lo que falta para avanzar (FR-007)', functi
         ->assertOk()
         ->assertSeeInOrder(['Inicio', 'completada', 'Planificación', 'fase actual', 'Ejecución', 'por venir', 'Cierre', 'por venir'])
         ->assertSeeText('Para avanzar falta: Registro de riesgos.')
-        ->assertSeeText('Marcar como completado')
+        ->assertSeeText('Se completa desde la pantalla de la fase.')
         ->assertSeeText('Proponer el paso a Ejecución');
 });
 
@@ -232,15 +232,19 @@ it('recorre propuesta y aprobación por HTTP', function () {
 });
 
 it('marca un entregable por HTTP y muestra el error de propuesta con pendientes', function () {
-    [$proyecto, $gerente] = proyectoConAprobador(entregables: ['Acta de constitución' => false]);
+    [$proyecto, $gerente] = proyectoConAprobador(entregables: ['Documento propio' => false]);
     actingAs($gerente);
 
     post(route('proyectos.avance.proponer', $proyecto))
-        ->assertSessionHasErrors(['avance' => 'Faltan entregables obligatorios: Acta de constitución.']);
+        ->assertSessionHasErrors(['avance' => 'Faltan entregables obligatorios: Documento propio.']);
 
-    post(route('proyectos.entregables.marcar', [$proyecto, 'acta-de-constitucion']), ['completado' => '1'])
+    post(route('proyectos.entregables.marcar', [$proyecto, 'documento-propio']), ['completado' => '1'])
         ->assertSessionHas('aviso', 'Entregable marcado como completado.');
     expect($proyecto->fresh()?->entregablesPendientes())->toBe([]);
+
+    // Los que marcan las pantallas de cada fase no se marcan a mano.
+    post(route('proyectos.entregables.marcar', [$proyecto, 'acta-de-constitucion']), ['completado' => '1'])
+        ->assertSessionHas('error', 'Este entregable se completa solo desde la pantalla de su fase.');
 });
 
 it('niega con 403 proponer a quien no es el gerente y decidir a quien no es Aprobador (historia 2, escenario 7)', function (string $papel, string $ruta) {
