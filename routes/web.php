@@ -6,12 +6,14 @@ use App\Http\Controllers\Auth\RestablecimientoContrasenaController;
 use App\Http\Controllers\Auth\SesionController;
 use App\Http\Controllers\AvanceDeFaseController;
 use App\Http\Controllers\CmiController;
+use App\Http\Controllers\EjecucionController;
 use App\Http\Controllers\EstadoController;
 use App\Http\Controllers\InicioController;
 use App\Http\Controllers\MembresiaController;
 use App\Http\Controllers\MetricasController;
 use App\Http\Controllers\PlantillaFaseController;
 use App\Http\Controllers\ProyectoController;
+use App\Http\Controllers\TareaController;
 use App\Http\Controllers\UsuarioController;
 use App\Models\Proyecto;
 use App\Models\RegistroAuditoria;
@@ -62,6 +64,12 @@ Route::middleware(['auth', 'activo'])->group(function (): void {
     Route::post('/proyectos/{proyecto}/miembros', [MembresiaController::class, 'store'])->name('proyectos.miembros.store')->can('update', 'proyecto');
     Route::put('/proyectos/{proyecto}/miembros/{membresia}', [MembresiaController::class, 'update'])->name('proyectos.miembros.update')->can('update', 'proyecto');
     Route::delete('/proyectos/{proyecto}/miembros/{membresia}', [MembresiaController::class, 'destroy'])->name('proyectos.miembros.destroy')->can('update', 'proyecto');
+
+    // Spec 007: Ejecución (CU-19 a CU-23). Lo ve el equipo; lo cambia el gerente.
+    Route::get('/proyectos/{proyecto}/ejecucion', [EjecucionController::class, 'show'])->name('proyectos.ejecucion')->can('view', 'proyecto');
+    Route::post('/proyectos/{proyecto}/tareas', [TareaController::class, 'store'])->name('proyectos.tareas.store')->can('update', 'proyecto');
+    Route::post('/proyectos/{proyecto}/tareas/{tarea}/mover', [TareaController::class, 'mover'])->name('proyectos.tareas.mover')->can('update', 'proyecto');
+    Route::post('/proyectos/{proyecto}/tareas/{tarea}/horas', [TareaController::class, 'horas'])->name('proyectos.tareas.horas')->can('update', 'proyecto');
 
     // Spec 005: cuadro de mando del portafolio (CU-31).
     Route::get('/cmi', [CmiController::class, 'portafolio'])->name('cmi.portafolio')->can('ver-cmi-portafolio');
