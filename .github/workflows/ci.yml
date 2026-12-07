@@ -1,0 +1,142 @@
+name: CI
+
+# Cadena de calidad del proceso «Pipeline de Pull Request» de docs/arquitectura.json (spec 016,
+# ADR-008): análisis estático (Pint, Larastan), tests con cobertura (Pest con PCOV contra una
+# MongoDB efímera), SonarQube Community efímero con Quality Gate bloqueante, informe como
+# artefacto (DE-12) y comentario en el PR. El entorno con métricas y carga es de la spec 011.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  calidad:
+    # Nombre del check que debe exigir la protección de rama (plan.md, sección 9.3).
+    name: Análisis estático, tests y SonarQube
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: write # solo para el comentario del PR
+
+    services:
+      # Nodo mongo-ci: «mongodb (efímera)», la misma versión que en local.
+      mongodb:
+        image: mongo:8.0.38
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand(\"ping\").ok'"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+      # Nodo sonar-ci: «sonarqube (efímero) :9000». Arranca con el job y se espera antes del análisis.
+      sonarqube:
+        image: sonarqube:26.12.0.136340-community
+        ports:
+          - 9000:9000
+        env:
+          SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: "true"
+
+    env:
+      MONGODB_URI: mongodb://127.0.0.1:27017
+      SONAR_HOST_URL: http://localhost:9000
+      SONAR_PROYECTO: pmbok-gestor-proyectos
+
+    steps:
+      - name: Obtener el código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Instalar PHP 8.4 con mongodb y PCOV
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: "8.4"
+          extensions: mongodb-2.5.10, pcov
+          coverage: pcov
+          ini-values: memory_limit=1G
+          tools: composer:v2
+
+      - name: Caché de Composer
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: vendor
+          key: composer-${{ runner.os }}-php8.4-${{ hashFiles('composer.lock') }}
+
+      - name: Instalar dependencias y preparar .env
+        id: composer
+        run: |
+          composer install --no-interaction --no-progress --prefer-dist
+          cp .env.example .env
+          php artisan key:generate --no-interaction
+
+      # Paso «Ejecutar análisis estático» (analisis-estatico)
+      - name: Formato (Pint)
+        id: pint
+        if: ${{ !cancelled() && steps.composer.outcome == 'success' }}
+        run: vendor/bin/pint --test
+
+      - name: Análisis estático (Larastan)
+        id: larastan
+        if: ${{ !cancelled() && steps.composer.outcome == 'success' }}
+        run: vendor/bin/phpstan analyse --no-progress --error-format=github
+
+      # Paso «Ejecutar tests con cobertura» (pruebas) contra la MongoDB efímera
+      - name: Tests con cobertura (Pest)
+        id: pest
+        if: ${{ !cancelled() && steps.composer.outcome == 'success' }}
+        run: >-
+          vendor/bin/pest --coverage
+          --coverage-clover=coverage/clover.xml
+          --log-junit=coverage/junit.xml
+
+      # Pasos «Analizar calidad y cobertura» y «¿Quality Gate aprobado?» (sonarqube-c)
+      - name: Preparar SonarQube efímero
+        id: sonar_preparar
+        if: ${{ !cancelled() && steps.composer.outcome == 'success' }}
+        run: .github/scripts/preparar-sonarqube.sh
+
+      - name: Análisis de SonarQube y Quality Gate
+        id: sonar
+        if: ${{ !cancelled() && steps.sonar_preparar.outcome == 'success' }}
+        run: .github/scripts/analizar-sonarqube.sh
+
+      # Informe como artefacto (DE-12, S-14) y comentario en el PR, también si algo falló (ESC-08)
+      - name: Generar el informe
+        if: ${{ !cancelled() }}
+        env:
+          PASO_COMPOSER: ${{ steps.composer.outcome }}
+          PASO_PINT: ${{ steps.pint.outcome }}
+          PASO_LARASTAN: ${{ steps.larastan.outcome }}
+          PASO_PEST: ${{ steps.pest.outcome }}
+          PASO_SONAR_PREPARAR: ${{ steps.sonar_preparar.outcome }}
+          PASO_SONAR: ${{ steps.sonar.outcome }}
+        run: python3 .github/scripts/informe_ci.py generar
+
+      - name: Adjuntar el informe
+        id: artefacto
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: informe-calidad
+          path: coverage/informe/
+          retention-days: 14
+          if-no-files-found: warn
+
+      # Paso «Publicar comentario en el PR»: solo en pull_request (en push a main no hay PR)
+      - name: Publicar el comentario en el PR
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ENLACE_INFORME: ${{ steps.artefacto.outputs.artifact-url }}
+        run: python3 .github/scripts/informe_ci.py comentar
