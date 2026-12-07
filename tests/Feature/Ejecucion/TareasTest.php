@@ -24,11 +24,8 @@ it('crea una tarea por hacer con avance 0 y la deja en la bitácora (FR-003)', f
         'fecha_fin' => '2026-12-10',
     ]);
 
-    expect($tarea->fresh())
-        ->estado->toBe(EstadoTarea::PorHacer)
-        ->avance->toBe(0)
-        ->responsable_id->toBe($miembro->id)
-        ->proyecto_id->toBe($proyecto->id)
+    expect($tarea->fresh()?->only(['estado', 'avance', 'responsable_id', 'proyecto_id']))
+        ->toBe(['estado' => EstadoTarea::PorHacer, 'avance' => 0, 'responsable_id' => $miembro->id, 'proyecto_id' => $proyecto->id])
         ->and($tarea->fecha_fin?->toDateString())->toBe('2026-12-10')
         ->and(RegistroAuditoria::query()->where('accion', AccionAuditoria::AltaTarea->value)->value('entidad_id'))->toBe($tarea->id);
 });
@@ -49,7 +46,7 @@ it('al mover una tarea fija su avance según la columna (FR-004)', function (Est
 
     app(Tareas::class)->mover($gerente, $proyecto, $tarea, $estado, $avance);
 
-    expect($tarea->fresh())->estado->toBe($estado)->avance->toBe($esperado)
+    expect($tarea->fresh()?->only(['estado', 'avance']))->toBe(['estado' => $estado, 'avance' => $esperado])
         ->and(RegistroAuditoria::query()->where('accion', AccionAuditoria::MovimientoTarea->value)->first()?->valor_anterior)
         ->toBe(['estado' => 'en_curso', 'avance' => 60]);
 })->with([
@@ -65,12 +62,9 @@ it('registra horas a nombre de quien las registra y completa el entregable de la
 
     $registro = app(Tareas::class)->registrarHoras($gerente, $proyecto, $tarea, ['fecha' => '2026-12-05', 'horas' => 4.0, 'costo' => 100.0]);
 
-    expect($registro->fresh())
-        ->usuario_id->toBe($gerente->id)
-        ->tarea_id->toBe($tarea->id)
-        ->horas->toBe(4.0)
-        ->costo->toBe(100.0)
-        ->and($registro->fecha?->toDateString())->toBe('2026-12-05')
+    expect($registro->fresh()?->only(['usuario_id', 'tarea_id', 'horas', 'costo']))
+        ->toBe(['usuario_id' => $gerente->id, 'tarea_id' => $tarea->id, 'horas' => 4.0, 'costo' => 100.0])
+        ->and($registro->fecha->toDateString())->toBe('2026-12-05')
         ->and(array_column($proyecto->fresh()?->entregablesPendientes() ?? [], 'clave'))->toBe(['entregables-presentados-al-cliente'])
         ->and(RegistroAuditoria::query()->where('accion', AccionAuditoria::RegistroHoras->value)->count())->toBe(1);
 });
@@ -108,7 +102,7 @@ it('el gerente crea, mueve y registra horas desde la pantalla', function () {
         ->post(route('proyectos.tareas.horas', [$proyecto, $tarea]), ['fecha' => CarbonImmutable::today()->toDateString(), 'horas' => 4, 'costo' => 100])
         ->assertRedirect(route('proyectos.ejecucion', $proyecto));
 
-    expect($tarea->fresh())->estado->toBe(EstadoTarea::EnCurso)->avance->toBe(40)
+    expect($tarea->fresh()?->only(['estado', 'avance']))->toBe(['estado' => EstadoTarea::EnCurso, 'avance' => 40])
         ->and(RegistroHoras::query()->sum('costo'))->toEqualWithDelta(100.0, 0.001);
 });
 
@@ -157,6 +151,7 @@ it('solo el gerente asignado cambia las tareas (escenario 5, SC-003)', function 
         'miembro' => $miembro,
         'otro gerente' => proyectoEnTrabajo()[1],
         'superadmin' => Usuario::factory()->superadmin()->create(),
+        default => throw new InvalidArgumentException("Caso desconocido: {$quien}"),
     };
     actingAs($usuario);
 

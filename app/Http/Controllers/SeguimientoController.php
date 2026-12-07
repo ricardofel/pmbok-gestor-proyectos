@@ -5,13 +5,16 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Enums\TipoLineaBase;
+use App\Models\LineaBase;
 use App\Models\Proyecto;
 use App\Models\Usuario;
 use App\Services\ContenidoDeLineaBase;
 use App\Services\ControlDeCambios;
 use App\Services\FaseDeTrabajo;
+use App\Services\IncidentesYRiesgos;
 use App\Services\ValorGanado;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 
 /**
@@ -25,6 +28,7 @@ final class SeguimientoController extends Controller
         private readonly ValorGanado $valorGanado,
         private readonly ControlDeCambios $cambios,
         private readonly ContenidoDeLineaBase $contenido,
+        private readonly IncidentesYRiesgos $riesgos,
     ) {}
 
     public function show(Proyecto $proyecto): View
@@ -46,13 +50,14 @@ final class SeguimientoController extends Controller
             'nombres' => Usuario::query()->whereIn('id', $personas)->pluck('nombre', 'id')->all(),
             'contenidoVigente' => $this->contenidoVigente($versiones),
             'formatos' => collect(TipoLineaBase::cases())->mapWithKeys(fn (TipoLineaBase $tipo): array => [$tipo->value => $this->contenido->formato($tipo)])->all(),
+            'riesgos' => $this->riesgos->riesgos($proyecto),
         ]);
     }
 
     /**
      * Texto de la versión vigente de cada tipo, para empezar la propuesta desde ella (research R4).
      *
-     * @param  array<string, \Illuminate\Support\Collection<int, \App\Models\LineaBase>>  $versiones
+     * @param  array<string, Collection<int, LineaBase>>  $versiones
      * @return array<string, string>
      */
     private function contenidoVigente(array $versiones): array

@@ -9,4 +9,5 @@
     @include('seguimiento._valor-ganado')
     @include('seguimiento._cambios')
     @include('seguimiento._lineas-base')
+    @include('seguimiento._riesgos')
 </x-layout>

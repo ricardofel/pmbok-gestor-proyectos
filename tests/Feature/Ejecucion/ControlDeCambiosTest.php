@@ -51,11 +51,13 @@ it('el gerente propone un cambio sobre una línea base vigente y queda en la bit
 
     $solicitud = app(ControlDeCambios::class)->proponer($gerente, $proyecto, propuestaDeCosto());
 
-    expect($solicitud->fresh())
-        ->estado->toBe(EstadoSolicitudCambio::Propuesta)
-        ->solicitante_id->toBe($gerente->id)
-        ->tipo_linea_base->toBe(TipoLineaBase::Costo)
-        ->snapshot_propuesto->toBe(propuestaDeCosto()['snapshot'])
+    expect($solicitud->fresh()?->only(['estado', 'solicitante_id', 'tipo_linea_base', 'snapshot_propuesto']))
+        ->toBe([
+            'estado' => EstadoSolicitudCambio::Propuesta,
+            'solicitante_id' => $gerente->id,
+            'tipo_linea_base' => TipoLineaBase::Costo,
+            'snapshot_propuesto' => propuestaDeCosto()['snapshot'],
+        ])
         ->and(RegistroAuditoria::query()->where('accion', AccionAuditoria::PropuestaCambio->value)->value('entidad_id'))->toBe($solicitud->id);
 });
 
@@ -75,14 +77,12 @@ it('al aprobar nace la versión 2 vigente y la 1 queda intacta en el historial (
     $version2 = $cambios->aprobar($aprobador, $proyecto, $solicitud);
 
     expect(LineaBase::vigenteDe($proyecto->id, TipoLineaBase::Costo)?->is($version2))->toBeTrue()
-        ->and($version2)->version->toBe(2)->solicitud_cambio_id->toBe($solicitud->id)
+        ->and($version2->only(['version', 'solicitud_cambio_id']))->toBe(['version' => 2, 'solicitud_cambio_id' => $solicitud->id])
         ->and($version2->montoTotal())->toEqualWithDelta(1200.0, 0.001)
-        ->and($version1->fresh())->vigente->toBeFalse()->snapshot->toBe($version1->snapshot)
+        ->and($version1->fresh()?->only(['vigente', 'snapshot']))->toBe(['vigente' => false, 'snapshot' => $version1->snapshot])
         ->and($version1->fresh()?->montoTotal())->toEqualWithDelta(1000.0, 0.001)
-        ->and($solicitud->fresh())
-        ->estado->toBe(EstadoSolicitudCambio::Aprobada)
-        ->resuelta_por->toBe($aprobador->id)
-        ->linea_base_id->toBe($version2->id)
+        ->and($solicitud->fresh()?->only(['estado', 'resuelta_por', 'linea_base_id']))
+        ->toBe(['estado' => EstadoSolicitudCambio::Aprobada, 'resuelta_por' => $aprobador->id, 'linea_base_id' => $version2->id])
         ->and($solicitud->fresh()?->fecha_resolucion)->not->toBeNull()
         ->and(RegistroAuditoria::query()->where('accion', AccionAuditoria::AprobacionCambio->value)->first()?->valor_nuevo)
         ->toMatchArray(['tipo' => 'costo', 'version' => 2]);
@@ -95,9 +95,8 @@ it('rechazar exige motivo y no cambia la línea base (escenario 2)', function ()
 
     $cambios->rechazar($aprobador, $proyecto, $solicitud, 'No hay presupuesto este trimestre.');
 
-    expect($solicitud->fresh())
-        ->estado->toBe(EstadoSolicitudCambio::Rechazada)
-        ->motivo_rechazo->toBe('No hay presupuesto este trimestre.')
+    expect($solicitud->fresh()?->only(['estado', 'motivo_rechazo']))
+        ->toBe(['estado' => EstadoSolicitudCambio::Rechazada, 'motivo_rechazo' => 'No hay presupuesto este trimestre.'])
         ->and(LineaBase::vigenteDe($proyecto->id, TipoLineaBase::Costo)?->is($version1))->toBeTrue()
         ->and(LineaBase::query()->count())->toBe(1)
         ->and(RegistroAuditoria::query()->where('accion', AccionAuditoria::RechazoCambio->value)->count())->toBe(1);

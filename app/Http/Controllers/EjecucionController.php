@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Models\Proyecto;
+use App\Services\EntregasAlCliente;
 use App\Services\FaseDeTrabajo;
+use App\Services\IncidentesYRiesgos;
 use App\Services\Tareas;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Gate;
@@ -19,6 +21,8 @@ final class EjecucionController extends Controller
     public function __construct(
         private readonly FaseDeTrabajo $fase,
         private readonly Tareas $tareas,
+        private readonly EntregasAlCliente $entregas,
+        private readonly IncidentesYRiesgos $incidentes,
     ) {}
 
     public function show(Proyecto $proyecto): View
@@ -31,6 +35,8 @@ final class EjecucionController extends Controller
             'puedeEditar' => $puedeEditar,
             'tablero' => $this->tareas->tablero($proyecto),
             'responsables' => $this->tareas->responsablesPosibles($proyecto),
+            'entregables' => $this->entregas->delProyecto($proyecto),
+            'incidentes' => $this->incidentes->incidentes($proyecto),
         ]);
     }
 }
