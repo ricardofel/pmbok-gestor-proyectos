@@ -11,7 +11,8 @@ class DatabaseSeeder extends Seeder
 
     /**
      * La base de datos de desarrollo arranca vacía: los datos de demostración
-     * los carga la spec 013.
+     * los carga `php artisan demo:reiniciar` (spec 013), que borra la base antes de sembrar
+     * DemoSeeder. Aquí no se llama a DemoSeeder: sobre una base con datos duplicaría usuarios.
      */
     public function run(): void
     {
