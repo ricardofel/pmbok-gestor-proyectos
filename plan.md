@@ -919,7 +919,7 @@ Para explicar con honestidad al profesor qué está hecho. **Diseñado** indica 
 | CU-03 Gestionar usuarios | 002 | 1 | casos de uso | sí (002) | no |
 | CU-04 Consultar bitácora de auditoría | 002 | 1 | casos de uso | sí (002) | no |
 | CU-05 Configurar catálogos y plantillas | 003 | 1 | casos de uso | sí (003): entregables obligatorios por fase | no |
-| CU-06 Configurar indicadores y umbrales | 010 | 2 | casos de uso | no | no |
+| CU-06 Configurar indicadores y umbrales | 010 | 2 | casos de uso | no: en el recorte los umbrales siguen en `config/indicadores.php` | no |
 | CU-07 Registrar proyecto | 003 | 1 | casos de uso | sí (003) | sí |
 | CU-08 Asignar gerente | 003 | 1 | casos de uso | sí (003) | sí |
 | CU-09 Consultar portafolio | 003 | 1 | casos de uso | sí (003): filtros por fase, gerente y estado | sí |
@@ -946,9 +946,9 @@ Para explicar con honestidad al profesor qué está hecho. **Diseñado** indica 
 | CU-27 Registrar lecciones aprendidas | 008 | 1 | casos de uso | no | no |
 | CU-28 Cerrar proyecto | 009 | 1 | casos de uso y secuencia BCE | no | sí |
 | CU-29 Generar informe final | 009 | 1 | casos de uso | no | sí |
-| CU-30 Consultar CMI de proyecto | 005, 010 | 1 | casos de uso y secuencia BCE | parcial (005): fase, días en la fase, entregables y semáforo de salud; las 4 perspectivas son de la 010 | sí |
-| CU-31 Consultar CMI de portafolio | 005, 010 | 1 | casos de uso | parcial (005): por fase, por gerente, por salud y alertas; ranking y presupuesto son de la 010 | sí |
-| CU-32 Exportar cuadro de mando | 010 | 2 | casos de uso | no | no |
+| CU-30 Consultar CMI de proyecto | 005, 010 | 1 | casos de uso y secuencia BCE | sí (005 y 010): fase, días, entregables y salud; las 4 perspectivas con CPI, SPI, EAC, VAC, entregables, incidentes, cambios, riesgos y lecciones | sí |
+| CU-31 Consultar CMI de portafolio | 005, 010 | 1 | casos de uso | sí (005 y 010): por fase, por gerente, por salud, alertas, ranking de salud y presupuesto total frente al ejecutado | sí |
+| CU-32 Exportar cuadro de mando | 010 | 2 | casos de uso | sí (010): PDF con la impresión del navegador; sin Excel | no |
 | CU-33 Verificar Pull Request | 016, 011 | 2 | casos de uso y secuencia BCE | sí (016 y 011): cada PR pasa la cadena de calidad y la medición de rendimiento | sí |
 | CU-34 Evaluar Quality Gate | 016 | 2 | casos de uso | sí (016): SonarQube efímero en CI con Quality Gate bloqueante | sí |
 | CU-35 Medir rendimiento en entorno efímero | 011 | 2 | casos de uso | sí (011): entorno temporal `pmbok-ci`, carga con k6 y métricas desde Prometheus | sí |
@@ -973,7 +973,7 @@ Para explicar con honestidad al profesor qué está hecho. **Diseñado** indica 
 | Servicio de indicadores (`svc-indicadores`) | 005 | 1 | componentes y despliegue | sí (005): `App\Services\Indicadores` con umbrales en `config/indicadores.php` | sí |
 | Servicio de líneas base y cambios (`svc-lineas-base`) | 006 | 1 | componentes y despliegue | sí (004 y 007): líneas base iniciales en `PlanificacionDelProyecto` (004); solicitudes de cambio y versiones en `ControlDeCambios` (007) | sí |
 | Servicio de auditoría (`svc-auditoria`) | 002 | 1 | componentes y despliegue | sí (002): `Auditoria::registrar` y `consultar` | sí |
-| Servicio de exportación (`svc-exportacion`) | 010 | 2 | componentes y despliegue | no | no |
+| Servicio de exportación (`svc-exportacion`) | 010 | 2 | componentes y despliegue | parcial (010): impresión del navegador con estilos `@media print` | no |
 | Generador de PDF (`generador-pdf`) | 010 | 2 | componentes y despliegue | no | no |
 | Generador de Excel (`generador-excel`) | 010 (Nivel 3) | 3 | componentes y despliegue | no | no |
 | Exportador de métricas (`exportador-metricas`) | 011 | 2 | componentes y despliegue | sí (011): `App\Services\Metricas` y `GET /metrics`, solo para la red interna | sí |

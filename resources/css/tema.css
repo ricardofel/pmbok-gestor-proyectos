@@ -98,3 +98,10 @@
 
     --shadow-tarjeta: 0 1px 2px 0 var(--color-neutro-200);
 }
+
+/* Exportar el cuadro de mando a PDF desde el navegador (spec 010, CU-32). */
+@media print {
+    header, nav, [data-no-imprimir] {
+        display: none !important;
+    }
+}

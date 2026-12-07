@@ -4,6 +4,7 @@
 <x-layout :titulo="'Cuadro de mando: '.$proyecto->nombre"
           :migas="[['texto' => 'Proyectos', 'url' => route('proyectos.index')], ['texto' => $proyecto->nombre, 'url' => route('proyectos.show', $proyecto)], ['texto' => 'Cuadro de mando']]">
     <x-slot:acciones>
+        @include('cmi._imprimir')
         <x-boton variante="secundario" :href="route('proyectos.show', $proyecto)">Volver a la ficha</x-boton>
     </x-slot:acciones>
 
@@ -48,6 +49,9 @@
     @else
         <x-mensaje tipo="info" class="mb-6">El proyecto está archivado: ya no tiene semáforo de salud.</x-mensaje>
     @endif
+
+    <h2 class="mb-3 text-lg font-semibold">Perspectivas del cuadro de mando integral</h2>
+    @include('cmi._perspectivas')
 
     <x-tarjeta aria-labelledby="entregables">
         <h2 id="entregables" class="mb-3 text-lg font-semibold">Entregables obligatorios de {{ $proyecto->fase_actual->etiqueta() }}</h2>
