@@ -4,10 +4,14 @@ use App\Http\Controllers\AuditoriaController;
 use App\Http\Controllers\Auth\RecuperacionContrasenaController;
 use App\Http\Controllers\Auth\RestablecimientoContrasenaController;
 use App\Http\Controllers\Auth\SesionController;
+use App\Http\Controllers\AvanceDeFaseController;
 use App\Http\Controllers\EstadoController;
 use App\Http\Controllers\InicioController;
+use App\Http\Controllers\MembresiaController;
+use App\Http\Controllers\PlantillaFaseController;
 use App\Http\Controllers\ProyectoController;
 use App\Http\Controllers\UsuarioController;
+use App\Models\Proyecto;
 use App\Models\RegistroAuditoria;
 use App\Models\Usuario;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
@@ -37,9 +41,29 @@ Route::middleware(['auth', 'activo'])->group(function (): void {
     Route::post('/cerrar-sesion', [SesionController::class, 'destroy'])->name('sesion.cerrar');
     Route::get('/inicio', InicioController::class)->name('inicio');
 
-    Route::get('/proyectos/{proyecto}', [ProyectoController::class, 'show'])
-        ->name('proyectos.show')
-        ->middleware('can:view,proyecto');
+    // Portafolio y ficha del proyecto (spec 003, contrato rutas-y-permisos).
+    Route::get('/proyectos', [ProyectoController::class, 'index'])->name('proyectos.index')->can('viewAny', Proyecto::class);
+    Route::get('/proyectos/crear', [ProyectoController::class, 'create'])->name('proyectos.create')->can('create', Proyecto::class);
+    Route::post('/proyectos', [ProyectoController::class, 'store'])->name('proyectos.store')->can('create', Proyecto::class);
+    Route::get('/proyectos/{proyecto}', [ProyectoController::class, 'show'])->name('proyectos.show')->can('view', 'proyecto');
+    Route::get('/proyectos/{proyecto}/editar', [ProyectoController::class, 'edit'])->name('proyectos.edit')->can('administrar', 'proyecto');
+    Route::put('/proyectos/{proyecto}', [ProyectoController::class, 'update'])->name('proyectos.update')->can('administrar', 'proyecto');
+
+    // Motor de fases: el gerente marca y propone; el Aprobador decide.
+    Route::post('/proyectos/{proyecto}/entregables/{clave}', [AvanceDeFaseController::class, 'marcar'])->name('proyectos.entregables.marcar')->can('update', 'proyecto');
+    Route::post('/proyectos/{proyecto}/avance', [AvanceDeFaseController::class, 'proponer'])->name('proyectos.avance.proponer')->can('update', 'proyecto');
+    Route::post('/proyectos/{proyecto}/avance/aprobar', [AvanceDeFaseController::class, 'aprobar'])->name('proyectos.avance.aprobar')->can('aprobar', 'proyecto');
+    Route::post('/proyectos/{proyecto}/avance/rechazar', [AvanceDeFaseController::class, 'rechazar'])->name('proyectos.avance.rechazar')->can('aprobar', 'proyecto');
+
+    // Equipo del proyecto: lo arma el gerente.
+    Route::post('/proyectos/{proyecto}/miembros', [MembresiaController::class, 'store'])->name('proyectos.miembros.store')->can('update', 'proyecto');
+    Route::put('/proyectos/{proyecto}/miembros/{membresia}', [MembresiaController::class, 'update'])->name('proyectos.miembros.update')->can('update', 'proyecto');
+    Route::delete('/proyectos/{proyecto}/miembros/{membresia}', [MembresiaController::class, 'destroy'])->name('proyectos.miembros.destroy')->can('update', 'proyecto');
+
+    // Entregables obligatorios de cada fase: solo el Superadmin.
+    Route::get('/configuracion/fases', [PlantillaFaseController::class, 'index'])->name('configuracion.fases')->can('configurar-fases');
+    Route::post('/configuracion/fases/{fase}/entregables', [PlantillaFaseController::class, 'store'])->name('configuracion.fases.entregables.store')->can('configurar-fases');
+    Route::delete('/configuracion/fases/{fase}/entregables/{clave}', [PlantillaFaseController::class, 'destroy'])->name('configuracion.fases.entregables.destroy')->can('configurar-fases');
 
     // Gestión de usuarios: solo el Superadmin (UsuarioPolicy).
     Route::get('/usuarios', [UsuarioController::class, 'index'])->name('usuarios.index')->can('viewAny', Usuario::class);

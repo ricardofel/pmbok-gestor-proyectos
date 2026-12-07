@@ -42,7 +42,9 @@ Con la base de datos vacía nadie puede entrar. Crea el primer Superadmin desde 
 docker compose exec app php artisan usuarios:crear-superadmin
 ```
 
-Después abre <http://localhost:8000> e inicia sesión. El Superadmin da de alta al resto de personas en «Usuarios»; cada una recibe un enlace para elegir su contraseña.
+Después abre <http://localhost:8000> e inicia sesión. El Superadmin da de alta al resto de personas en «Usuarios»; cada una recibe un enlace para elegir su contraseña. En «Proyectos» registra los proyectos con su gerente; el gerente arma el equipo (Aprobador y Miembros) y propone el avance de fase.
+
+Al traer cambios con migraciones nuevas, aplícalas: `docker compose exec app php artisan migrate`.
 
 Mientras no exista el simulador de correo (spec 015), los correos se escriben en el registro de la aplicación. Para sacar el último enlace de contraseña:
 

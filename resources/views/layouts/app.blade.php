@@ -15,6 +15,10 @@
         <nav aria-label="Principal">
             <ul>
                 <li><a href="{{ route('inicio') }}" @if (request()->routeIs('inicio')) aria-current="page" @endif>Inicio</a></li>
+                <li><a href="{{ route('proyectos.index') }}" @if (request()->routeIs('proyectos.*')) aria-current="page" @endif>Proyectos</a></li>
+                @can('configurar-fases')
+                    <li><a href="{{ route('configuracion.fases') }}" @if (request()->routeIs('configuracion.*')) aria-current="page" @endif>Fases</a></li>
+                @endcan
                 @can('viewAny', \App\Models\Usuario::class)
                     <li><a href="{{ route('usuarios.index') }}" @if (request()->routeIs('usuarios.*')) aria-current="page" @endif>Usuarios</a></li>
                 @endcan

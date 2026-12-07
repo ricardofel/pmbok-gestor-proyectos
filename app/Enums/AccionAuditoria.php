@@ -17,6 +17,12 @@ enum AccionAuditoria: string
     case InicioSesion = 'inicio_sesion';
     case CierreSesion = 'cierre_sesion';
     case RestablecimientoContrasena = 'restablecimiento_contrasena';
+    case AsignacionGerente = 'asignacion_gerente';
+    case EntregableCompletado = 'entregable_completado';
+    case EntregablePendiente = 'entregable_pendiente';
+    case PropuestaAvance = 'propuesta_avance';
+    case AprobacionAvance = 'aprobacion_avance';
+    case RechazoAvance = 'rechazo_avance';
 
     public function etiqueta(): string
     {
@@ -29,6 +35,12 @@ enum AccionAuditoria: string
             self::InicioSesion => 'Inicio de sesión',
             self::CierreSesion => 'Cierre de sesión',
             self::RestablecimientoContrasena => 'Restablecimiento de contraseña',
+            self::AsignacionGerente => 'Asignación de gerente',
+            self::EntregableCompletado => 'Entregable completado',
+            self::EntregablePendiente => 'Entregable pendiente',
+            self::PropuestaAvance => 'Propuesta de avance de fase',
+            self::AprobacionAvance => 'Aprobación de avance de fase',
+            self::RechazoAvance => 'Rechazo de avance de fase',
         };
     }
 }

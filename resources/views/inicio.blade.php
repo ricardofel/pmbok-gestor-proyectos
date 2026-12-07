@@ -14,13 +14,13 @@
             @endif
         </p>
 
-        @can('viewAny', \App\Models\Usuario::class)
-            <ul>
+        <ul>
+            <li><a href="{{ route('proyectos.index') }}">Ver los proyectos</a></li>
+            @can('viewAny', \App\Models\Usuario::class)
                 <li><a href="{{ route('usuarios.index') }}">Gestionar los usuarios</a></li>
+                <li><a href="{{ route('configuracion.fases') }}">Configurar los entregables obligatorios de cada fase</a></li>
                 <li><a href="{{ route('auditoria.index') }}">Consultar la bitácora</a></li>
-            </ul>
-        @else
-            <p>Pronto verás aquí tus proyectos.</p>
-        @endcan
+            @endcan
+        </ul>
     </div>
 @endsection

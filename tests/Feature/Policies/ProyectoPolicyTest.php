@@ -51,3 +51,36 @@ it('aplica la matriz de permisos por proyecto', function (string $papel, bool $p
     'Superadmin con membresía de Aprobador: solo ve (DE-01)' => ['superadmin con membresía de Aprobador', true, false, false],
     'Superadmin puesto como gerente: solo ve (DE-01)' => ['superadmin como gerente asignado', true, false, false],
 ]);
+
+/*
+ * Habilidades de la spec 003 (contrato rutas-y-permisos de la 003).
+ */
+it('solo el Superadmin registra proyectos, los administra y configura las fases', function (string $papel, bool $esperado) {
+    $proyecto = Proyecto::factory()->create();
+    $usuario = match ($papel) {
+        'superadmin' => Usuario::factory()->superadmin()->create(),
+        'gerente asignado' => $proyecto->gerente,
+        'aprobador' => Membresia::factory()->aprobador()->create(['proyecto_id' => $proyecto->id])->usuario,
+        default => throw new LogicException("Papel desconocido: {$papel}"),
+    };
+    $permisos = Gate::forUser($usuario);
+
+    expect($permisos->allows('viewAny', Proyecto::class))->toBeTrue()
+        ->and($permisos->allows('create', Proyecto::class))->toBe($esperado)
+        ->and($permisos->allows('administrar', $proyecto))->toBe($esperado)
+        ->and($permisos->allows('configurar-fases'))->toBe($esperado);
+})->with([
+    'Superadmin' => ['superadmin', true],
+    'gerente asignado' => ['gerente asignado', false],
+    'Aprobador' => ['aprobador', false],
+]);
+
+it('un proyecto archivado no lo gestiona ni lo administra nadie, pero se sigue viendo (FR-013)', function () {
+    $proyecto = Proyecto::factory()->archivado()->create();
+    $superadmin = Usuario::factory()->superadmin()->create();
+
+    expect(Gate::forUser($proyecto->gerente)->allows('update', $proyecto))->toBeFalse()
+        ->and(Gate::forUser($proyecto->gerente)->allows('view', $proyecto))->toBeTrue()
+        ->and(Gate::forUser($superadmin)->allows('administrar', $proyecto))->toBeFalse()
+        ->and(Gate::forUser($superadmin)->allows('view', $proyecto))->toBeTrue();
+});
