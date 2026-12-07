@@ -22,7 +22,7 @@
 
 ## R4. Doble decisión sin transacciones
 
-- **Decisión**: aprobar y rechazar actualizan con una condición: `where _id, fase_actual = X y estado = pendiente_aprobacion`. Si no se actualiza ningún documento, otra persona ya decidió.
+- **Decisión**: todos los cambios del motor de fases (marcar, proponer, aprobar y rechazar) actualizan con una condición: `where _id, fase_actual = X, estado = el leído y version = la leída`, y suben `version` en uno. Si no se actualiza ningún documento, otra persona ya cambió el proyecto. La versión evita aplicar una decisión sobre una propuesta distinta de la leída (rechazada y vuelta a proponer entretanto) y que una marca de entregable pise otra hecha desde otra pestaña (añadido tras la revisión de código).
 - **Por qué**: MongoDB sin replica set no tiene transacciones (P-09). La operación sobre un solo documento sí es atómica, y FR-014 queda garantizado.
 
 ## R5. Errores de reglas de negocio

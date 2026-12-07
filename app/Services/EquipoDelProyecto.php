@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Enums\AccionAuditoria;
+use App\Enums\EstadoProyecto;
 use App\Enums\RolProyecto;
 use App\Models\Membresia;
 use App\Models\Proyecto;
@@ -83,6 +84,8 @@ final class EquipoDelProyecto
             return;
         }
 
+        $this->asegurarQueQuedaAprobador($membresia);
+
         $membresia->update(['rol' => $rol]);
 
         $this->auditoria->registrar(AccionAuditoria::CambioRol, 'membresia', $membresia->id, ['rol' => $anterior->value], ['rol' => $rol->value], $autor);
@@ -90,10 +93,31 @@ final class EquipoDelProyecto
 
     public function quitar(Usuario $autor, Membresia $membresia): void
     {
+        $this->asegurarQueQuedaAprobador($membresia);
         $datos = $this->datos($membresia);
         $membresia->delete();
 
         $this->auditoria->registrar(AccionAuditoria::Baja, 'membresia', $membresia->id, $datos, null, $autor);
+    }
+
+    /**
+     * Con un avance pendiente, el proyecto no se queda sin quien lo decida.
+     *
+     * @throws ValidationException si es el último Aprobador activo y hay una propuesta pendiente
+     */
+    private function asegurarQueQuedaAprobador(Membresia $membresia): void
+    {
+        $proyecto = $membresia->proyecto;
+
+        if ($membresia->rol !== RolProyecto::Aprobador
+            || $proyecto?->estado !== EstadoProyecto::PendienteAprobacion
+            || $proyecto->tieneAprobadorActivo($membresia->usuario_id)) {
+            return;
+        }
+
+        throw ValidationException::withMessages([
+            'usuario_id' => 'El avance espera la decisión de un Aprobador: añade otro Aprobador antes de quitar a este.',
+        ]);
     }
 
     private function puedeEntrar(Proyecto $proyecto, Usuario $persona): bool

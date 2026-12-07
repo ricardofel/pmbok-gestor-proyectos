@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\EstadoProyecto;
 use App\Enums\RolProyecto;
 use App\Models\Membresia;
 use App\Models\Proyecto;
@@ -104,4 +105,19 @@ it('responde 404 a una membresía de otro proyecto en la URL', function () {
     put(route('proyectos.miembros.update', [$proyecto, $ajena]), ['rol' => 'aprobador'])->assertNotFound();
     delete(route('proyectos.miembros.destroy', [$proyecto, $ajena]))->assertNotFound();
     expect($ajena->fresh())->not->toBeNull();
+});
+
+it('no deja sin Aprobador una propuesta de avance pendiente', function () {
+    $proyecto = Proyecto::factory()->create(['estado' => EstadoProyecto::PendienteAprobacion]);
+    $unico = Membresia::factory()->aprobador()->create(['proyecto_id' => $proyecto->id]);
+    $mensaje = 'El avance espera la decisión de un Aprobador: añade otro Aprobador antes de quitar a este.';
+    actingAs($proyecto->gerente);
+
+    delete(route('proyectos.miembros.destroy', [$proyecto, $unico]))->assertSessionHasErrors(['usuario_id' => $mensaje]);
+    put(route('proyectos.miembros.update', [$proyecto, $unico]), ['rol' => 'miembro'])->assertSessionHasErrors(['usuario_id' => $mensaje]);
+    expect($unico->fresh()?->rol)->toBe(RolProyecto::Aprobador);
+
+    Membresia::factory()->aprobador()->create(['proyecto_id' => $proyecto->id]);
+    delete(route('proyectos.miembros.destroy', [$proyecto, $unico]))->assertSessionHasNoErrors();
+    expect($unico->fresh())->toBeNull();
 });

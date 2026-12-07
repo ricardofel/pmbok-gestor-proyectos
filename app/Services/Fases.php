@@ -7,8 +7,6 @@ namespace App\Services;
 use App\Enums\AccionAuditoria;
 use App\Enums\EstadoProyecto;
 use App\Enums\Fase;
-use App\Enums\RolProyecto;
-use App\Models\Membresia;
 use App\Models\Proyecto;
 use App\Models\Usuario;
 use Carbon\CarbonImmutable;
@@ -50,16 +48,6 @@ final class Fases
         ], Fase::cases());
 
         return $this->empezar($fases, Fase::Inicio);
-    }
-
-    /**
-     * Entregables obligatorios que faltan en la fase actual (CU-11).
-     *
-     * @return list<Entregable>
-     */
-    public function entregablesPendientes(Proyecto $proyecto): array
-    {
-        return $proyecto->entregablesPendientes();
     }
 
     /**
@@ -112,7 +100,7 @@ final class Fases
         $this->asegurarEnCurso($proyecto);
         $this->asegurarSinPendientes($proyecto);
 
-        if (! $this->tieneAprobadorActivo($proyecto)) {
+        if (! $proyecto->tieneAprobadorActivo()) {
             throw ValidationException::withMessages([
                 'avance' => 'Asigna al menos un Aprobador al proyecto antes de proponer el avance.',
             ]);
@@ -236,8 +224,10 @@ final class Fases
     }
 
     /**
-     * Guarda solo si el proyecto sigue en el estado y la fase que se leyeron: sin
-     * transacciones (P-09), así una segunda decisión simultánea no se aplica (FR-014).
+     * Guarda solo si el proyecto sigue en la versión, el estado y la fase que se
+     * leyeron, y sube la versión: sin transacciones (P-09), así no se aplica una
+     * decisión sobre una propuesta distinta de la leída (FR-014) ni se pisa un cambio
+     * hecho mientras tanto desde otra pestaña.
      *
      * @param  array<string, mixed>  $cambios
      *
@@ -249,7 +239,8 @@ final class Fases
             ->whereKey($proyecto->getKey())
             ->where('estado', $estadoLeido->value)
             ->where('fase_actual', $proyecto->fase_actual->value)
-            ->update($cambios);
+            ->where('version', $proyecto->version)
+            ->update([...$cambios, 'version' => ($proyecto->version ?? 0) + 1]);
 
         if ($actualizados === 0) {
             throw ValidationException::withMessages(['avance' => self::CAMBIO_SIMULTANEO]);
@@ -287,18 +278,6 @@ final class Fases
                 'avance' => 'Faltan entregables obligatorios: '.implode(', ', $pendientes).'.',
             ]);
         }
-    }
-
-    private function tieneAprobadorActivo(Proyecto $proyecto): bool
-    {
-        $aprobadores = Membresia::query()
-            ->where('proyecto_id', $proyecto->id)
-            ->where('rol', RolProyecto::Aprobador->value)
-            ->pluck('usuario_id')
-            ->all();
-
-        return $aprobadores !== []
-            && Usuario::query()->whereIn('id', $aprobadores)->where('activo', true)->exists();
     }
 
     private function ahora(): string

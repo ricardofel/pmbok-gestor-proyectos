@@ -9,7 +9,6 @@ use App\Models\RegistroAuditoria;
 use App\Models\Usuario;
 use App\Services\Fases;
 use App\Services\PlantillasDeFase;
-use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 
@@ -85,7 +84,7 @@ it('trae la lista por defecto de la migración (FR-020)', function () {
 });
 
 it('completa los proyectos creados antes de la spec 003: en Inicio, en curso y con sus entregables', function () {
-    /** @var Migration $migracion */
+    // La migración es una clase anónima: up() y down() son suyos, no de Migration.
     $migracion = require database_path('migrations/2026_12_07_000002_crear_fases_y_plantillas.php');
     $migracion->down();
     DB::connection('mongodb')->table('proyectos')->insert(['nombre' => 'Proyecto de la 002', 'gerente_id' => 'alguien']);
@@ -96,4 +95,12 @@ it('completa los proyectos creados antes de la spec 003: en Inicio, en curso y c
     expect($proyecto->fase_actual)->toBe(Fase::Inicio)
         ->and($proyecto->fases)->toHaveCount(5)
         ->and(array_column($proyecto->entregablesPendientes(), 'nombre'))->toBe(['Acta de constitución', 'Registro de interesados']);
+});
+
+it('no acepta un nombre de entregable sin letras ni números, que quedaría sin clave', function () {
+    iniciarComoSuperadmin();
+
+    post(route('configuracion.fases.entregables.store', 'inicio'), ['nombre' => '¿?!', 'dominios' => ['equipo']])
+        ->assertSessionHasErrors(['nombre' => 'El nombre debe tener al menos una letra o un número.']);
+    expect(app(PlantillasDeFase::class)->entregablesDe(Fase::Inicio))->toBe([]);
 });

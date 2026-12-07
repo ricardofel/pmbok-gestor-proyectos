@@ -277,3 +277,42 @@ it('muestra un proyecto archivado en solo lectura', function () {
 
     post(route('proyectos.avance.proponer', $proyecto))->assertForbidden();
 });
+
+it('no aplica una decisión leída antes de que la propuesta se rechazara y se volviera a proponer (FR-014)', function () {
+    [$proyecto, $gerente, $aprobador] = proyectoConAprobador();
+    $otroAprobador = Membresia::factory()->aprobador()->create(['proyecto_id' => $proyecto->id])->usuario;
+    $fases = app(Fases::class);
+    $fases->proponerAvance($gerente, $proyecto, 'Primera propuesta');
+    $copiaLeidaAntes = Proyecto::query()->findOrFail($proyecto->id);
+
+    $fases->rechazarAvance($otroAprobador, $proyecto, 'Todavía no');
+    $fases->proponerAvance($gerente, $proyecto, 'Segunda propuesta');
+
+    expect(errorDeFase(fn () => $fases->aprobarAvance($aprobador, $copiaLeidaAntes, 'Vale')))
+        ->toBe('El proyecto ha cambiado mientras tanto. Recarga la página y vuelve a intentarlo.')
+        ->and($proyecto->fresh()?->fase_actual)->toBe(Fase::Inicio);
+});
+
+it('no pierde la marca de un entregable hecha desde otra pestaña', function () {
+    [$proyecto, $gerente] = proyectoConAprobador(entregables: ['Acta de constitución' => false, 'Registro de interesados' => false]);
+    $otraPestana = Proyecto::query()->findOrFail($proyecto->id);
+    $fases = app(Fases::class);
+
+    $fases->marcarEntregable($gerente, $proyecto, 'acta-de-constitucion', true);
+
+    expect(errorDeFase(fn () => $fases->marcarEntregable($gerente, $otraPestana, 'registro-de-interesados', true)))
+        ->toBe('El proyecto ha cambiado mientras tanto. Recarga la página y vuelve a intentarlo.')
+        ->and(array_column($proyecto->fresh()?->entregablesPendientes() ?? [], 'nombre'))->toBe(['Registro de interesados']);
+});
+
+it('niega con 403 cambiar el equipo o los entregables de un proyecto archivado, y decidir sobre él', function () {
+    $proyecto = Proyecto::factory()->enFase(Fase::Cierre, ['Informe final' => true])->archivado()->create();
+    $membresia = Membresia::factory()->aprobador()->create(['proyecto_id' => $proyecto->id]);
+
+    actingAs($proyecto->gerente);
+    post(route('proyectos.miembros.store', $proyecto), ['usuario_id' => Usuario::factory()->create()->id, 'rol' => 'miembro'])->assertForbidden();
+    post(route('proyectos.entregables.marcar', [$proyecto, 'informe-final']), ['completado' => '0'])->assertForbidden();
+
+    actingAs($membresia->usuario);
+    post(route('proyectos.avance.aprobar', $proyecto), ['comentario' => 'Sí'])->assertForbidden();
+});

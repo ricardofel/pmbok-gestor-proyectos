@@ -30,6 +30,7 @@ use MongoDB\Laravel\Eloquent\Model;
  * @property Fase $fase_actual
  * @property EstadoProyecto $estado
  * @property list<DatosDeFase> $fases
+ * @property int|null $version contador de cambios del motor de fases (R4)
  */
 #[Fillable(['nombre', 'gerente_id', 'fase_actual', 'estado', 'fases'])]
 class Proyecto extends Model
@@ -85,6 +86,21 @@ class Proyecto extends Model
     public static function fechaLegible(string $fecha): string
     {
         return CarbonImmutable::parse($fecha)->setTimezone((string) config('app.timezone'))->format('d/m/Y H:i');
+    }
+
+    /**
+     * Si el proyecto tiene algún Aprobador activo, sin contar a la persona indicada (ADR-004).
+     */
+    public function tieneAprobadorActivo(?string $exceptoUsuarioId = null): bool
+    {
+        $aprobadores = $this->membresias()
+            ->where('rol', RolProyecto::Aprobador->value)
+            ->pluck('usuario_id')
+            ->reject(fn (string $id): bool => $id === $exceptoUsuarioId)
+            ->all();
+
+        return $aprobadores !== []
+            && Usuario::query()->whereIn('id', $aprobadores)->where('activo', true)->exists();
     }
 
     public function estaArchivado(): bool

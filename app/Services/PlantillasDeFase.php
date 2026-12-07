@@ -31,12 +31,16 @@ final class PlantillasDeFase
     /**
      * @param  list<DominioDesempeno>  $dominios
      *
-     * @throws ValidationException si ya hay un entregable con ese nombre en la fase
+     * @throws ValidationException si el nombre no da una clave o ya hay un entregable con ese nombre en la fase
      */
     public function agregar(Usuario $autor, Fase $fase, string $nombre, array $dominios): void
     {
         $antes = $this->entregablesDe($fase);
         $clave = Str::slug($nombre);
+
+        if ($clave === '') {
+            throw ValidationException::withMessages(['nombre' => 'El nombre debe tener al menos una letra o un número.']);
+        }
 
         if (in_array($clave, array_column($antes, 'clave'), true)) {
             throw ValidationException::withMessages(['nombre' => 'Ya hay un entregable con ese nombre en esta fase.']);

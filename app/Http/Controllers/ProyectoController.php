@@ -16,6 +16,7 @@ use App\Services\Portafolio;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * Portafolio, registro y ficha de los proyectos (spec 003, CU-07 a CU-09). Las rutas
@@ -59,7 +60,7 @@ final class ProyectoController extends Controller
             'proyecto' => $proyecto,
             'gerente' => $proyecto->gerente,
             'miembros' => $miembros,
-            'candidatos' => $this->equipo->candidatos($proyecto),
+            'candidatos' => Gate::allows('update', $proyecto) ? $this->equipo->candidatos($proyecto) : collect(),
             'papeles' => RolProyecto::cases(),
             'personas' => $this->personasDeLasDecisiones($proyecto),
         ]);

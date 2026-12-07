@@ -7,6 +7,7 @@
 | `nombre` | string | Obligatorio, 1 a 120 caracteres. |
 | `gerente_id` | string | Usuario activo con rol `administrador`. Nunca un Superadmin. |
 | `fase_actual` | `Fase` | `inicio`, `planificacion`, `ejecucion`, `seguimiento_y_control` o `cierre`. Índice. |
+| `version` | `int` | Contador de cambios del motor de fases; condición de cada actualización (research R4). Falta en los proyectos sin cambios de fase. |
 | `estado` | `EstadoProyecto` | `en_curso`, `pendiente_aprobacion` o `archivado`. Índice. |
 | `fases` | lista de 5 `FaseProyecto` | En orden y siempre las 5. |
 

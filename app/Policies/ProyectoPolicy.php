@@ -61,6 +61,7 @@ final class ProyectoPolicy
     {
         return ! $usuario->esSuperadmin()
             && ! $proyecto->esGerente($usuario)
+            && ! $proyecto->estaArchivado()
             && $proyecto->rolDe($usuario) === RolProyecto::Aprobador;
     }
 }
