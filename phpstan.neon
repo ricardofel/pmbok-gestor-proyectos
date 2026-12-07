@@ -11,3 +11,9 @@ parameters:
         - database/
         - routes/
         - tests/
+
+    # Pest: «->not» es una propiedad mágica de las expectativas que PHPStan no conoce (spec 017).
+    ignoreErrors:
+        -
+            message: '#^Access to an undefined property Pest.Mixins.Expectation<.+>::.not.$#'
+            path: tests/*

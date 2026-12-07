@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Vite;
+use Illuminate\Support\MessageBag;
 use Illuminate\Support\ViewErrorBag;
 
 /*
@@ -8,7 +9,7 @@ use Illuminate\Support\ViewErrorBag;
  */
 
 it('pinta la cabecera, el salto al contenido, el título y el contenido principal en español', function () {
-    $html = (string) $this->blade('<x-layout titulo="Portafolio">Hola</x-layout>');
+    $html = renderizar('<x-layout titulo="Portafolio">Hola</x-layout>');
 
     expect($html)
         ->toContain('<html lang="es"')
@@ -23,7 +24,7 @@ it('pinta la cabecera, el salto al contenido, el título y el contenido principa
 });
 
 it('carga el CSS y el JS de la propia aplicación con Vite', function () {
-    $html = (string) $this->blade('<x-layout titulo="X">Y</x-layout>');
+    $html = renderizar('<x-layout titulo="X">Y</x-layout>');
 
     expect($html)
         ->toContain('resources/css/app.css')
@@ -34,13 +35,13 @@ it('no falla si los recursos no están compilados: la página se muestra sin est
     Vite::useHotFile(base_path('tests/fixtures/no-existe.hot'));
     Vite::useBuildDirectory('build-que-no-existe');
 
-    $html = (string) $this->blade('<x-layout titulo="Sin compilar">Contenido</x-layout>');
+    $html = renderizar('<x-layout titulo="Sin compilar">Contenido</x-layout>');
 
     expect($html)->toContain('Contenido')->not->toContain('resources/css/app.css');
 });
 
 it('pinta las migas con enlaces a los niveles anteriores y la última como página actual', function () {
-    $html = (string) $this->blade(
+    $html = renderizar(
         '<x-layout titulo="Acta" :migas="$migas">X</x-layout>',
         ['migas' => [
             ['texto' => 'Portafolio', 'url' => '/proyectos'],
@@ -57,20 +58,21 @@ it('pinta las migas con enlaces a los niveles anteriores y la última como pági
 });
 
 it('no pinta migas si la página no las tiene', function () {
-    expect((string) $this->blade('<x-layout titulo="X">Y</x-layout>'))->not->toContain('Migas de pan');
+    expect(renderizar('<x-layout titulo="X">Y</x-layout>'))->not->toContain('Migas de pan');
 });
 
 it('pinta las acciones de la cabecera de la página', function () {
-    $html = (string) $this->blade('<x-layout titulo="X"><x-slot:acciones><a href="/nuevo">Nuevo</a></x-slot:acciones>Y</x-layout>');
+    // Tras </x-slot> va un espacio o un salto de línea: «@endslotY» no sería una directiva de Blade.
+    $html = renderizar('<x-layout titulo="X"><x-slot:acciones><a href="/nuevo">Nuevo</a></x-slot:acciones> Y</x-layout>');
 
     expect($html)->toContain('href="/nuevo"');
 });
 
 it('muestra en la zona de mensajes los mensajes flash de la acción anterior', function (string $clave, string $rol) {
     session()->flash($clave, "Mensaje de {$clave}");
-    $this->app['request']->setLaravelSession(session()->driver());
+    app('request')->setLaravelSession(session()->driver());
 
-    $html = (string) $this->blade('<x-layout titulo="X">Y</x-layout>');
+    $html = renderizar('<x-layout titulo="X">Y</x-layout>');
 
     expect($html)
         ->toContain("Mensaje de {$clave}")
@@ -83,16 +85,16 @@ it('muestra en la zona de mensajes los mensajes flash de la acción anterior', f
 ]);
 
 it('avisa de que hay campos con errores cuando la validación falla', function () {
-    $errores = (new ViewErrorBag)->put('default', new Illuminate\Support\MessageBag(['nombre' => 'El nombre es obligatorio.']));
+    $errores = (new ViewErrorBag)->put('default', new MessageBag(['nombre' => 'El nombre es obligatorio.']));
     view()->share('errors', $errores);
 
-    $html = (string) $this->blade('<x-layout titulo="X">Y</x-layout>');
+    $html = renderizar('<x-layout titulo="X">Y</x-layout>');
 
     expect($html)->toContain('Revisa los campos marcados');
 });
 
 it('no muestra navegación ni usuario sin sesión', function () {
-    $html = (string) $this->blade('<x-layout titulo="X">Y</x-layout>');
+    $html = renderizar('<x-layout titulo="X">Y</x-layout>');
 
     expect($html)->not->toContain('Cerrar sesión')->not->toContain('aria-label="Principal"');
 });

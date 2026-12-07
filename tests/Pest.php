@@ -10,6 +10,7 @@
 |
 */
 
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
@@ -33,4 +34,14 @@ function simularMongoDbCaido(): void
     ]);
 
     DB::purge('mongodb');
+}
+
+/**
+ * Renderiza una plantilla Blade en línea (componentes y layout de la base visual, spec 017).
+ *
+ * @param  array<string, mixed>  $datos
+ */
+function renderizar(string $plantilla, array $datos = []): string
+{
+    return Blade::render($plantilla, $datos, deleteCachedView: true);
 }

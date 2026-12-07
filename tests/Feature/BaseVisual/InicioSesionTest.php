@@ -1,8 +1,10 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Support\Facades\Route;
 
 use function Pest\Laravel\actingAs;
+use function Pest\Laravel\from;
 use function Pest\Laravel\get;
 
 /*
@@ -32,15 +34,18 @@ it('tiene el nombre login, que Laravel usa para redirigir a quien no tiene sesi�
 });
 
 it('muestra el error junto al campo y conserva el correo escrito', function () {
-    $this->withSession([
-        'errors' => (new Illuminate\Support\ViewErrorBag)->put('default', new Illuminate\Support\MessageBag(['email' => 'Estas credenciales no coinciden con nuestros registros.'])),
-        '_old_input' => ['email' => 'ana@example.com'],
-    ]);
+    // Simula la respuesta de la 002 ante credenciales incorrectas: vuelve atrás con el error y el correo.
+    Route::middleware('web')->post('/prueba-inicio-sesion', fn () => back()
+        ->withErrors(['email' => 'Estas credenciales no coinciden con nuestros registros.'])
+        ->withInput(request()->only('email')));
 
-    get('/login')
+    from('/login')->followingRedirects()
+        ->post('/prueba-inicio-sesion', ['email' => 'ana@example.com', 'password' => 'secreta'])
+        ->assertOk()
         ->assertSee('aria-invalid="true"', false)
         ->assertSeeText('Estas credenciales no coinciden con nuestros registros.')
-        ->assertSee('value="ana@example.com"', false);
+        ->assertSee('value="ana@example.com"', false)
+        ->assertDontSee('secreta');
 });
 
 it('lleva a quien ya tiene sesión fuera de la pantalla de inicio de sesión', function () {
