@@ -1,0 +1,56 @@
+# Entorno temporal de rendimiento (spec 011, research R8): el mismo docker-compose.yml con estos
+# cambios encima, bajo el proyecto pmbok-ci para no chocar con el entorno local (RQ-10).
+# Lo arranca y lo baja .github/scripts/entorno-rendimiento.sh; no se usa a mano.
+#   docker compose -p pmbok-ci -f docker-compose.yml -f docker-compose.ci.yml up -d --wait
+# Necesita Docker Compose 2.24 o superior (!override y !reset).
+
+services:
+    app:
+        # Otra etiqueta: se construye con el UID y el GID de quien lo lanza y no debe pisar la
+        # imagen del entorno local.
+        image: pmbok-ci/app:ci
+        # Sin puerto publicado: k6 y Prometheus llegan por la red del proyecto (app:8080).
+        ports: !reset []
+        environment:
+            APP_ENV: ci
+            APP_DEBUG: "false"
+            APP_URL: http://app:8080
+            MAIL_MAILER: log
+            LOG_LEVEL: warning
+            # Como en producción: OPcache sin revisar el código en cada petición.
+            PHP_OPCACHE_VALIDATE_TIMESTAMPS: "0"
+            # Las cachés de `php artisan optimize` fuera del código montado: si quedaran en
+            # bootstrap/cache, la app local leería la configuración de este entorno.
+            APP_CONFIG_CACHE: /tmp/laravel-config.php
+            APP_ROUTES_CACHE: /tmp/laravel-routes.php
+            APP_EVENTS_CACHE: /tmp/laravel-events.php
+            # Usuario de la carga: `php artisan optimize` congela la configuración al arrancar, así
+            # que tiene que estar aquí para que el seeder y k6 usen el mismo (prueba-carga.sh).
+            CARGA_CORREO: ${CARGA_CORREO:-carga@pmbok.test}
+            CARGA_CLAVE: ${CARGA_CLAVE:-carga-local-2026}
+        # El vendor/ que ya instaló el job (en local, el de la carpeta del proyecto), sin el
+        # volumen app-vendor del entorno local.
+        volumes: !override
+            - ./:/var/www/html
+
+    mongodb:
+        # Sin puerto publicado: en CI el 27017 lo ocupa la MongoDB de los tests de la 016.
+        ports: !reset []
+
+    grafana:
+        environment:
+            # Captura del panel con el renderizador de imágenes de Grafana (DE-16, research R10).
+            GF_RENDERING_SERVER_URL: http://renderizador:8081/render
+            GF_RENDERING_CALLBACK_URL: http://grafana:3000/
+            # Grafana 13 no acepta el token por defecto: uno aleatorio por ejecución, compartido
+            # con el renderizador (lo genera entorno-rendimiento.sh).
+            GF_RENDERING_RENDERER_TOKEN: ${RENDERIZADOR_TOKEN:?lo genera .github/scripts/entorno-rendimiento.sh}
+        depends_on:
+            renderizador:
+                condition: service_healthy
+
+    # Renderizador de imágenes de Grafana (nodo renderer-ci). Solo existe en este entorno.
+    renderizador:
+        image: grafana/grafana-image-renderer:v5.12.12
+        environment:
+            AUTH_TOKEN: ${RENDERIZADOR_TOKEN:?lo genera .github/scripts/entorno-rendimiento.sh}
