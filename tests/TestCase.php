@@ -4,9 +4,12 @@ namespace Tests;
 
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\Vite;
+use Tests\Concerns\VaciaLaBaseDeDatos;
 
 abstract class TestCase extends BaseTestCase
 {
+    use VaciaLaBaseDeDatos;
+
     protected function setUp(): void
     {
         parent::setUp();

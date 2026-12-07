@@ -32,7 +32,25 @@ docker compose logs app  # qué hizo al arrancar
 
 ## Página de estado
 
-Abre <http://localhost:8000>: redirige a `/estado`, que dice si la aplicación funciona y si está conectada a MongoDB. Responde **200** si todo funciona y **503** si la base de datos no responde, así que también sirve para comprobaciones automáticas.
+Abre <http://localhost:8000/estado>: dice si la aplicación funciona y si está conectada a MongoDB. Responde **200** si todo funciona y **503** si la base de datos no responde, así que también sirve para comprobaciones automáticas. No pide sesión.
+
+## Primer acceso
+
+Con la base de datos vacía nadie puede entrar. Crea el primer Superadmin desde la consola (pide nombre, correo y contraseña):
+
+```bash
+docker compose exec app php artisan usuarios:crear-superadmin
+```
+
+Después abre <http://localhost:8000> e inicia sesión. El Superadmin da de alta al resto de personas en «Usuarios»; cada una recibe un enlace para elegir su contraseña. En «Proyectos» registra los proyectos con su gerente; el gerente arma el equipo (Aprobador y Miembros) y propone el avance de fase. El «Cuadro de mando» del menú (Superadmin) resume el portafolio, y cada proyecto tiene el suyo para su gerente.
+
+Al traer cambios con migraciones nuevas, aplícalas: `docker compose exec app php artisan migrate`.
+
+Mientras no exista el simulador de correo (spec 015), los correos se escriben en el registro de la aplicación. Para sacar el último enlace de contraseña:
+
+```bash
+docker compose exec app grep -o "http[^ <\"]*restablecer-contrasena[^ <\"]*" storage/logs/laravel.log | tail -1
+```
 
 ## Interfaz: estilos, scripts y fuentes
 

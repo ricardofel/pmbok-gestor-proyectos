@@ -9,7 +9,10 @@ Proyecto académico (UTPL, Arquitectura de Software): gestor de proyectos de sof
 - **Hecho:** la arquitectura completa en `docs/`. Comprende las decisiones (`decisiones-arquitectonicas.md`), la especificación (`arquitectura.json`), los 35 diagramas UML 4+1 en draw.io con sus PNG y los generadores en Python que los producen (`docs/herramientas/`).
 - **Hecho (spec 000):** Spec Kit 1.4.8 inicializado para Claude Code y la constitución ratificada en `.specify/memory/constitution.md`.
 - **Hecho (spec 001):** la base de la aplicación: Laravel 13 (PHP 8.4, PHP-FPM con Nginx) y MongoDB 8.0 en Docker Compose, la página de estado (`/estado`) y Pint, Larastan y Pest en el contenedor. Cómo arrancar y los comandos: `README.md`.
-- **Pendiente:** el resto de specs (usuarios y roles, fases, indicadores…). El reparto y el orden están en `plan.md`. Actualiza este archivo cuando cambie algo de lo de abajo.
+- **Hecho (spec 002):** usuarios, roles y auditoría: sesión con límite de intentos, recuperación de contraseña, gestión de usuarios por el Superadmin, `ProyectoPolicy` con la matriz de ADR-003 (las specs siguientes autorizan con `update` y `aprobar`), `Auditoria::registrar` para la bitácora y el comando `usuarios:crear-superadmin`.
+- **Hecho (spec 003):** portafolio con filtros, equipo del proyecto (Aprobadores y Miembros) y motor de fases: `App\Services\Fases` propone, aprueba y rechaza el avance, y las specs de fase marcan sus entregables obligatorios con `marcarEntregable($autor, $proyecto, 'clave', true)`. Las fases van embebidas en `proyectos.fases` y los entregables por defecto de cada fase están en `plantillas_fase` (contrato en `specs/003-portafolio-y-fases/contracts/`).
+- **Hecho (spec 005):** CMI básico. `App\Services\Indicadores` calcula al vuelo el CMI de proyecto (gerente asignado y Superadmin, habilidad `verCmi`) y el de portafolio (Gate `ver-cmi-portafolio`); los umbrales por defecto están en `config/indicadores.php`, que la 010 hará configurables. Las barras son HTML y CSS hasta que la 017 traiga Chart.js.
+- **Pendiente:** el resto de specs (fases concretas, CMI completo…). El reparto y el orden están en `plan.md`. Actualiza este archivo cuando cambie algo de lo de abajo.
 
 ## Comandos
 
@@ -28,6 +31,8 @@ docker compose exec app php artisan …                 # Artisan
 - MongoDB es la única base de datos (`mongodb/laravel-mongodb`): no hay migraciones SQL; los modelos extienden `MongoDB\Laravel\Eloquent\Model` (o `MongoDB\Laravel\Auth\User`).
 - `vendor/` vive en el volumen `app-vendor`, no en la carpeta del proyecto (rendimiento en Windows y macOS).
 - Código: `declare(strict_types=1)` en `app/`, controladores delgados y la lógica en `app/Services/`, pruebas antes que el código (constitución, principio de test-first).
+- Pruebas: `RefreshDatabase` no sirve (MongoDB sin replica set no tiene transacciones); `tests/TestCase.php` usa el trait `VaciaLaBaseDeDatos`, que vacía `pmbok_test` antes de cada prueba. PHPStan analiza también `tests/`: en Pest usa variables locales y helpers de `tests/Pest.php` (por ejemplo `iniciarComoSuperadmin()`), no `$this->propiedad`.
+- Cada cambio que deba quedar en la bitácora se registra con `App\Services\Auditoria::registrar(...)`; las acciones nuevas se añaden al enumerado `AccionAuditoria`.
 
 ## Diagramas: el JSON manda (skill drawio-uml)
 
