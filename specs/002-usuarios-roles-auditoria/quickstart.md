@@ -23,7 +23,7 @@ Pide nombre, correo y contraseña (dos veces). **Esperado**: «Superadmin creado
 2. Copia el enlace del correo, que mientras no exista el simulador de la spec 015 está en el registro de la aplicación:
 
    ```bash
-   docker compose exec app grep -o "http[^ ]*restablecer-contrasena[^ \"]*" storage/logs/laravel.log | tail -1
+   docker compose exec app grep -o "http[^ <\"]*restablecer-contrasena[^ <\"]*" storage/logs/laravel.log | tail -1
    ```
 
 3. Cierra sesión, abre el enlace, pon una contraseña de 8 o más caracteres y confírmala. **Esperado**: aviso de contraseña cambiada; entras con ella.
@@ -51,7 +51,7 @@ Con la sesión de «Gerente Uno», abre `http://localhost:8000/proyectos/<id de 
 
 ## 6. Bitácora (historia 5)
 
-Como Superadmin, abre «Bitácora». **Esperado**: los registros de los pasos anteriores, del más reciente al más antiguo, con autor, acción, usuario afectado y valores anterior y nuevo (el cambio de rol muestra «Gerente de proyecto → ninguno»). Filtra por autor y por la fecha de hoy. **Esperado**: solo los registros que cumplen los filtros. Pon una fecha final anterior a la inicial. **Esperado**: error en el filtro.
+Como Superadmin, abre «Bitácora». **Esperado**: los registros de los pasos anteriores, del más reciente al más antiguo, con autor, acción, usuario afectado y valores anterior y nuevo (el cambio de rol muestra «Gerente de proyecto» como valor anterior y «Sin rol global» como nuevo). Filtra por autor y por la fecha de hoy. **Esperado**: solo los registros que cumplen los filtros. Pon una fecha final anterior a la inicial. **Esperado**: error en el filtro.
 
 ## 7. Calidad
 

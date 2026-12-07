@@ -84,6 +84,7 @@ app/
 │   │   └── UsuarioController.php
 │   ├── Middleware/AsegurarUsuarioActivo.php
 │   └── Requests/
+│       ├── Concerns/{NormalizaElCorreo,ValidaLosDatosDelUsuario}.php
 │       ├── Auth/IniciarSesionRequest.php
 │       ├── Auth/EnviarEnlaceRequest.php
 │       ├── Auth/RestablecerContrasenaRequest.php
@@ -103,7 +104,9 @@ app/
 │   └── UsuarioPolicy.php
 └── Services/
     ├── Auditoria.php
-    └── GestionDeUsuarios.php
+    ├── GestionDeUsuarios.php
+    ├── RecuperacionDeContrasena.php             # broker de Laravel y límite de un envío por minuto
+    └── Sesion.php                              # cierre de sesión (botón y usuario desactivado)
 database/
 ├── factories/{Usuario,Proyecto,Membresia}Factory.php
 └── migrations/                                  # índices de MongoDB

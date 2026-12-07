@@ -53,6 +53,8 @@ Reglas:
 |---|---|---|
 | `viewAny`, `create`, `update` de `Usuario` | Superadmin | `UsuarioPolicy` |
 | `desactivar` de `Usuario` | Superadmin, sobre otro usuario | `UsuarioPolicy` |
+| `cambiarRol` de `Usuario` | Superadmin, sobre otro usuario (FR-016) | `UsuarioPolicy`; el formulario no ofrece el rol al editarse a uno mismo |
+| `reactivar` de `Usuario` | Superadmin | `UsuarioPolicy` |
 | `viewAny` de `RegistroAuditoria` | Superadmin | `RegistroAuditoriaPolicy` |
 
 ## Bitácora: acciones de esta spec

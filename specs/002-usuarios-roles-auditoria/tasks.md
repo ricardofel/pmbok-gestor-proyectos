@@ -142,9 +142,9 @@ description: "Tareas de la spec 002: usuarios, roles, aislamiento y auditoría"
 
 ## Fase 8: Cierre
 
-- [ ] T036 Pint, Larastan y Pest en verde; cobertura de Services y Policies (objetivo 100 %, mínimo 80 %)
-- [ ] T037 [P] `README.md` (primer Superadmin y correo en el registro) y `CLAUDE.md`; sección 10 de `plan.md` (filas `autenticacion`, `policies`, `form-requests`, `svc-auditoria`)
-- [ ] T038 Recorrer [quickstart.md](quickstart.md) en el navegador y anotar el resultado en el PR
+- [x] T036 Pint, Larastan y Pest en verde; cobertura de Services y Policies (objetivo 100 %, mínimo 80 %)
+- [x] T037 [P] `README.md` (primer Superadmin y correo en el registro) y `CLAUDE.md`; sección 10 de `plan.md` (filas `autenticacion`, `policies`, `form-requests`, `svc-auditoria`)
+- [x] T038 Recorrer [quickstart.md](quickstart.md) en el navegador y anotar el resultado en el PR
 
 ---
 
