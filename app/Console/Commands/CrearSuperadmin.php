@@ -32,8 +32,8 @@ final class CrearSuperadmin extends Command
         ];
 
         $validador = Validator::make($datos, [
-            'nombre' => ['required', 'string', 'max:255'],
-            'correo' => ['required', 'string', 'email', 'max:255', Rule::unique('usuarios', 'correo')],
+            'nombre' => ['required', 'string', 'max:120'],
+            'correo' => ['required', 'string', 'email', 'max:254', Rule::unique('usuarios', 'correo')],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 

@@ -23,7 +23,7 @@ use MongoDB\Laravel\Auth\User as Authenticatable;
  * @property string $id
  * @property string $nombre
  * @property string $correo
- * @property string $password resumen de la contraseña, nunca en claro
+ * @property string|null $password resumen de la contraseña (nulo hasta que la elige), nunca en claro
  * @property Rol|null $rol
  * @property bool $activo
  */

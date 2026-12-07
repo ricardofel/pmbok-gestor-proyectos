@@ -1,10 +1,15 @@
 <?php
 
+use App\Http\Controllers\AuditoriaController;
 use App\Http\Controllers\Auth\RecuperacionContrasenaController;
 use App\Http\Controllers\Auth\RestablecimientoContrasenaController;
 use App\Http\Controllers\Auth\SesionController;
 use App\Http\Controllers\EstadoController;
 use App\Http\Controllers\InicioController;
+use App\Http\Controllers\ProyectoController;
+use App\Http\Controllers\UsuarioController;
+use App\Models\RegistroAuditoria;
+use App\Models\Usuario;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -31,6 +36,22 @@ Route::middleware('guest')->group(function (): void {
 Route::middleware(['auth', 'activo'])->group(function (): void {
     Route::post('/cerrar-sesion', [SesionController::class, 'destroy'])->name('sesion.cerrar');
     Route::get('/inicio', InicioController::class)->name('inicio');
+
+    Route::get('/proyectos/{proyecto}', [ProyectoController::class, 'show'])
+        ->name('proyectos.show')
+        ->middleware('can:view,proyecto');
+
+    // Gestión de usuarios: solo el Superadmin (UsuarioPolicy).
+    Route::get('/usuarios', [UsuarioController::class, 'index'])->name('usuarios.index')->can('viewAny', Usuario::class);
+    Route::get('/usuarios/crear', [UsuarioController::class, 'create'])->name('usuarios.create')->can('create', Usuario::class);
+    Route::post('/usuarios', [UsuarioController::class, 'store'])->name('usuarios.store')->can('create', Usuario::class);
+    Route::get('/usuarios/{usuario}/editar', [UsuarioController::class, 'edit'])->name('usuarios.edit')->can('update', 'usuario');
+    Route::put('/usuarios/{usuario}', [UsuarioController::class, 'update'])->name('usuarios.update')->can('update', 'usuario');
+    Route::post('/usuarios/{usuario}/desactivar', [UsuarioController::class, 'desactivar'])->name('usuarios.desactivar')->can('desactivar', 'usuario');
+    Route::post('/usuarios/{usuario}/reactivar', [UsuarioController::class, 'reactivar'])->name('usuarios.reactivar')->can('reactivar', 'usuario');
+
+    // Bitácora: solo consulta y solo el Superadmin (RegistroAuditoriaPolicy).
+    Route::get('/bitacora', [AuditoriaController::class, 'index'])->name('auditoria.index')->can('viewAny', RegistroAuditoria::class);
 });
 
 // Sin sesión ni cookies: la consultan comprobaciones automáticas cada pocos segundos y no

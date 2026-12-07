@@ -26,7 +26,7 @@ final class RestablecerContrasenaRequest extends FormRequest
     {
         return [
             'token' => ['required', 'string'],
-            'correo' => ['required', 'string', 'email', 'max:255'],
+            'correo' => ['required', 'string', 'email', 'max:254'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ];
     }

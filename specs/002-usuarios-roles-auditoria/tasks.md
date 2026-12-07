@@ -33,7 +33,7 @@ description: "Tareas de la spec 002: usuarios, roles, aislamiento y auditoría"
 - [x] T007 Crear las migraciones de índices de `database/migrations/` (research R6) y añadir `php artisan migrate --force` a `docker/app/entrypoint.d/20-preparar-laravel.sh`
 - [x] T008 Prueba de `Auditoria` en `tests/Feature/Auditoria/ServicioAuditoriaTest.php`: autor con sesión y «Sistema», valores, inmutabilidad (debe fallar)
 - [x] T009 Implementar `app/Services/Auditoria.php` (`registrar`) hasta que T008 pase
-- [ ] T010 Layouts mínimos `resources/views/layouts/app.blade.php` e `invitado.blade.php`, `resources/views/errors/403.blade.php` y `resources/views/partials/paginacion.blade.php` (research R10)
+- [x] T010 Layouts mínimos `resources/views/layouts/app.blade.php` e `invitado.blade.php`, `resources/views/errors/403.blade.php` y `resources/views/partials/paginacion.blade.php` (research R10)
 
 **Punto de control**: modelos, índices, auditoría y pantallas base listos.
 
@@ -71,13 +71,13 @@ description: "Tareas de la spec 002: usuarios, roles, aislamiento y auditoría"
 
 ### Pruebas (antes del código)
 
-- [ ] T019 [P] [US2] `tests/Feature/Policies/ProyectoPolicyTest.php`: cada papel de la matriz (Superadmin, gerente asignado, gerente ajeno, Aprobador, Miembro, sin relación, gerente con membresía de Aprobador en su proyecto) por cada habilidad (`view`, `update`, `aprobar`) (SC-002)
-- [ ] T020 [P] [US2] `tests/Feature/Proyectos/VerProyectoTest.php`: el gerente ajeno recibe 403 sin datos; el asignado, el Aprobador, el Miembro y el Superadmin lo ven; proyecto inexistente o id no válido, 404; sin sesión, a `sesion.crear`
+- [x] T019 [P] [US2] `tests/Feature/Policies/ProyectoPolicyTest.php`: cada papel de la matriz (Superadmin, gerente asignado, gerente ajeno, Aprobador, Miembro, sin relación, gerente con membresía de Aprobador en su proyecto) por cada habilidad (`view`, `update`, `aprobar`) (SC-002)
+- [x] T020 [P] [US2] `tests/Feature/Proyectos/VerProyectoTest.php`: el gerente ajeno recibe 403 sin datos; el asignado, el Aprobador, el Miembro y el Superadmin lo ven; proyecto inexistente o id no válido, 404; sin sesión, a `sesion.crear`
 
 ### Implementación
 
-- [ ] T021 [US2] `app/Policies/ProyectoPolicy.php` (contrato, matriz)
-- [ ] T022 [US2] `app/Http/Controllers/ProyectoController.php` (`show`), vista `proyectos/show.blade.php` y ruta `proyectos.show` con `can:view,proyecto`
+- [x] T021 [US2] `app/Policies/ProyectoPolicy.php` (contrato, matriz)
+- [x] T022 [US2] `app/Http/Controllers/ProyectoController.php` (`show`), vista `proyectos/show.blade.php` y ruta `proyectos.show` con `can:view,proyecto`
 
 **Punto de control**: aislamiento probado; las specs siguientes autorizan con esta Policy.
 
@@ -91,16 +91,16 @@ description: "Tareas de la spec 002: usuarios, roles, aislamiento y auditoría"
 
 ### Pruebas (antes del código)
 
-- [ ] T023 [P] [US3] `tests/Feature/Policies/UsuarioPolicyTest.php`: solo el Superadmin; no puede desactivarse a sí mismo
-- [ ] T024 [P] [US3] `tests/Feature/Usuarios/GestionDeUsuariosTest.php` (Service): alta con enlace enviado y registro `alta`; edición y `cambio_rol` con valores anterior y nuevo; `baja` y `reactivacion`; nunca la contraseña en los valores; el Superadmin no cambia su rol ni se da de baja
-- [ ] T025 [P] [US3] `tests/Feature/Usuarios/PantallasUsuariosTest.php`: lista, alta, edición, baja y reactivación por HTTP; correo duplicado (también con mayúsculas) con error en el campo; 403 para quien no es Superadmin
+- [x] T023 [P] [US3] `tests/Feature/Policies/UsuarioPolicyTest.php`: solo el Superadmin; no puede desactivarse a sí mismo
+- [x] T024 [P] [US3] `tests/Feature/Usuarios/GestionDeUsuariosTest.php` (Service): alta con enlace enviado y registro `alta`; edición y `cambio_rol` con valores anterior y nuevo; `baja` y `reactivacion`; nunca la contraseña en los valores; el Superadmin no cambia su rol ni se da de baja
+- [x] T025 [P] [US3] `tests/Feature/Usuarios/PantallasUsuariosTest.php`: lista, alta, edición, baja y reactivación por HTTP; correo duplicado (también con mayúsculas) con error en el campo; 403 para quien no es Superadmin
 
 ### Implementación
 
-- [ ] T026 [US3] `app/Policies/UsuarioPolicy.php`
-- [ ] T027 [US3] `app/Services/GestionDeUsuarios.php` y `app/Notifications/EnlaceDeContrasena.php`
-- [ ] T028 [US3] `app/Http/Requests/GuardarUsuarioRequest.php` y `ActualizarUsuarioRequest.php`
-- [ ] T029 [US3] `app/Http/Controllers/UsuarioController.php`, vistas `usuarios/*.blade.php` y rutas `usuarios.*`
+- [x] T026 [US3] `app/Policies/UsuarioPolicy.php`
+- [x] T027 [US3] `app/Services/GestionDeUsuarios.php` y `app/Notifications/EnlaceDeContrasena.php`
+- [x] T028 [US3] `app/Http/Requests/GuardarUsuarioRequest.php` y `ActualizarUsuarioRequest.php`
+- [x] T029 [US3] `app/Http/Controllers/UsuarioController.php`, vistas `usuarios/*.blade.php` y rutas `usuarios.*`
 
 **Punto de control**: la aceptación «alta, baja y cambio de rol en la bitácora con valor anterior y nuevo» está probada.
 
@@ -131,12 +131,12 @@ description: "Tareas de la spec 002: usuarios, roles, aislamiento y auditoría"
 
 ### Pruebas (antes del código)
 
-- [ ] T033 [P] [US5] `tests/Feature/Auditoria/ConsultarBitacoraTest.php`: orden de más reciente a más antigua; filtros por autor, acción, entidad y fechas, combinados; fecha final anterior a la inicial con error; paginación de 25; «Sistema» como autor; 403 para quien no es Superadmin; sin rutas de edición ni borrado; ningún registro con contraseña o token tras todo el flujo (SC-006)
+- [x] T033 [P] [US5] `tests/Feature/Auditoria/ConsultarBitacoraTest.php`: orden de más reciente a más antigua; filtros por autor, acción, entidad y fechas, combinados; fecha final anterior a la inicial con error; paginación de 25; «Sistema» como autor; 403 para quien no es Superadmin; sin rutas de edición ni borrado; ningún registro con contraseña o token tras todo el flujo (SC-006)
 
 ### Implementación
 
-- [ ] T034 [US5] `app/Policies/RegistroAuditoriaPolicy.php`, `Auditoria::consultar` y `app/Http/Requests/FiltrarAuditoriaRequest.php`
-- [ ] T035 [US5] `app/Http/Controllers/AuditoriaController.php`, vista `auditoria/index.blade.php` y ruta `auditoria.index`
+- [x] T034 [US5] `app/Policies/RegistroAuditoriaPolicy.php`, `Auditoria::consultar` y `app/Http/Requests/FiltrarAuditoriaRequest.php`
+- [x] T035 [US5] `app/Http/Controllers/AuditoriaController.php`, vista `auditoria/index.blade.php` y ruta `auditoria.index`
 
 ---
 

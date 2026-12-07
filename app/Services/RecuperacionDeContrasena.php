@@ -49,6 +49,15 @@ final class RecuperacionDeContrasena
     }
 
     /**
+     * Enlace para que una persona recién dada de alta elija su contraseña: sin el límite
+     * de un envío por minuto, que es para las peticiones anónimas (FR-013).
+     */
+    public function enviarEnlaceDeAlta(Usuario $usuario): void
+    {
+        $this->broker()->sendResetLink(['correo' => $usuario->correo, 'activo' => true]);
+    }
+
+    /**
      * Cambia la contraseña si el enlace es válido, no ha caducado y es de ese correo.
      */
     public function restablecer(string $correo, string $token, string $password): bool

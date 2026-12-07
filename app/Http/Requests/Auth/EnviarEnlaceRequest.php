@@ -25,7 +25,7 @@ final class EnviarEnlaceRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'correo' => ['required', 'string', 'email', 'max:255'],
+            'correo' => ['required', 'string', 'email', 'max:254'],
         ];
     }
 }
