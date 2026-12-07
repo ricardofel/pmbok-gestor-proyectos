@@ -23,7 +23,7 @@ class CorteValorGanadoFactory extends Factory
     {
         return [
             'proyecto_id' => Proyecto::factory(),
-            'fecha_corte' => CarbonImmutable::now('UTC')->startOfDay(),
+            'fecha_corte' => CarbonImmutable::today(),
             'bac' => 10000.0,
             'pv' => 5000.0,
             'ev' => 4500.0,

@@ -19,6 +19,7 @@ use App\Models\Riesgo;
 use App\Models\SolicitudCambio;
 use App\Models\Tarea;
 use App\Models\Usuario;
+use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 
 it('cada relación del proyecto devuelve solo sus datos (FR-004)', function (string $relacion, string $modelo) {
@@ -71,6 +72,25 @@ it('las fechas de las colecciones propias se leen como fechas (research R2)', fu
     [CorteValorGanado::class, 'fecha_corte'],
     [SolicitudCambio::class, 'fecha'],
 ]);
+
+it('las fechas sin hora se leen como el mismo día en la zona de la aplicación (research R2)', function () {
+    $hoy = CarbonImmutable::today()->toDateString();
+
+    expect(RegistroHoras::factory()->create()->fresh()->fecha->toDateString())->toBe($hoy)
+        ->and(LeccionAprendida::factory()->create()->fresh()->fecha->toDateString())->toBe($hoy)
+        ->and(CorteValorGanado::factory()->create()->fresh()->fecha_corte->toDateString())->toBe($hoy)
+        ->and(RegistroHoras::factory()->create(['fecha' => $hoy])->fresh()->fecha->toDateString())->toBe($hoy);
+});
+
+it('la fábrica numera las versiones de una línea base de una en una (FR-008)', function () {
+    $proyecto = Proyecto::factory()->create();
+    LineaBase::factory()->for($proyecto)->costo()->create();
+    LineaBase::factory()->for($proyecto)->costo()->create();
+    LineaBase::factory()->for($proyecto)->cronograma()->create();
+
+    expect($proyecto->lineasBase()->where('tipo', 'costo')->orderBy('version')->pluck('version')->all())->toBe([1, 2])
+        ->and($proyecto->lineasBase()->where('tipo', 'cronograma')->value('version'))->toBe(1);
+});
 
 it('una tarea conoce a su responsable y sus horas, y cada registro su tarea y su autor', function () {
     $responsable = Usuario::factory()->create();

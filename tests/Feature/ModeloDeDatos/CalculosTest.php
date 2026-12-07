@@ -71,6 +71,14 @@ it('sin valor planificado el SPI queda sin valor, sin error (FR-006)', function 
         ->and($corte->sv())->toEqualWithDelta(0.0, 0.0001);
 });
 
+it('un importe ausente en un divisor deja el índice sin valor, sin error', function () {
+    $corte = CorteValorGanado::factory()->make(['ac' => null, 'pv' => null]);
+
+    expect($corte->cpi())->toBeNull()
+        ->and($corte->spi())->toBeNull()
+        ->and($corte->eac())->toBeNull();
+});
+
 it('da la versión vigente de cada tipo y la suma de sus partidas (FR-007)', function () {
     $proyecto = Proyecto::factory()->create();
     LineaBase::factory()->for($proyecto)->costo([100.0, 50.0])->version(1, vigente: false)->create();

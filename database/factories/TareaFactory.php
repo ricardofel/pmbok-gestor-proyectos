@@ -22,7 +22,7 @@ class TareaFactory extends Factory
      */
     public function definition(): array
     {
-        $hoy = CarbonImmutable::now('UTC');
+        $hoy = CarbonImmutable::today();
 
         return [
             'proyecto_id' => Proyecto::factory(),

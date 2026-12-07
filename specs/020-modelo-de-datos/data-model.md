@@ -7,7 +7,7 @@ Convenciones:
 - Identificadores como texto (el `_id` de MongoDB, que Eloquent expone como `id`).
 - **Importes:** número con 2 decimales.
 - **Fechas:**
-  - En las colecciones propias: fecha de MongoDB en UTC (cast `date` o `datetime`).
+  - En las colecciones propias: fecha de MongoDB (cast `date` o `datetime`). Las de solo día (cast `date`) se asignan como texto `AAAA-MM-DD` o como `CarbonImmutable::today()`, y se leen en la zona de la aplicación (research R2).
   - Dentro de un documento embebido: texto `AAAA-MM-DD`, o ISO 8601 en UTC si lleva hora, como en la 003.
 
 ## Enumerados (`app/Enums`)
@@ -204,7 +204,7 @@ El campo `adjunto` guarda solo una referencia (research R6).
 | `bac` | importe | BAC de la línea base de costo vigente en la fecha del corte (research R5) |
 | `pv`, `ev`, `ac` | importe | |
 
-**Métodos** (todos `?float`; dan `null` si dividirían por cero o dependen de un valor nulo):
+Los cuatro importes son obligatorios. **Métodos**: `cv()` y `sv()` devuelven `float`; los demás devuelven `?float` y dan `null` si dividirían por cero, si el divisor falta o si dependen de un valor nulo:
 - `cv()` = EV − AC;
 - `sv()` = EV − PV;
 - `cpi()` = EV ÷ AC;
@@ -221,7 +221,7 @@ Una por modelo nuevo. Por defecto cada una crea su propio proyecto. Con `->for($
 
 | Fábrica | Estados |
 |---|---|
-| `LineaBaseFactory` | `alcance()`, `cronograma()`, `costo(array $montos)`, `aprobada()`, `version(int, bool $vigente)` |
+| `LineaBaseFactory` | `alcance()`, `cronograma()`, `costo(array $montos)`, `aprobada()`, `version(int, bool $vigente)`. Numera la versión sola si se crean de una en una; con `->count()`, fijarla con `version()` o `sequence()` |
 | `TareaFactory` | `estado(EstadoTarea, int $avance)` |
 | `RiesgoFactory` | `conSeveridad(int $probabilidad, int $impacto)`, `cerrado()` |
 | `IncidenteFactory` | `resuelto()` |

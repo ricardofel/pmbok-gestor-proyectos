@@ -28,7 +28,7 @@ class LeccionAprendidaFactory extends Factory
             'usuario_id' => Usuario::factory(),
             'fase' => Fase::Cierre,
             'descripcion' => 'Conviene '.fake()->words(5, true),
-            'fecha' => CarbonImmutable::now('UTC')->startOfDay(),
+            'fecha' => CarbonImmutable::today(),
         ];
     }
 }

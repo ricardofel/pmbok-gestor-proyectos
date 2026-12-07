@@ -27,7 +27,7 @@ class RegistroHorasFactory extends Factory
             'proyecto_id' => Proyecto::factory(),
             'tarea_id' => fn (array $atributos): string => Tarea::factory()->create(['proyecto_id' => $atributos['proyecto_id']])->id,
             'usuario_id' => Usuario::factory(),
-            'fecha' => CarbonImmutable::now('UTC')->startOfDay(),
+            'fecha' => CarbonImmutable::today(),
             'horas' => 4.0,
             'costo' => 100.0,
         ];

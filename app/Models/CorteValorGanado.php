@@ -69,7 +69,7 @@ class CorteValorGanado extends Model
      */
     public function cpi(): ?float
     {
-        return $this->ac === 0.0 ? null : $this->ev / $this->ac;
+        return self::esCero($this->ac) ? null : $this->ev / $this->ac;
     }
 
     /**
@@ -77,7 +77,7 @@ class CorteValorGanado extends Model
      */
     public function spi(): ?float
     {
-        return $this->pv === 0.0 ? null : $this->ev / $this->pv;
+        return self::esCero($this->pv) ? null : $this->ev / $this->pv;
     }
 
     /**
@@ -108,5 +108,13 @@ class CorteValorGanado extends Model
         $eac = $this->eac();
 
         return $eac === null ? null : $this->bac - $eac;
+    }
+
+    /**
+     * Un divisor ausente (documento sin el campo) o 0 no se puede usar.
+     */
+    private static function esCero(?float $valor): bool
+    {
+        return $valor === null || $valor === 0.0;
     }
 }

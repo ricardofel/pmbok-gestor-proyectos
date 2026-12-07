@@ -9,7 +9,8 @@
 ## R2. Fechas: de MongoDB en las colecciones, texto en lo embebido
 
 - **Decisión**:
-  - En las colecciones propias, las fechas usan los casts `date` y `datetime` y se guardan como fechas de MongoDB en UTC. Así se puede filtrar por rango, por ejemplo el costo real hasta una fecha de corte.
+  - En las colecciones propias, las fechas usan los casts `date` y `datetime` y se guardan como fechas de MongoDB. Así se puede filtrar por rango, por ejemplo el costo real hasta una fecha de corte.
+  - Las de solo día (cast `date`) se guardan al empezar el día en la zona de la aplicación (`America/Guayaquil`), porque el cast las lee en esa zona. Se asignan como texto `AAAA-MM-DD` o como `CarbonImmutable::today()`. Una medianoche UTC se leería como el día anterior.
   - Dentro de un documento embebido (acta, cronograma de una línea base, evidencias) van como texto: `AAAA-MM-DD` si es solo el día, ISO 8601 UTC si lleva hora.
 - **Por qué**: Eloquent solo convierte los campos de primer nivel. Las fechas embebidas como texto siguen la decisión R1 de la 003, que ya funciona en `proyectos.fases`.
 - **Alternativas**: todo como fecha de MongoDB, lo que obliga a convertir a mano cada fecha embebida.

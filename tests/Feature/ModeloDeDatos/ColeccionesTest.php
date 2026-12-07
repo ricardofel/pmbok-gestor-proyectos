@@ -50,6 +50,18 @@ it('crea la colección con los índices de ADR-002 (FR-002)', function (string $
     'cortes_evm' => ['cortes_evm', ['proyecto_id,fecha_corte']],
 ]);
 
+it('la migración se deshace y se rehace, y da interesados vacíos a los proyectos anteriores', function () {
+    $migracion = require database_path('migrations/2026_12_07_000003_crear_colecciones_de_las_fases.php');
+    $migracion->down();
+    expect(indicesDeLaColeccion('tareas'))->toBe([]);
+
+    DB::connection('mongodb')->table('proyectos')->insert(['nombre' => 'Proyecto de la 003']);
+    $migracion->up();
+
+    expect(DB::connection('mongodb')->table('proyectos')->where('nombre', 'Proyecto de la 003')->value('interesados'))->toBe([])
+        ->and(indicesDeLaColeccion('tareas'))->toBe(['proyecto_id,estado', 'responsable_id']);
+});
+
 it('cada valor de los enumerados nuevos tiene etiqueta en español (P-14)', function (string $enumerado) {
     foreach ($enumerado::cases() as $caso) {
         expect($caso->etiqueta())->toBeString()->toBeTruthy();

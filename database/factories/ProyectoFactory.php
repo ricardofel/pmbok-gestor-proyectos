@@ -73,7 +73,7 @@ class ProyectoFactory extends Factory
     public function conActa(bool $aprobada = true): static
     {
         return $this->state(function () use ($aprobada): array {
-            $hoy = CarbonImmutable::now('UTC');
+            $hoy = CarbonImmutable::today();
 
             return ['acta' => [
                 'objetivo' => 'Digitalizar la gestión de pedidos.',
@@ -86,7 +86,7 @@ class ProyectoFactory extends Factory
                 'restricciones' => 'Entrega antes de fin de semestre.',
                 'aprobada' => $aprobada,
                 'aprobacion' => $aprobada ? [
-                    'fecha' => $hoy->toIso8601String(),
+                    'fecha' => CarbonImmutable::now('UTC')->toIso8601String(),
                     'usuario_id' => Usuario::factory()->create()->id,
                     'comentario' => 'Aprobada por el sponsor.',
                 ] : null,

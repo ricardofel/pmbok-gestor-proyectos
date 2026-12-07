@@ -11,7 +11,10 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * Líneas base (spec 020): por defecto la versión 1 de alcance, propuesta y sin aprobar.
+ * Líneas base (spec 020): por defecto la versión siguiente a las que ya tenga el proyecto de
+ * ese tipo (la 1 si no hay ninguna), propuesta y sin aprobar. La numeración solo funciona
+ * creando de una en una: con ->count() todas se calculan antes de guardar ninguna, así que
+ * hay que fijar las versiones con ->version() o ->sequence().
  *
  * @extends Factory<LineaBase>
  */
@@ -47,7 +50,7 @@ class LineaBaseFactory extends Factory
      */
     public function cronograma(): static
     {
-        $hoy = CarbonImmutable::now('UTC');
+        $hoy = CarbonImmutable::today();
 
         return $this->state(['tipo' => TipoLineaBase::Cronograma, 'snapshot' => ['actividades' => [
             ['nombre' => 'Análisis', 'inicio' => $hoy->subDays(20)->toDateString(), 'fin' => $hoy->subDays(5)->toDateString(), 'es_hito' => false],
