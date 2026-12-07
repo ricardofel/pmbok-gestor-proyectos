@@ -927,13 +927,13 @@ Para explicar con honestidad al profesor qué está hecho. **Diseñado** indica 
 | CU-10 Proponer avance de fase | 003 | 1 | casos de uso y secuencia BCE | sí (003) | sí |
 | CU-11 Verificar entregables obligatorios | 003 | 1 | casos de uso | sí (003); el gerente los marca a mano hasta que 004 a 009 los conecten | sí |
 | CU-12 Aprobar avance de fase | 003 | 1 | casos de uso | sí (003) | sí |
-| CU-13 Elaborar acta de constitución | 004 | 1 | casos de uso y secuencia BCE | no | sí |
-| CU-14 Registrar interesados | 004 | 1 | casos de uso | no | sí |
-| CU-15 Aprobar acta de constitución | 004 | 1 | casos de uso | no | sí |
-| CU-16 Elaborar plan del proyecto | 006 | 1 | casos de uso | no | sí (datos precargados) |
-| CU-17 Gestionar riesgos | 006 | 1 | casos de uso | no | sí |
-| CU-41 Proponer líneas base | 006 | 1 | casos de uso | no | sí |
-| CU-18 Aprobar líneas base | 006 | 1 | casos de uso | no | sí |
+| CU-13 Elaborar acta de constitución | 004 | 1 | casos de uso y secuencia BCE | sí (004) | sí |
+| CU-14 Registrar interesados | 004 | 1 | casos de uso | sí (004) | sí |
+| CU-15 Aprobar acta de constitución | 004 | 1 | casos de uso | sí (004) | sí |
+| CU-16 Elaborar plan del proyecto | 006 | 1 | casos de uso | sí (004): enfoque, comunicaciones, criterios, RACI, EDT, cronograma y presupuesto | sí |
+| CU-17 Gestionar riesgos | 006 | 1 | casos de uso | sí (004) | sí |
+| CU-41 Proponer líneas base | 006 | 1 | casos de uso | sí (004) | sí |
+| CU-18 Aprobar líneas base | 006 | 1 | casos de uso | sí (004) | sí |
 | CU-19 Gestionar tareas | 007 | 1 | casos de uso | no | sí |
 | CU-40 Actualizar mis tareas | 007 | 1 | casos de uso | no | no |
 | CU-20 Registrar horas y costos reales | 007 | 1 | casos de uso | no | sí |
@@ -971,7 +971,7 @@ Para explicar con honestidad al profesor qué está hecho. **Diseñado** indica 
 | Servicio de fases (`svc-fases`) | 003 | 1 | componentes y despliegue | sí (003): `App\Services\Fases` (proponer, aprobar, rechazar, marcar entregables) | sí |
 | Servicio de EVM (`svc-evm`) | 008 | 1 | componentes y despliegue | no | sí |
 | Servicio de indicadores (`svc-indicadores`) | 005 | 1 | componentes y despliegue | sí (005): `App\Services\Indicadores` con umbrales en `config/indicadores.php` | sí |
-| Servicio de líneas base y cambios (`svc-lineas-base`) | 006 | 1 | componentes y despliegue | no | sí |
+| Servicio de líneas base y cambios (`svc-lineas-base`) | 006 | 1 | componentes y despliegue | parcial (004): líneas base iniciales de alcance, cronograma y costo en `PlanificacionDelProyecto`; cambios versionados en 007 | sí |
 | Servicio de auditoría (`svc-auditoria`) | 002 | 1 | componentes y despliegue | sí (002): `Auditoria::registrar` y `consultar` | sí |
 | Servicio de exportación (`svc-exportacion`) | 010 | 2 | componentes y despliegue | no | no |
 | Generador de PDF (`generador-pdf`) | 010 | 2 | componentes y despliegue | no | no |

@@ -8,8 +8,10 @@ use App\Http\Controllers\AvanceDeFaseController;
 use App\Http\Controllers\CmiController;
 use App\Http\Controllers\EstadoController;
 use App\Http\Controllers\InicioController;
+use App\Http\Controllers\InicioDelProyectoController;
 use App\Http\Controllers\MembresiaController;
 use App\Http\Controllers\MetricasController;
+use App\Http\Controllers\PlanificacionDelProyectoController;
 use App\Http\Controllers\PlantillaFaseController;
 use App\Http\Controllers\ProyectoController;
 use App\Http\Controllers\UsuarioController;
@@ -62,6 +64,31 @@ Route::middleware(['auth', 'activo'])->group(function (): void {
     Route::post('/proyectos/{proyecto}/miembros', [MembresiaController::class, 'store'])->name('proyectos.miembros.store')->can('update', 'proyecto');
     Route::put('/proyectos/{proyecto}/miembros/{membresia}', [MembresiaController::class, 'update'])->name('proyectos.miembros.update')->can('update', 'proyecto');
     Route::delete('/proyectos/{proyecto}/miembros/{membresia}', [MembresiaController::class, 'destroy'])->name('proyectos.miembros.destroy')->can('update', 'proyecto');
+
+    // Spec 004: Fase de Inicio (acta de constitución e interesados).
+    Route::get('/proyectos/{proyecto}/inicio', [InicioDelProyectoController::class, 'show'])->name('proyectos.inicio.show')->can('view', 'proyecto');
+    Route::put('/proyectos/{proyecto}/inicio/acta', [InicioDelProyectoController::class, 'guardarActa'])->name('proyectos.inicio.acta.guardar')->can('update', 'proyecto');
+    Route::post('/proyectos/{proyecto}/inicio/acta/aprobar', [InicioDelProyectoController::class, 'aprobarActa'])->name('proyectos.inicio.acta.aprobar')->can('aprobar', 'proyecto');
+    Route::post('/proyectos/{proyecto}/inicio/interesados', [InicioDelProyectoController::class, 'agregarInteresado'])->name('proyectos.inicio.interesados.store')->can('update', 'proyecto');
+    Route::put('/proyectos/{proyecto}/inicio/interesados/{interesado}', [InicioDelProyectoController::class, 'actualizarInteresado'])->name('proyectos.inicio.interesados.update')->can('update', 'proyecto');
+    Route::delete('/proyectos/{proyecto}/inicio/interesados/{interesado}', [InicioDelProyectoController::class, 'quitarInteresado'])->name('proyectos.inicio.interesados.destroy')->can('update', 'proyecto');
+
+    // Spec 004: Fase de Planificación (plan, RACI, riesgos y líneas base iniciales).
+    Route::get('/proyectos/{proyecto}/planificacion', [PlanificacionDelProyectoController::class, 'show'])->name('proyectos.planificacion.show')->can('view', 'proyecto');
+    Route::put('/proyectos/{proyecto}/planificacion/plan', [PlanificacionDelProyectoController::class, 'guardarPlan'])->name('proyectos.planificacion.plan.guardar')->can('update', 'proyecto');
+    Route::post('/proyectos/{proyecto}/planificacion/raci', [PlanificacionDelProyectoController::class, 'agregarRaci'])->name('proyectos.planificacion.raci.store')->can('update', 'proyecto');
+    Route::delete('/proyectos/{proyecto}/planificacion/raci/{indice}', [PlanificacionDelProyectoController::class, 'quitarRaci'])->name('proyectos.planificacion.raci.destroy')->can('update', 'proyecto')->whereNumber('indice');
+    Route::post('/proyectos/{proyecto}/planificacion/riesgos', [PlanificacionDelProyectoController::class, 'registrarRiesgo'])->name('proyectos.planificacion.riesgos.store')->can('update', 'proyecto');
+    Route::put('/proyectos/{proyecto}/planificacion/riesgos/{riesgo}', [PlanificacionDelProyectoController::class, 'actualizarRiesgo'])->name('proyectos.planificacion.riesgos.update')->can('update', 'proyecto');
+    Route::delete('/proyectos/{proyecto}/planificacion/riesgos/{riesgo}', [PlanificacionDelProyectoController::class, 'quitarRiesgo'])->name('proyectos.planificacion.riesgos.destroy')->can('update', 'proyecto');
+    Route::post('/proyectos/{proyecto}/planificacion/lineas-base/alcance/elementos', [PlanificacionDelProyectoController::class, 'agregarElementoAlcance'])->name('proyectos.planificacion.alcance.store')->can('update', 'proyecto');
+    Route::delete('/proyectos/{proyecto}/planificacion/lineas-base/alcance/elementos/{indice}', [PlanificacionDelProyectoController::class, 'quitarElementoAlcance'])->name('proyectos.planificacion.alcance.destroy')->can('update', 'proyecto')->whereNumber('indice');
+    Route::post('/proyectos/{proyecto}/planificacion/lineas-base/cronograma/actividades', [PlanificacionDelProyectoController::class, 'agregarActividadCronograma'])->name('proyectos.planificacion.cronograma.store')->can('update', 'proyecto');
+    Route::delete('/proyectos/{proyecto}/planificacion/lineas-base/cronograma/actividades/{indice}', [PlanificacionDelProyectoController::class, 'quitarActividadCronograma'])->name('proyectos.planificacion.cronograma.destroy')->can('update', 'proyecto')->whereNumber('indice');
+    Route::post('/proyectos/{proyecto}/planificacion/lineas-base/costo/partidas', [PlanificacionDelProyectoController::class, 'agregarPartidaCosto'])->name('proyectos.planificacion.costo.store')->can('update', 'proyecto');
+    Route::delete('/proyectos/{proyecto}/planificacion/lineas-base/costo/partidas/{indice}', [PlanificacionDelProyectoController::class, 'quitarPartidaCosto'])->name('proyectos.planificacion.costo.destroy')->can('update', 'proyecto')->whereNumber('indice');
+    Route::post('/proyectos/{proyecto}/planificacion/lineas-base/aprobar', [PlanificacionDelProyectoController::class, 'aprobarLineasBase'])->name('proyectos.planificacion.lineas-base.aprobar')->can('aprobar', 'proyecto');
+    Route::post('/proyectos/{proyecto}/planificacion/lineas-base/{tipo}/aprobar', [PlanificacionDelProyectoController::class, 'aprobarLineaBase'])->name('proyectos.planificacion.linea-base.aprobar')->can('aprobar', 'proyecto');
 
     // Spec 005: cuadro de mando del portafolio (CU-31).
     Route::get('/cmi', [CmiController::class, 'portafolio'])->name('cmi.portafolio')->can('ver-cmi-portafolio');
