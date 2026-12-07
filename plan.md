@@ -66,6 +66,8 @@ La constitución fija los principios que **todas** las specs y los planes deben 
 
 El trabajo se ordena por **niveles** y por **dependencias**, no por fechas. Los niveles son **orden de trabajo, no descarte**: se implementa todo lo que está en la arquitectura de `docs/`. Si falta tiempo, se sacrifica de abajo hacia arriba (sección 3.6).
 
+> **Recorte del 2026-12-07:** la sección 3.7 manda sobre las olas (3.3), la factibilidad (3.5), lo que cae primero (3.6), las fichas (7.2) y el reparto (7.3).
+
 ### 3.1 Niveles
 
 | Nivel | Qué entra | Specs |
@@ -198,6 +200,60 @@ Si falta tiempo, se sacrifica en este orden (lo primero de la lista cae primero)
 6. **Dentro del Nivel 1**, lo que la propuesta P2 deja al final.
 
 **No caen nunca:** el recorrido principal, 015 y 016.
+
+### 3.7 Recorte del 2026-12-07 (manda sobre 3.3, 3.5, 3.6, 7.2 y 7.3)
+
+**Por qué.** Hay que terminar hoy, y la cadena de fases (004 → 006 → 007 → 008 → 009) va en serie: no se puede repartir entre dos personas. Para que quepa se aplican las propuestas P1, P2 y P3 de la sección 3.5 y se quitan las specs que no salen en la demo ni en los criterios de aceptación de `prompt.md` §8. Lo propone Erick. Cambia el reparto de Daniel y de Ricardo: lo confirman al revisar el PR de este cambio.
+
+**Lo hecho no cambia.** Siguen igual `main` (001, 002, 003, 005, 015 y 016), la 011 (PR #34), la 017 y la arquitectura de `docs/`: el recorte no toca `docs/arquitectura.json` ni los diagramas.
+
+**Specs que quedan**
+
+| Spec | Une | Entra | No entra | Quién | Depende de |
+|---|---|---|---|---|---|
+| **020 · Modelo de datos de las fases** (nueva, S) | P1 | Los modelos, enumerados e índices de las clases de Inicio a Cierre, tal como los reparte ADR-002: embebidos en `proyectos` (acta, interesados, plan con la RACI, informe final) y colecciones propias (`lineas_base`, `tareas`, `registros_horas`, `incidentes`, `entregables`, `solicitudes_cambio`, `riesgos`, `lecciones`, `cortes_evm`). Con sus fábricas para las pruebas. Sin pantallas. | Reglas de negocio y pantallas, que son de cada fase. | Erick | 003 |
+| **004 · Inicio y Planificación** (M) | 004 y 006 | Acta de constitución con aprobación del sponsor; interesados con poder e interés; enfoque de desarrollo; EDT o backlog como lista; cronograma con hitos como tabla; presupuesto por partidas; matriz RACI como tabla; riesgos con probabilidad, impacto y severidad; plan de comunicaciones y criterios de calidad como texto; propuesta y aprobación de las líneas base. Marca los entregables obligatorios de las dos fases. | La vista Gantt (ya era Nivel 3). | Daniel | 020 y 017 |
+| **007 · Ejecución y Seguimiento** (M) | 007 y 008 | Tareas con responsable, estado y avance en un Kanban con botones; horas y costos reales; incidentes; entregables con la conformidad del cliente; valor ganado (PV, EV, AC, CPI, SPI, EAC) con semáforos frente a la línea base; solicitudes de cambio con aprobación que crean una versión nueva de la línea base y quedan en la bitácora; seguimiento de riesgos como cambio de estado. | Arrastrar tarjetas en el Kanban. | Erick | 020 y 017 |
+| **009 · Cierre** (S) | - | Aceptación formal de los entregables; informe final frente a la línea base (alcance, plazo, costo y calidad); lecciones aprendidas; archivo en solo lectura. | - | Daniel | 020; el informe usa el valor ganado de 007 |
+| **010 · CMI completo** (M, reducida) | - | Las 4 perspectivas con los indicadores que salen de las specs anteriores (CPI, SPI, EAC frente a BAC, entregables aceptados, incidentes abiertos, riesgos altos abiertos, solicitudes de cambio, lecciones aprendidas, rotación del equipo y los de la 005); metas y umbrales configurables por el Superadmin (CU-06); ranking de salud; presupuesto total frente al ejecutado; exportación a PDF (CU-32). La tendencia sale de los cortes de valor ganado. | El registro manual de la satisfacción del sponsor y la capacitación (así no cambia la arquitectura), la medición diaria y el Excel. | Erick | 007 (y 004 y 009 para sus indicadores) |
+| **013 · Datos de demostración y entrega** (M) | 013 | 1 Superadmin, 3 gerentes y 5 proyectos en distintas fases y estados de salud; README; guía breve por rol. | La guía larga. | Ricardo | 004, 007 y 009 |
+
+Las specs 004 y 007 unen dos fichas cada una, pero solo con la versión de la demo (P2), así que siguen siendo pequeñas (constitución, principio VIII). Cada una hace sus pantallas con los componentes de la 017.
+
+**Se quitan**
+
+| Spec | Qué pasa |
+|---|---|
+| 012 Auditoría WCAG 2.2 AA | La base visual de la 017 ya cubre teclado, foco y contraste. Si sobra tiempo al final, una pasada automática corta. |
+| 014 Despliegue al entorno objetivo | Era Nivel 3 (sección 3.6). |
+| 018 Pantallas de la demo | Cada spec de fase hace sus pantallas. |
+| 019 Alertas | Era lo siguiente en caer (sección 3.6). |
+
+**Ciclo de Spec Kit ligero (P3).** `specify → plan → tasks → implement`, sin `clarify` ni `analyze`. No cambia lo que exige la constitución: pruebas antes que el código, cobertura de al menos un 80 % y el Quality Gate de SonarQube en verde. Si se recortan pruebas, el PR no se puede fusionar.
+
+**Orden y reparto para hoy**
+
+| Paso | Erick | Daniel | Ricardo |
+|---|---|---|---|
+| 1 | 020 Modelo de datos (~1 h) y fusionar la 011 (#34) | Terminar y fusionar la 017 (~1 h) | Revisar los PR |
+| 2 | 007 Ejecución y Seguimiento (~3 h) | 004 Inicio y Planificación (~2,5 h) | Revisar los PR |
+| 3 | 010 CMI completo reducida (~2 h) | 009 Cierre (~1 h) | 013 Datos de demostración y entrega (~1,5 h) |
+
+Ramas: `feat/020-modelo-de-datos`, `feat/004-inicio-y-planificacion`, `feat/007-ejecucion-y-seguimiento`, `feat/009-fase-cierre`, `feat/010-cmi-completo` y `feat/013-integracion-y-demo` (ya existe).
+
+**Si algo se retrasa, cae en este orden:** el PDF de la 010, el ranking de salud, la configuración de umbrales (queda el CMI de la 005) y la guía por rol de la 013.
+
+**Lo que se pierde frente a `prompt.md`:** la revisión WCAG 2.2 AA (§8), el despliegue a producción con alertas (§7), la vista Gantt, la exportación a Excel y arrastrar tarjetas en el Kanban. Se dice en la defensa como alcance pendiente.
+
+**Coordinación**
+- **013 (PR #26):** las tareas que esperaban a la 018 pasan a esperar a 004, 007 y 009.
+- **Issues:**
+  - #16 (012), #18 (014), #22 (018) y #23 (019) se cierran como fuera de alcance.
+  - #8 y #10 pasan a la nueva 004, y #11 y #12 a la nueva 007.
+  - Se abre uno para la 020.
+
+  Se hace al fusionar este cambio.
+- **010:** la spec de la rama `feat/010-cmi-completo` (dos PR y registro manual) se rehace con este alcance.
 
 ---
 
@@ -449,6 +505,8 @@ Ricardo ya hizo toda la arquitectura, así que su carga en las specs es ligera:
 - La documentación de `docs/` (README e INDICE) y la organización del repositorio.
 
 ### 7.2 Fichas
+
+> Las fichas de 004, 006, 007, 008, 009, 010, 012, 013, 014, 018 y 019 quedan modificadas por el recorte del 2026-12-07 (sección 3.7).
 
 #### 000 · Constitución y preparación de Spec Kit (S · Ricardo)
 - **Nivel:** 1.
@@ -735,6 +793,8 @@ Ricardo ya hizo toda la arquitectura, así que su carga en las specs es ligera:
 
 ### 7.3 Reparto
 
+> El reparto vigente es el de la sección 3.7 (recorte del 2026-12-07). Esta tabla queda como referencia del reparto original.
+
 El reparto aprovecha las olas de la sección 3.3: Daniel hace la infraestructura, el CI y la base visual mientras espera a que Erick termine 003, y después recorre las fases; Erick hace la plataforma, la observabilidad, los cuadros de mando y el pulido de la demo.
 
 - **Erick: plataforma, medición y demo.** Base, acceso, motor de fases, cuadros de mando, observabilidad, pantallas de la demo y, en el Nivel 3, auditoría WCAG y despliegue.
@@ -848,13 +908,13 @@ El repositorio es público, y con el plan gratuito de GitHub la protección de r
 
 ## 10. Estado de implementación
 
-Para explicar con honestidad al profesor qué está hecho. **Diseñado** indica dónde está en `docs/`; **Implementado** se actualiza en cada PR (sección 8); **En la demo** indica si sale en el guion de la sección 11. Con la spec 001 está la base: Laravel 13 y MongoDB en Docker Compose, la página de estado y las herramientas de calidad en local. Con la spec 002, el acceso: sesión, recuperación de contraseña, gestión de usuarios, aislamiento por proyecto (Policies) y bitácora de auditoría. Con la spec 003, el portafolio, el equipo de cada proyecto y el motor de fases con aprobación. Con la spec 005, el CMI básico de proyecto y de portafolio.
+Para explicar con honestidad al profesor qué está hecho. **Diseñado** indica dónde está en `docs/`; **Implementado** se actualiza en cada PR (sección 8); **En la demo** indica si sale en el guion de la sección 11. Con la spec 001 está la base: Laravel 13 y MongoDB en Docker Compose, la página de estado y las herramientas de calidad en local. Con la spec 002, el acceso: sesión, recuperación de contraseña, gestión de usuarios, aislamiento por proyecto (Policies) y bitácora de auditoría. Con la spec 003, el portafolio, el equipo de cada proyecto y el motor de fases con aprobación. Con la spec 005, el CMI básico de proyecto y de portafolio. Con la spec 011, la observabilidad: métricas de la app en Prometheus, el panel de rendimiento en Grafana y, en cada PR, una prueba de carga cuyas cifras salen en el comentario. Con la spec 007, que en el recorte absorbe la 008, la Ejecución y el Seguimiento y control: tareas en un Kanban con horas y costos, entregables con la conformidad del cliente, incidentes, valor ganado con cortes diarios, solicitudes de cambio que versionan las líneas base y el seguimiento de los riesgos.
 
 **Casos de uso**
 
 | Caso de uso | Spec | Nivel | Diseñado | Implementado | En la demo |
 |---|---|---|---|---|---|
-| CU-01 Iniciar sesión | 002, 017 | 1 | casos de uso y secuencia BCE | sí (002), con estilo provisional hasta 017 | sí |
+| CU-01 Iniciar sesión | 002, 017 | 1 | casos de uso y secuencia BCE | sí (002 y 017) | sí |
 | CU-02 Recuperar contraseña | 002 | 1 | casos de uso | sí (002); el correo va al registro hasta 015 | no |
 | CU-03 Gestionar usuarios | 002 | 1 | casos de uso | sí (002) | no |
 | CU-04 Consultar bitácora de auditoría | 002 | 1 | casos de uso | sí (002) | no |
@@ -867,32 +927,32 @@ Para explicar con honestidad al profesor qué está hecho. **Diseñado** indica 
 | CU-10 Proponer avance de fase | 003 | 1 | casos de uso y secuencia BCE | sí (003) | sí |
 | CU-11 Verificar entregables obligatorios | 003 | 1 | casos de uso | sí (003); el gerente los marca a mano hasta que 004 a 009 los conecten | sí |
 | CU-12 Aprobar avance de fase | 003 | 1 | casos de uso | sí (003) | sí |
-| CU-13 Elaborar acta de constitución | 004 | 1 | casos de uso y secuencia BCE | no | sí |
-| CU-14 Registrar interesados | 004 | 1 | casos de uso | no | sí |
-| CU-15 Aprobar acta de constitución | 004 | 1 | casos de uso | no | sí |
-| CU-16 Elaborar plan del proyecto | 006 | 1 | casos de uso | no | sí (datos precargados) |
-| CU-17 Gestionar riesgos | 006 | 1 | casos de uso | no | sí |
-| CU-41 Proponer líneas base | 006 | 1 | casos de uso | no | sí |
-| CU-18 Aprobar líneas base | 006 | 1 | casos de uso | no | sí |
-| CU-19 Gestionar tareas | 007 | 1 | casos de uso | no | sí |
-| CU-40 Actualizar mis tareas | 007 | 1 | casos de uso | no | no |
-| CU-20 Registrar horas y costos reales | 007 | 1 | casos de uso | no | sí |
-| CU-21 Registrar incidentes | 007 | 1 | casos de uso | no | no |
-| CU-22 Presentar entregable | 007 | 1 | casos de uso | no | sí |
-| CU-23 Registrar conformidad del cliente | 007 | 1 | casos de uso | no | sí |
-| CU-24 Calcular valor ganado | 008 | 1 | casos de uso y secuencia BCE | no | sí |
-| CU-25 Proponer solicitud de cambio | 008 | 1 | casos de uso | no | sí |
-| CU-26 Aprobar solicitud de cambio | 008 | 1 | casos de uso y secuencia BCE | no | sí |
+| CU-13 Elaborar acta de constitución | 004 | 1 | casos de uso y secuencia BCE | sí (004) | sí |
+| CU-14 Registrar interesados | 004 | 1 | casos de uso | sí (004) | sí |
+| CU-15 Aprobar acta de constitución | 004 | 1 | casos de uso | sí (004) | sí |
+| CU-16 Elaborar plan del proyecto | 006 | 1 | casos de uso | sí (004): enfoque, comunicaciones, criterios, RACI, EDT, cronograma y presupuesto; no | sí |
+| CU-17 Gestionar riesgos | 006 | 1 | casos de uso | sí (004) | sí |
+| CU-41 Proponer líneas base | 006 | 1 | casos de uso | sí (004) | sí |
+| CU-18 Aprobar líneas base | 006 | 1 | casos de uso | sí (004) | sí |
+| CU-19 Gestionar tareas | 007 | 1 | casos de uso | sí (007): Kanban de tres columnas con responsable, fechas y avance | sí |
+| CU-40 Actualizar mis tareas | 007 | 1 | casos de uso | no: en el recorte solo el gerente mueve las tareas; el equipo las ve | no |
+| CU-20 Registrar horas y costos reales | 007 | 1 | casos de uso | sí (007) | sí |
+| CU-21 Registrar incidentes | 007 | 1 | casos de uso | sí (007) | no |
+| CU-22 Presentar entregable | 007 | 1 | casos de uso | sí (007) | sí |
+| CU-23 Registrar conformidad del cliente | 007 | 1 | casos de uso | sí (007): aceptación o rechazo con motivo y evidencia | sí |
+| CU-24 Calcular valor ganado | 008 | 1 | casos de uso y secuencia BCE | sí (007): un corte al día con PV, EV, AC, índices y semáforo de CPI y SPI | sí |
+| CU-25 Proponer solicitud de cambio | 008 | 1 | casos de uso | sí (007) | sí |
+| CU-26 Aprobar solicitud de cambio | 008 | 1 | casos de uso y secuencia BCE | sí (007): al aprobar nace la versión siguiente de la línea base | sí |
 | CU-27 Registrar lecciones aprendidas | 008 | 1 | casos de uso | no | no |
 | CU-28 Cerrar proyecto | 009 | 1 | casos de uso y secuencia BCE | no | sí |
 | CU-29 Generar informe final | 009 | 1 | casos de uso | no | sí |
 | CU-30 Consultar CMI de proyecto | 005, 010 | 1 | casos de uso y secuencia BCE | parcial (005): fase, días en la fase, entregables y semáforo de salud; las 4 perspectivas son de la 010 | sí |
 | CU-31 Consultar CMI de portafolio | 005, 010 | 1 | casos de uso | parcial (005): por fase, por gerente, por salud y alertas; ranking y presupuesto son de la 010 | sí |
 | CU-32 Exportar cuadro de mando | 010 | 2 | casos de uso | no | no |
-| CU-33 Verificar Pull Request | 016, 011 | 2 | casos de uso y secuencia BCE | no | sí |
-| CU-34 Evaluar Quality Gate | 016 | 2 | casos de uso | no | sí |
-| CU-35 Medir rendimiento en entorno efímero | 011 | 2 | casos de uso | no | sí |
-| CU-36 Publicar comentario de resultados | 016, 011 | 2 | casos de uso | no | sí |
+| CU-33 Verificar Pull Request | 016, 011 | 2 | casos de uso y secuencia BCE | sí (016 y 011): cada PR pasa la cadena de calidad y la medición de rendimiento | sí |
+| CU-34 Evaluar Quality Gate | 016 | 2 | casos de uso | sí (016): SonarQube efímero en CI con Quality Gate bloqueante | sí |
+| CU-35 Medir rendimiento en entorno efímero | 011 | 2 | casos de uso | sí (011): entorno temporal `pmbok-ci`, carga con k6 y métricas desde Prometheus | sí |
+| CU-36 Publicar comentario de resultados | 016, 011 | 2 | casos de uso | sí (016 y 011): un solo comentario con la calidad, las 4 métricas de rendimiento y la captura del panel | sí |
 | CU-37 Desplegar a producción | 014 | 3 | casos de uso | no | no |
 | CU-38 Emitir alerta de monitoreo | 019 | 2 | casos de uso | no | sí, si 019 está hecho |
 
@@ -900,32 +960,32 @@ Para explicar con honestidad al profesor qué está hecho. **Diseñado** indica 
 
 | Componente | Spec | Nivel | Diseñado | Implementado | En la demo |
 |---|---|---|---|---|---|
-| Vistas Blade (`vistas-blade`) | 017, 018 | 1 | componentes y despliegue | página de estado (001); acceso, usuarios y bitácora con layouts mínimos (002) | sí |
+| Vistas Blade (`vistas-blade`) | 017, 018 | 1 | componentes y despliegue | base visual común (017): layout, tema, navegación, componentes y pantallas de acceso, usuarios, bitácora, proyectos, fases y CMI; pantallas de Ejecución y de Seguimiento y control (007); faltan las de Inicio, Planificación y Cierre | sí |
 | Gráficas del CMI (`graficas-cmi`) | 005 | 1 | componentes y despliegue | parcial (005): barras en HTML y CSS con la cifra en texto; Chart.js cuando la 017 traiga Vite | sí |
-| Tablero Kanban (`tablero-kanban`) | 007 | 1 | componentes y despliegue | no | sí |
+| Tablero Kanban (`tablero-kanban`) | 007 | 1 | componentes y despliegue | sí (007): tres columnas en Blade, sin JavaScript | sí |
 | Diagrama de Gantt (`diagrama-gantt`) | 006 (Nivel 3) | 3 | componentes y despliegue | no | no |
-| Controladores (`controladores`) | 001 | 1 | componentes y despliegue | `EstadoController` (001); sesión, contraseña, inicio, usuarios, bitácora y ficha mínima de proyecto (002) | sí |
-| Form Requests (`form-requests`) | 002 | 1 | componentes y despliegue | sí (002): acceso, usuarios y filtros de la bitácora | sí |
+| Controladores (`controladores`) | 001 | 1 | componentes y despliegue | `EstadoController` (001); sesión, contraseña, inicio, usuarios, bitácora y ficha mínima de proyecto (002); Ejecución, Seguimiento, tareas, cortes, cambios, entregables, incidentes y riesgos (007) | sí |
+| Form Requests (`form-requests`) | 002 | 1 | componentes y despliegue | sí (002 y 007): acceso, usuarios, filtros de la bitácora y los formularios de la Ejecución y del Seguimiento | sí |
 | Autenticación (`autenticacion`) | 002 | 1 | componentes y despliegue | sí (002): sesión con límite de intentos, recuperación de contraseña y comando del primer Superadmin | sí |
 | Policies y Gates (`policies`) | 002 | 1 | componentes y despliegue | sí (002): `ProyectoPolicy` (matriz de ADR-003), `UsuarioPolicy` y `RegistroAuditoriaPolicy` | sí |
 | Servicio de fases (`svc-fases`) | 003 | 1 | componentes y despliegue | sí (003): `App\Services\Fases` (proponer, aprobar, rechazar, marcar entregables) | sí |
-| Servicio de EVM (`svc-evm`) | 008 | 1 | componentes y despliegue | no | sí |
+| Servicio de EVM (`svc-evm`) | 008 | 1 | componentes y despliegue | sí (007): `App\Services\ValorGanado` con umbrales en `config/indicadores.php` | sí |
 | Servicio de indicadores (`svc-indicadores`) | 005 | 1 | componentes y despliegue | sí (005): `App\Services\Indicadores` con umbrales en `config/indicadores.php` | sí |
-| Servicio de líneas base y cambios (`svc-lineas-base`) | 006 | 1 | componentes y despliegue | no | sí |
+| Servicio de líneas base y cambios (`svc-lineas-base`) | 006 | 1 | componentes y despliegue | sí (004 y 007): líneas base iniciales en `PlanificacionDelProyecto` (004); solicitudes de cambio y versiones en `ControlDeCambios` (007) | sí |
 | Servicio de auditoría (`svc-auditoria`) | 002 | 1 | componentes y despliegue | sí (002): `Auditoria::registrar` y `consultar` | sí |
 | Servicio de exportación (`svc-exportacion`) | 010 | 2 | componentes y despliegue | no | no |
 | Generador de PDF (`generador-pdf`) | 010 | 2 | componentes y despliegue | no | no |
 | Generador de Excel (`generador-excel`) | 010 (Nivel 3) | 3 | componentes y despliegue | no | no |
-| Exportador de métricas (`exportador-metricas`) | 011 | 2 | componentes y despliegue | no | sí |
-| Modelos (`modelos`) | 001 | 1 | componentes y despliegue | `Usuario`, `Membresia` y `RegistroAuditoria` (002); `Proyecto` con sus fases embebidas y `PlantillaFase` (003); los demás llegan con cada spec | sí |
+| Exportador de métricas (`exportador-metricas`) | 011 | 2 | componentes y despliegue | sí (011): `App\Services\Metricas` y `GET /metrics`, solo para la red interna | sí |
+| Modelos (`modelos`) | 001 | 1 | componentes y despliegue | `Usuario`, `Membresia` y `RegistroAuditoria` (002); `Proyecto` con sus fases embebidas y `PlantillaFase` (003); las clases de Inicio a Cierre con sus colecciones, índices y fábricas, y el acta, los interesados, el plan y el informe final embebidos en `Proyecto` (020) | sí |
 | MongoDB (`mongodb`) | 001 | 1 | componentes y despliegue | sí (001): MongoDB 8.0 en Compose, conexión por defecto y base de pruebas | sí |
-| GitHub Actions (`gha`) | 016 | 2 | componentes y despliegue | no | sí |
-| Análisis estático (`analisis-estatico`) | 016 | 2 | componentes y despliegue | en local (001); en CI, no (016) | sí |
-| Pruebas automatizadas (`pruebas`) | 016 | 2 | componentes y despliegue | en local (001); en CI, no (016) | sí |
-| Prueba de carga (`prueba-carga`) | 011 | 2 | componentes y despliegue | no | sí |
-| SonarQube (`sonarqube-c`) | 015, 016 | 2 | componentes y despliegue | no | sí |
-| Prometheus (`prometheus-c`) | 015, 011 | 2 | componentes y despliegue | no | sí |
-| Grafana (`grafana-c`) | 015, 011 | 2 | componentes y despliegue | no | sí |
+| GitHub Actions (`gha`) | 016 | 2 | componentes y despliegue | sí (016 y 011): `.github/workflows/ci.yml` | sí |
+| Análisis estático (`analisis-estatico`) | 016 | 2 | componentes y despliegue | sí (001 en local, 016 en CI): Pint y Larastan | sí |
+| Pruebas automatizadas (`pruebas`) | 016 | 2 | componentes y despliegue | sí (001 en local, 016 en CI): Pest con PCOV | sí |
+| Prueba de carga (`prueba-carga`) | 011 | 2 | componentes y despliegue | sí (011): k6 con `docker/k6/carga.js` y `.github/scripts/prueba-carga.sh` | sí |
+| SonarQube (`sonarqube-c`) | 015, 016 | 2 | componentes y despliegue | sí (015 en local, 016 efímero en CI) | sí |
+| Prometheus (`prometheus-c`) | 015, 011 | 2 | componentes y despliegue | sí (015 y 011): en Compose y recogiendo `/metrics` de la app | sí |
+| Grafana (`grafana-c`) | 015, 011 | 2 | componentes y despliegue | sí (015 y 011): panel «Rendimiento de la aplicación» versionado; en CI, captura con su renderizador | sí |
 | Alertmanager (`alertmanager-c`) | 019 | 2 | componentes y despliegue | no | sí, si 019 está hecho |
 
 ---

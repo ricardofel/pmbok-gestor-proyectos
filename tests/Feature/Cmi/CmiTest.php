@@ -308,4 +308,23 @@ describe('casos límite (revisión de código)', function () {
             ->toMatch('#<th scope="row">Ejecución</th> <td> <span class="barra"[^>]*>.*?</span></span> 0 </td>#')
             ->toMatch('#<th scope="row">Ana Gerente</th> <td> <span class="barra"[^>]*>.*?</span></span> 4 </td> <td>0</td>#');
     });
+
+    it('usa el layout y el semáforo de la base visual en los cuadros de mando (spec 017)', function () {
+        $proyecto = proyectoConDias(Fase::Planificacion, 45);
+        iniciarComoSuperadmin();
+
+        get(route('cmi.portafolio'))
+            ->assertOk()
+            ->assertSee('resources/css/app.css', false)
+            ->assertSee('<main id="contenido"', false)
+            ->assertSee('data-componente="semaforo"', false)
+            ->assertDontSee('<style', false);
+
+        get(route('proyectos.cmi', $proyecto))
+            ->assertOk()
+            ->assertSee('resources/css/app.css', false)
+            ->assertSee('<main id="contenido"', false)
+            ->assertSee('data-componente="semaforo"', false)
+            ->assertDontSee('<style', false);
+    });
 });

@@ -70,3 +70,10 @@ it('muestra la hora de la comprobación', function () {
 
     get('/estado')->assertSeeText('07/12/2026 10:30:15');
 });
+
+it('usa el layout y el tema de la base visual (spec 017)', function () {
+    get('/estado')
+        ->assertSee('resources/css/app.css', false)
+        ->assertSee('<main id="contenido"', false)
+        ->assertDontSee('<style', false);
+});

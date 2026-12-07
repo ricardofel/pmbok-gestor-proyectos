@@ -1,81 +1,87 @@
-@extends('layouts.app')
-
-@section('titulo', 'Cuadro de mando del portafolio')
-
-@section('contenido')
-    <h1>Cuadro de mando del portafolio</h1>
-
+{{-- Cuadro de mando del portafolio (spec 005, CU-31) con la base visual (spec 017). --}}
+<x-layout titulo="Cuadro de mando del portafolio">
     @if ($cmi['totales']['proyectos'] === 0)
-        <p class="tarjeta">Todavía no hay proyectos registrados.</p>
+        <x-estado-vacio titulo="Todavía no hay proyectos registrados." descripcion="Registra el primer proyecto para ver las métricas del portafolio.">
+            @can('create', \App\Models\Proyecto::class)
+                <x-boton :href="route('proyectos.create')">Registrar proyecto</x-boton>
+            @endcan
+        </x-estado-vacio>
     @else
-        <dl class="cifras">
-            <div><dt>Proyectos</dt><dd>{{ $cmi['totales']['proyectos'] }}</dd></div>
-            <div><dt>En curso</dt><dd>{{ $cmi['totales']['en_curso'] }}</dd></div>
-            <div><dt>Esperando aprobación</dt><dd>{{ $cmi['totales']['pendiente_aprobacion'] }}</dd></div>
-            <div><dt>Archivados</dt><dd>{{ $cmi['totales']['archivados'] }}</dd></div>
+        <dl class="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="rounded-tarjeta border border-neutro-200 bg-blanco p-4 shadow-tarjeta">
+                <dt class="text-sm text-neutro-600">Proyectos</dt>
+                <dd class="mt-1 text-2xl font-semibold text-neutro-900">{{ $cmi['totales']['proyectos'] }}</dd>
+            </div>
+            <div class="rounded-tarjeta border border-neutro-200 bg-blanco p-4 shadow-tarjeta">
+                <dt class="text-sm text-neutro-600">En curso</dt>
+                <dd class="mt-1 text-2xl font-semibold text-neutro-900">{{ $cmi['totales']['en_curso'] }}</dd>
+            </div>
+            <div class="rounded-tarjeta border border-neutro-200 bg-blanco p-4 shadow-tarjeta">
+                <dt class="text-sm text-neutro-600">Esperando aprobación</dt>
+                <dd class="mt-1 text-2xl font-semibold text-neutro-900">{{ $cmi['totales']['pendiente_aprobacion'] }}</dd>
+            </div>
+            <div class="rounded-tarjeta border border-neutro-200 bg-blanco p-4 shadow-tarjeta">
+                <dt class="text-sm text-neutro-600">Archivados</dt>
+                <dd class="mt-1 text-2xl font-semibold text-neutro-900">{{ $cmi['totales']['archivados'] }}</dd>
+            </div>
         </dl>
 
-        <section class="tarjeta" aria-labelledby="alertas">
-            <h2 id="alertas">Proyectos con alerta</h2>
+        <x-tarjeta class="mb-6" aria-labelledby="alertas">
+            <h2 id="alertas" class="mb-3 text-lg font-semibold">Proyectos con alerta</h2>
             @forelse ($cmi['alertas'] as $alerta)
-                @if ($loop->first)<ul>@endif
-                <li>
-                    <a href="{{ route('proyectos.cmi', $alerta['proyecto']) }}">{{ $alerta['proyecto']->nombre }}</a>
-                    · @include('cmi._semaforo', ['semaforo' => $alerta['salud']])
-                    · {{ $alerta['motivo'] }}
-                    <span class="inactivo">({{ $alerta['gerente'] ?? 'Sin gerente' }}, {{ $alerta['proyecto']->fase_actual->etiqueta() }})</span>
+                @if ($loop->first)<ul class="divide-y divide-neutro-200">@endif
+                <li class="flex flex-wrap items-center gap-x-2 gap-y-1 py-2">
+                    <a class="font-medium text-marca-700 underline underline-offset-2" href="{{ route('proyectos.cmi', $alerta['proyecto']) }}">{{ $alerta['proyecto']->nombre }}</a>
+                    <span aria-hidden="true">·</span>
+                    @include('cmi._semaforo', ['semaforo' => $alerta['salud']])
+                    <span aria-hidden="true">·</span>
+                    <span>{{ $alerta['motivo'] }}</span>
+                    <span class="text-sm text-neutro-600">({{ $alerta['gerente'] ?? 'Sin gerente' }}, {{ $alerta['proyecto']->fase_actual->etiqueta() }})</span>
                 </li>
                 @if ($loop->last)</ul>@endif
             @empty
-                <p>Ningún proyecto tiene alertas.</p>
+                <p class="text-neutro-600">Ningún proyecto tiene alertas.</p>
             @endforelse
-        </section>
+        </x-tarjeta>
 
-        <div class="rejilla">
-            <section aria-labelledby="por-fase">
-                <h2 id="por-fase">Proyectos por fase</h2>
-                <p class="ayuda">Sin contar los archivados.</p>
+        <div class="mb-6 grid gap-6 lg:grid-cols-2">
+            <x-tarjeta aria-labelledby="por-fase">
+                <h2 id="por-fase" class="mb-1 text-lg font-semibold">Proyectos por fase</h2>
+                <p class="mb-4 text-sm text-neutro-600">Sin contar los archivados.</p>
                 @include('cmi._barras', [
+                    'titulo' => 'Distribución por fase',
                     'columna' => 'Fase',
                     'filas' => array_map(fn (array $fila): array => ['etiqueta' => $fila['fase']->etiqueta(), 'valor' => $fila['proyectos']], $cmi['por_fase']),
                 ])
-            </section>
+            </x-tarjeta>
 
-            <section aria-labelledby="por-salud">
-                <h2 id="por-salud">Salud de los proyectos</h2>
-                <p class="ayuda">Los archivados no tienen semáforo.</p>
+            <x-tarjeta aria-labelledby="por-salud">
+                <h2 id="por-salud" class="mb-1 text-lg font-semibold">Salud de los proyectos</h2>
+                <p class="mb-4 text-sm text-neutro-600">Los archivados no tienen semáforo.</p>
                 @include('cmi._barras', [
+                    'titulo' => 'Distribución por salud',
                     'columna' => 'Semáforo',
                     'filas' => array_map(fn (array $fila): array => ['etiqueta' => $fila['semaforo']->etiqueta(), 'valor' => $fila['proyectos'], 'semaforo' => $fila['semaforo']], $cmi['por_salud']),
                 ])
-            </section>
+            </x-tarjeta>
         </div>
 
-        <section aria-labelledby="por-gerente">
-            <h2 id="por-gerente">Proyectos por gerente</h2>
-            <p class="ayuda">Incluye los archivados; solo los que siguen abiertos pueden estar en alerta.</p>
+        <x-tarjeta aria-labelledby="por-gerente">
+            <h2 id="por-gerente" class="mb-1 text-lg font-semibold">Proyectos por gerente</h2>
+            <p class="mb-4 text-sm text-neutro-600">Incluye los archivados; solo los que siguen abiertos pueden estar en alerta.</p>
             @php($maximo = max([1, ...array_column($cmi['por_gerente'], 'proyectos')]))
-            <table>
-                <thead>
+            <x-tabla titulo="Distribución por gerente" :columnas="['Gerente', 'Proyectos', 'En alerta']">
+                @foreach ($cmi['por_gerente'] as $fila)
                     <tr>
-                        <th scope="col">Gerente</th>
-                        <th scope="col">Proyectos</th>
-                        <th scope="col">En alerta</th>
+                        <th scope="row">{{ $fila['gerente'] }}</th>
+                        <td>
+                            <span class="barra" aria-hidden="true"><span style="width: {{ intdiv(100 * $fila['proyectos'], $maximo) }}%"></span></span>
+                            {{ $fila['proyectos'] }}
+                        </td>
+                        <td>{{ $fila['en_alerta'] }}</td>
                     </tr>
-                </thead>
-                <tbody>
-                    @foreach ($cmi['por_gerente'] as $fila)
-                        <tr>
-                            <th scope="row">{{ $fila['gerente'] }}</th>
-                            <td>
-                                <span class="barra" aria-hidden="true"><span style="width: {{ intdiv(100 * $fila['proyectos'], $maximo) }}%"></span></span>
-                                {{ $fila['proyectos'] }}
-                            </td>
-                            <td>{{ $fila['en_alerta'] }}</td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </section>
+                @endforeach
+            </x-tabla>
+        </x-tarjeta>
     @endif
-@endsection
+</x-layout>

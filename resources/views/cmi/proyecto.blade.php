@@ -1,101 +1,88 @@
-@extends('layouts.app')
-
+{{-- Cuadro de mando del proyecto (spec 005, CU-30) con la base visual (spec 017). --}}
 @php($proyecto = $cmi['proyecto'])
 
-@section('titulo', 'Cuadro de mando: '.$proyecto->nombre)
+<x-layout :titulo="'Cuadro de mando: '.$proyecto->nombre"
+          :migas="[['texto' => 'Proyectos', 'url' => route('proyectos.index')], ['texto' => $proyecto->nombre, 'url' => route('proyectos.show', $proyecto)], ['texto' => 'Cuadro de mando']]">
+    <x-slot:acciones>
+        <x-boton variante="secundario" :href="route('proyectos.show', $proyecto)">Volver a la ficha</x-boton>
+    </x-slot:acciones>
 
-@section('contenido')
-    <div class="acciones">
-        <h1>Cuadro de mando: {{ $proyecto->nombre }}</h1>
-        <a class="boton boton--secundario" href="{{ route('proyectos.show', $proyecto) }}">Volver a la ficha</a>
-    </div>
-
-    <dl class="cifras">
-        <div>
-            <dt>Fase actual</dt>
-            <dd>{{ $proyecto->fase_actual->etiqueta() }}</dd>
-            <p>Fase {{ $proyecto->fase_actual->posicion() + 1 }} de {{ count(\App\Enums\Fase::cases()) }}</p>
+    <dl class="mb-6 grid gap-4 sm:grid-cols-3">
+        <div class="rounded-tarjeta border border-neutro-200 bg-blanco p-4 shadow-tarjeta">
+            <dt class="text-sm text-neutro-600">Fase actual</dt>
+            <dd class="mt-1 text-xl font-semibold text-neutro-900">{{ $proyecto->fase_actual->etiqueta() }}</dd>
+            <p class="mt-1 text-sm text-neutro-600">Fase {{ $proyecto->fase_actual->posicion() + 1 }} de {{ count(\App\Enums\Fase::cases()) }}</p>
         </div>
-        <div>
-            <dt>Estado</dt>
-            <dd>{{ $proyecto->estado->etiqueta() }}</dd>
+        <div class="rounded-tarjeta border border-neutro-200 bg-blanco p-4 shadow-tarjeta">
+            <dt class="text-sm text-neutro-600">Estado</dt>
+            <dd class="mt-2"><x-estado-proyecto :estado="$proyecto->estado" /></dd>
         </div>
-        <div>
-            <dt>Gerente de proyecto</dt>
-            <dd>{{ $cmi['gerente'] ?? 'Sin asignar' }}</dd>
+        <div class="rounded-tarjeta border border-neutro-200 bg-blanco p-4 shadow-tarjeta">
+            <dt class="text-sm text-neutro-600">Gerente de proyecto</dt>
+            <dd class="mt-1 text-xl font-semibold text-neutro-900">{{ $cmi['gerente'] ?? 'Sin asignar' }}</dd>
         </div>
     </dl>
 
     @if ($cmi['salud'] !== null)
-        <section class="tarjeta" aria-labelledby="salud">
-            <h2 id="salud">Salud general</h2>
-            <p>
+        <x-tarjeta class="mb-6" aria-labelledby="salud">
+            <h2 id="salud" class="mb-2 text-lg font-semibold">Salud general</h2>
+            <p class="flex flex-wrap items-center gap-3">
                 @include('cmi._semaforo', ['semaforo' => $cmi['salud']])
-                {{ $cmi['motivo'] ?? 'Todos los indicadores están en verde.' }}
+                <span>{{ $cmi['motivo'] ?? 'Todos los indicadores están en verde.' }}</span>
             </p>
-        </section>
+        </x-tarjeta>
 
-        <section aria-labelledby="indicadores">
-            <h2 id="indicadores">Indicadores</h2>
-            <table>
-                <thead>
+        <x-tarjeta class="mb-6" aria-labelledby="indicadores">
+            <h2 id="indicadores" class="mb-4 text-lg font-semibold">Indicadores</h2>
+            <x-tabla titulo="Indicadores del proyecto" :columnas="['Indicador', 'Valor', 'Semáforo', 'Umbrales']">
+                @foreach ($cmi['indicadores'] as $indicador)
                     <tr>
-                        <th scope="col">Indicador</th>
-                        <th scope="col">Valor</th>
-                        <th scope="col">Semáforo</th>
-                        <th scope="col">Umbrales</th>
+                        <th scope="row">{{ $indicador['nombre'] }}</th>
+                        <td>{{ $indicador['valor'] }} {{ $indicador['valor'] === 1 ? 'día' : 'días' }}</td>
+                        <td>@include('cmi._semaforo', ['semaforo' => $indicador['semaforo']])</td>
+                        <td>amarillo desde {{ $indicador['amarillo'] }}, rojo desde {{ $indicador['rojo'] }}</td>
                     </tr>
-                </thead>
-                <tbody>
-                    @foreach ($cmi['indicadores'] as $indicador)
-                        <tr>
-                            <th scope="row">{{ $indicador['nombre'] }}</th>
-                            <td>{{ $indicador['valor'] }} {{ $indicador['valor'] === 1 ? 'día' : 'días' }}</td>
-                            <td>@include('cmi._semaforo', ['semaforo' => $indicador['semaforo']])</td>
-                            <td>amarillo desde {{ $indicador['amarillo'] }}, rojo desde {{ $indicador['rojo'] }}</td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </section>
+                @endforeach
+            </x-tabla>
+        </x-tarjeta>
     @else
-        <p class="aviso" role="status">El proyecto está archivado: ya no tiene semáforo de salud.</p>
+        <x-mensaje tipo="info" class="mb-6">El proyecto está archivado: ya no tiene semáforo de salud.</x-mensaje>
     @endif
 
-    <section class="tarjeta" aria-labelledby="entregables">
-        <h2 id="entregables">Entregables obligatorios de {{ $proyecto->fase_actual->etiqueta() }}</h2>
+    <x-tarjeta aria-labelledby="entregables">
+        <h2 id="entregables" class="mb-3 text-lg font-semibold">Entregables obligatorios de {{ $proyecto->fase_actual->etiqueta() }}</h2>
 
         @php($total = count($cmi['completos']) + count($cmi['pendientes']))
         @if ($total === 0)
-            <p>Esta fase no tiene entregables obligatorios.</p>
+            <p class="text-neutro-600">Esta fase no tiene entregables obligatorios.</p>
         @else
-            <p>
+            <p class="mb-4">
                 <span class="barra" aria-hidden="true"><span style="width: {{ $cmi['porcentaje'] }}%"></span></span>
                 {{ count($cmi['completos']) }} de {{ $total }} completos ({{ $cmi['porcentaje'] }} %)
             </p>
 
-            <div class="rejilla">
+            <div class="grid gap-6 sm:grid-cols-2">
                 <div>
-                    <h3>Pendientes</h3>
+                    <h3 class="mb-2 font-semibold">Pendientes</h3>
                     @forelse ($cmi['pendientes'] as $nombre)
-                        @if ($loop->first)<ul>@endif
+                        @if ($loop->first)<ul class="list-inside list-disc space-y-1 text-neutro-800">@endif
                         <li>{{ $nombre }}</li>
                         @if ($loop->last)</ul>@endif
                     @empty
-                        <p>Ninguno.</p>
+                        <p class="text-neutro-600">Ninguno.</p>
                     @endforelse
                 </div>
                 <div>
-                    <h3>Completos</h3>
+                    <h3 class="mb-2 font-semibold">Completos</h3>
                     @forelse ($cmi['completos'] as $nombre)
-                        @if ($loop->first)<ul>@endif
+                        @if ($loop->first)<ul class="list-inside list-disc space-y-1 text-neutro-800">@endif
                         <li>{{ $nombre }}</li>
                         @if ($loop->last)</ul>@endif
                     @empty
-                        <p>Ninguno todavía.</p>
+                        <p class="text-neutro-600">Ninguno todavía.</p>
                     @endforelse
                 </div>
             </div>
         @endif
-    </section>
-@endsection
+    </x-tarjeta>
+</x-layout>

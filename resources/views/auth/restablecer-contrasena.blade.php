@@ -1,40 +1,15 @@
-@extends('layouts.invitado')
-
-@section('titulo', 'Elegir la contraseña')
-
-@section('contenido')
-    <h1>Elegir la contraseña</h1>
-
+{{-- Elegir una contraseña nueva (spec 002, CU-02) con la base visual (spec 017). --}}
+<x-tarjeta-acceso titulo="Elegir la contraseña">
     <form method="POST" action="{{ route('contrasena.actualizar') }}" novalidate>
         @csrf
         <input type="hidden" name="token" value="{{ $token }}">
 
-        <div class="campo">
-            <label for="correo">Correo</label>
-            <input id="correo" name="correo" type="email" value="{{ old('correo', $correo) }}"
-                autocomplete="username" required
-                @error('correo') aria-invalid="true" aria-describedby="correo-error" @enderror>
-            @error('correo')
-                <p class="error" id="correo-error">{{ $message }}</p>
-            @enderror
-        </div>
+        <x-campo nombre="correo" etiqueta="Correo" tipo="email" :valor="$correo" requerido autocomplete="username"
+                 autocapitalize="none" autocorrect="off" spellcheck="false" />
+        <x-campo nombre="password" etiqueta="Contraseña nueva" tipo="password" requerido autocomplete="new-password"
+                 ayuda="Al menos 8 caracteres." autofocus />
+        <x-campo nombre="password_confirmation" etiqueta="Repite la contraseña" tipo="password" requerido autocomplete="new-password" />
 
-        <div class="campo">
-            <label for="password">Contraseña nueva</label>
-            <input id="password" name="password" type="password" autocomplete="new-password" required autofocus
-                aria-describedby="password-ayuda @error('password') password-error @enderror"
-                @error('password') aria-invalid="true" @enderror>
-            <p class="ayuda" id="password-ayuda">Al menos 8 caracteres.</p>
-            @error('password')
-                <p class="error" id="password-error">{{ $message }}</p>
-            @enderror
-        </div>
-
-        <div class="campo">
-            <label for="password_confirmation">Repite la contraseña</label>
-            <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" required>
-        </div>
-
-        <button type="submit" class="boton">Guardar la contraseña</button>
+        <x-boton tipo="submit">Guardar la contraseña</x-boton>
     </form>
-@endsection
+</x-tarjeta-acceso>

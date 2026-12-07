@@ -1,9 +1,65 @@
 @import 'tailwindcss';
+@import './tema.css';
+@import '@fontsource-variable/instrument-sans';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
+@source '../../app/View/Components/**/*.php';
 
-@theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+/* Estilos base comunes (spec 017). Los colores salen siempre del tema. */
+@layer base {
+    html {
+        color: var(--color-neutro-900);
+        background-color: var(--color-neutro-50);
+    }
+
+    /* Foco siempre visible con teclado (constitución, principio VI). */
+    :focus-visible {
+        outline: 3px solid var(--color-marca-600);
+        outline-offset: 2px;
+    }
+
+    /* Diálogo modal nativo: que el desplazamiento no pase a la página (Modern Web Guidance). */
+    dialog:modal {
+        overscroll-behavior: contain;
+    }
+
+    dialog::backdrop {
+        overflow: hidden;
+        overscroll-behavior: contain;
+        background-color: color-mix(in oklab, var(--color-neutro-900) 50%, transparent);
+    }
+}
+
+/* Barras de progreso del CMI (specs 005 y 017): usan solo tokens del tema. */
+@layer components {
+    .barra {
+        display: inline-block;
+        width: 10rem;
+        max-width: 50%;
+        height: 0.75rem;
+        margin-right: 0.5rem;
+        vertical-align: middle;
+        background-color: var(--color-neutro-200);
+        border-radius: 9999px;
+        overflow: hidden;
+    }
+
+    .barra > span {
+        display: block;
+        height: 100%;
+        background-color: var(--color-marca-600);
+    }
+
+    .barra > .barra--verde {
+        background-color: var(--color-exito-600);
+    }
+
+    .barra > .barra--amarillo {
+        background-color: var(--color-aviso-600);
+    }
+
+    .barra > .barra--rojo {
+        background-color: var(--color-peligro-600);
+    }
 }
