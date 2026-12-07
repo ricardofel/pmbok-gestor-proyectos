@@ -1,0 +1,100 @@
+/*
+ * Tema de la aplicación (spec 017): el ÚNICO sitio con colores, tipografía, radios y sombras.
+ *
+ * --color-*: initial elimina la paleta por defecto de Tailwind, así que solo existen los colores
+ * de abajo (bg-marca-600, text-peligro-700, …) y una clase como bg-red-500 no genera nada.
+ * La prueba tests/Unit/TemaTest.php impide colores escritos a mano fuera de este archivo.
+ *
+ * Paletas (escala 50 a 900):
+ *   marca    acciones principales y enlaces
+ *   neutro   texto, bordes y fondos
+ *   exito    estados correctos, semáforo verde
+ *   aviso    estados de atención, semáforo amarillo
+ *   peligro  errores, acciones destructivas, semáforo rojo
+ *   info     información neutra
+ */
+@theme {
+    --color-*: initial;
+
+    --color-blanco: oklch(100% 0 0);
+    --color-negro: oklch(0% 0 0);
+
+    --color-marca-50: oklch(96.2% 0.018 272.314);
+    --color-marca-100: oklch(93% 0.034 272.788);
+    --color-marca-200: oklch(87% 0.065 274.039);
+    --color-marca-300: oklch(78.5% 0.115 274.713);
+    --color-marca-400: oklch(67.3% 0.182 276.935);
+    --color-marca-500: oklch(58.5% 0.233 277.117);
+    --color-marca-600: oklch(51.1% 0.262 276.966);
+    --color-marca-700: oklch(45.7% 0.24 277.023);
+    --color-marca-800: oklch(39.8% 0.195 277.366);
+    --color-marca-900: oklch(35.9% 0.144 278.697);
+
+    --color-neutro-50: oklch(98.4% 0.003 247.858);
+    --color-neutro-100: oklch(96.8% 0.007 247.896);
+    --color-neutro-200: oklch(92.9% 0.013 255.508);
+    --color-neutro-300: oklch(86.9% 0.022 252.894);
+    --color-neutro-400: oklch(70.4% 0.04 256.788);
+    --color-neutro-500: oklch(55.4% 0.046 257.417);
+    --color-neutro-600: oklch(44.6% 0.043 257.281);
+    --color-neutro-700: oklch(37.2% 0.044 257.287);
+    --color-neutro-800: oklch(27.9% 0.041 260.031);
+    --color-neutro-900: oklch(20.8% 0.042 265.755);
+
+    --color-exito-50: oklch(97.9% 0.021 166.113);
+    --color-exito-100: oklch(95% 0.052 163.051);
+    --color-exito-200: oklch(90.5% 0.093 164.15);
+    --color-exito-300: oklch(84.5% 0.143 164.978);
+    --color-exito-400: oklch(76.5% 0.177 163.223);
+    --color-exito-500: oklch(69.6% 0.17 162.48);
+    --color-exito-600: oklch(59.6% 0.145 163.225);
+    --color-exito-700: oklch(50.8% 0.118 165.612);
+    --color-exito-800: oklch(43.2% 0.095 166.913);
+    --color-exito-900: oklch(37.8% 0.077 168.94);
+
+    --color-aviso-50: oklch(98.7% 0.022 95.277);
+    --color-aviso-100: oklch(96.2% 0.059 95.617);
+    --color-aviso-200: oklch(92.4% 0.12 95.746);
+    --color-aviso-300: oklch(87.9% 0.169 91.605);
+    --color-aviso-400: oklch(82.8% 0.189 84.429);
+    --color-aviso-500: oklch(76.9% 0.188 70.08);
+    --color-aviso-600: oklch(66.6% 0.179 58.318);
+    --color-aviso-700: oklch(55.5% 0.163 48.998);
+    --color-aviso-800: oklch(47.3% 0.137 46.201);
+    --color-aviso-900: oklch(41.4% 0.112 45.904);
+
+    --color-peligro-50: oklch(97.1% 0.013 17.38);
+    --color-peligro-100: oklch(93.6% 0.032 17.717);
+    --color-peligro-200: oklch(88.5% 0.062 18.334);
+    --color-peligro-300: oklch(80.8% 0.114 19.571);
+    --color-peligro-400: oklch(70.4% 0.191 22.216);
+    --color-peligro-500: oklch(63.7% 0.237 25.331);
+    --color-peligro-600: oklch(57.7% 0.245 27.325);
+    --color-peligro-700: oklch(50.5% 0.213 27.518);
+    --color-peligro-800: oklch(44.4% 0.177 26.899);
+    --color-peligro-900: oklch(39.6% 0.141 25.723);
+
+    --color-info-50: oklch(97.7% 0.013 236.62);
+    --color-info-100: oklch(95.1% 0.026 236.824);
+    --color-info-200: oklch(90.1% 0.058 230.902);
+    --color-info-300: oklch(82.8% 0.111 230.318);
+    --color-info-400: oklch(74.6% 0.16 232.661);
+    --color-info-500: oklch(68.5% 0.169 237.323);
+    --color-info-600: oklch(58.8% 0.158 241.966);
+    --color-info-700: oklch(50% 0.134 242.749);
+    --color-info-800: oklch(44.3% 0.11 240.79);
+    --color-info-900: oklch(39.1% 0.09 240.876);
+
+    /* Tipografía: Instrument Sans empaquetada con npm (app.css), con respaldo del sistema. */
+    --font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+        'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+
+    /* Espaciado: la escala de Tailwind (múltiplos de 0,25 rem); ancho máximo del contenido. */
+    --spacing: 0.25rem;
+    --container-contenido: 80rem;
+
+    --radius-control: 0.5rem;
+    --radius-tarjeta: 0.75rem;
+
+    --shadow-tarjeta: 0 1px 2px 0 var(--color-neutro-200);
+}
