@@ -1,0 +1,13 @@
+# Larastan (PHPStan para Laravel). Nivel 6: tipos obligatorios en parámetros y retornos
+# (spec 001, research R8). Se ejecuta con: docker compose exec app vendor/bin/phpstan analyse
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    level: 6
+    paths:
+        - app/
+        - config/
+        - database/
+        - routes/
+        - tests/
