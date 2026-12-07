@@ -132,7 +132,7 @@ Formato: `[ID] [P?] [Historia] Descripción`. `[P]`: puede hacerse en paralelo (
 - [x] T027 [P] `CLAUDE.md`: línea «Hecho (spec 011)» con `App\Services\Metricas`, `/metrics` solo en la red interna, el panel `pmbok-rendimiento` y la carga con k6
 - [x] T028 Pint, Larastan y Pest con cobertura en el contenedor (`app/` ≥ 80 %), `python -m unittest discover -s .github/scripts/tests` y actionlint, todo en verde
 - [x] T029 Revisión del diff con `code-reviewer` y `security-reviewer` (acceso a `/metrics`, cardinalidad, scripts de shell); corregir lo CRITICAL y lo HIGH
-- [ ] T030 Marcar las tareas hechas en este archivo y abrir el PR `feat/011-observabilidad` → `main` (cierra el issue #15) con los criterios de aceptación de la ficha
+- [x] T030 Marcar las tareas hechas en este archivo y abrir el PR `feat/011-observabilidad` → `main` (cierra el issue #15) con los criterios de aceptación de la ficha
 
 ## Dependencies
 
